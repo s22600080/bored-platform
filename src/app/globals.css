@@ -1,26 +1,221 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------ */
+/* BORED? 디자인 토큰                                                   */
+/* 잉크 바이올렛 바탕 + 레몬(브랜드) + 버블검 핑크(행동) + 민트(성공)      */
+/* ------------------------------------------------------------------ */
+@theme {
+  /* 무채색 슬레이트 대신 보라빛이 도는 어둠 */
+  --color-slate-50: #f8f6ff;
+  --color-slate-100: #efebff;
+  --color-slate-200: #ddd6f5;
+  --color-slate-300: #c4bbe8;
+  --color-slate-400: #a79dd6;
+  --color-slate-500: #837ab3;
+  --color-slate-600: #5f578c;
+  --color-slate-700: #403a66;
+  --color-slate-800: #2b2650;
+  --color-slate-900: #1b1736;
+  --color-slate-950: #0f0c24;
+
+  /* 레몬: 브랜드 대표색 */
+  --color-amber-200: #fff0a8;
+  --color-amber-300: #ffe36e;
+  --color-amber-400: #ffd23f;
+  --color-amber-500: #f4b400;
+  --color-amber-600: #c98f00;
+
+  /* 버블검 핑크: 눌러야 하는 것, 현재 위치 */
+  --color-sky-200: #ffd0e0;
+  --color-sky-300: #ffa3c2;
+  --color-sky-400: #ff6b9d;
+  --color-sky-500: #f0407f;
+  --color-sky-600: #cc2a66;
+
+  /* 민트: 성공, 준비 완료 */
+  --color-emerald-300: #8cf0c4;
+  --color-emerald-400: #3ddc97;
+  --color-emerald-500: #22b87a;
+
+  --font-display: "Black Han Sans", "Apple SD Gothic Neo", "Noto Sans KR",
+    "Malgun Gothic", system-ui, sans-serif;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --c: #ffd23f; /* 현재 카테고리 색 (data-cat이 바꾼다) */
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+/* 카테고리마다 자기 색: 어디에 있는지 색으로 알 수 있게 */
+[data-cat="lemon"] { --c: #ffd23f; }
+[data-cat="violet"] { --c: #b794ff; }
+[data-cat="cyan"] { --c: #4fd8ff; }
+[data-cat="pink"] { --c: #ff6b9d; }
+[data-cat="mint"] { --c: #3ddc97; }
+[data-cat="orange"] { --c: #ff9b4a; }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  background: #0f0c24;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR",
+    "Malgun Gothic", "Segoe UI", sans-serif;
+  /* 스티커 종이 같은 은은한 점 무늬 */
+  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 22px 22px;
+  overscroll-behavior-y: none;
+}
+
+h1,
+h2,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+  font-weight: 400; /* 디스플레이 폰트는 이미 굵다 */
+}
+
+/* 앱처럼: 더블탭 확대·탭 깜빡임 제거 */
+button,
+a,
+input,
+label {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 키보드 초점이 항상 보이게 */
+:focus-visible {
+  outline: 3px solid #ffd23f;
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------ */
+/* 스티커 팝: 굵은 테두리 + 딱딱한 그림자                                  */
+/* ------------------------------------------------------------------ */
+.pop {
+  border: 2px solid var(--c);
+  box-shadow: 4px 4px 0 0 var(--c);
+}
+
+/* 누르는 맛이 나는 아케이드 버튼 */
+.pop-btn {
+  border: 2px solid #0f0c24;
+  box-shadow: 0 5px 0 0 var(--sh, rgba(0, 0, 0, 0.55));
+  transition: transform 0.08s ease-out, box-shadow 0.08s ease-out,
+    background-color 0.15s;
+}
+.pop-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 0 0 var(--sh, rgba(0, 0, 0, 0.55));
+}
+.pop-btn:active {
+  transform: translateY(5px);
+  box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.55);
+}
+
+/* 페이지가 바뀔 때 아래에서 톡 올라옴 */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+#main > main {
+  animation: page-in 0.32s ease-out both;
+}
+
+/* 질문 카드가 바뀔 때 살짝 뒤집히며 나타남 */
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: perspective(600px) rotateX(-18deg) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(600px) rotateX(0) translateY(0);
+  }
+}
+.animate-card-in {
+  animation: card-in 0.35s ease-out;
+}
+
+/* 뽁뽁이가 터지는 순간 */
+@keyframes bubble-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(0.9);
+  }
+}
+.animate-bubble-pop {
+  animation: bubble-pop 0.22s ease-out both;
+}
+
+/* 마스코트 */
+@keyframes mascot-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes mascot-blink {
+  0%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  94% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes mascot-squish {
+  0% {
+    transform: scale(1, 1);
+  }
+  30% {
+    transform: scale(1.18, 0.78);
+  }
+  60% {
+    transform: scale(0.9, 1.12);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+.mascot-bob {
+  animation: mascot-bob 2.6s ease-in-out infinite;
+}
+.mascot-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mascot-blink 4.2s infinite;
+}
+.mascot-squish {
+  animation: mascot-squish 0.45s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

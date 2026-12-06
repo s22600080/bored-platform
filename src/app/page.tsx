@@ -1,69 +1,229 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useUserProgress, localDateKey } from '@/hooks/useUserProgress';
+import Mascot, { type MascotMood } from '@/components/Mascot';
+import { CONTENTS, type ContentItem } from '@/data/contents';
+import EscapeButton from '@/components/EscapeButton';
+import ContentCard from '@/components/ContentCard';
+
+type HomeContentItem = ContentItem;
+
+interface TimePreset {
+  id: string;
+  label: string;
+  sublabel: string;
+  durations: HomeContentItem['duration'][];
+}
+
+const TIME_PRESETS: TimePreset[] = [
+  {
+    id: 'quick',
+    label: '그냥 잠깐 — 1~3분',
+    sublabel: '즉석 반응·짧은 카드·반사신경',
+    durations: ['1분 이하', '1~5분'],
+  },
+  {
+    id: 'play',
+    label: '재미있게 놀기 — 5~15분',
+    sublabel: '탐험·휴식·몰입형 흐름',
+    durations: ['5~15분', '1~5분'],
+  },
+  {
+    id: 'make',
+    label: '무언가 만들기 — 15~30분',
+    sublabel: '창작·시뮬레이션 중심',
+    durations: ['15~30분', '5~15분'],
+  },
+  {
+    id: 'discover',
+    label: '새로운 것 발견하기 — 시간 제한 없음',
+    sublabel: '제한 없이 자유롭게 둘러보기',
+    durations: ['1분 이하', '1~5분', '5~15분', '15~30분', '30분 이상'],
+  },
+];
+
+export default function HomePage() {
+  const { hydrated, recentLogs, visitedCategories } = useUserProgress();
+
+  // 심심함 지수: 오늘 해 본 활동이 많을수록 내려간다
+  const todayKey = localDateKey();
+  const todayCount = hydrated
+    ? recentLogs.filter((log) => localDateKey(new Date(log.playedAt)) === todayKey).length
+    : 0;
+  const gauge = Math.max(5, 100 - todayCount * 20);
+  const mood: MascotMood = gauge >= 80 ? 'bored' : gauge >= 40 ? 'ok' : 'happy';
+  const moodText =
+    mood === 'bored'
+      ? '심각하게 심심함'
+      : mood === 'ok'
+      ? '슬슬 재밌어지는 중'
+      : '심심함 거의 탈출!';
+
+  const [selectedPresetId, setSelectedPresetId] = useState<string>('discover');
+
+  const activePreset = useMemo(
+    () =>
+      TIME_PRESETS.find((preset) => preset.id === selectedPresetId) ??
+      TIME_PRESETS[3],
+    [selectedPresetId]
+  );
+
+  const availablePool = useMemo(() => {
+    const readyFree = CONTENTS.filter(
+      (item) => item.isReady && item.cost === '무료'
+    );
+    const byTime = readyFree.filter((item) =>
+      activePreset.durations.includes(item.duration)
+    );
+    return byTime.length > 0 ? byTime : readyFree;
+  }, [activePreset]);
+
+  const recommendedList = useMemo(() => {
+    const visitedSet = new Set(visitedCategories);
+    const recentOrder = new Map(
+      recentLogs.map((log, index) => [log.slug, index])
+    );
+
+    return [...availablePool]
+      .sort((a, b) => {
+        // 1순위: 아직 안 가본 카테고리 우선
+        const aUnvisited = visitedSet.has(a.category) ? 1 : 0;
+        const bUnvisited = visitedSet.has(b.category) ? 1 : 0;
+        if (aUnvisited !== bUnvisited) return aUnvisited - bUnvisited;
+
+        // 2순위: 최근 플레이 이력이 오래되었거나 없는 항목 우선
+        const aRecentRank = recentOrder.has(a.slug)
+          ? (recentOrder.get(a.slug) ?? 99)
+          : -1;
+        const bRecentRank = recentOrder.has(b.slug)
+          ? (recentOrder.get(b.slug) ?? 99)
+          : -1;
+        return bRecentRank - aRecentRank;
+      })
+      .slice(0, 4);
+  }, [availablePool, recentLogs, visitedCategories]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="mx-auto max-w-5xl space-y-8 px-4 py-10 text-slate-100">
+      {/* 히어로: 마스코트 + 심심함 지수 + 탈출 버튼 */}
+      <section className="relative overflow-hidden rounded-3xl border-2 border-amber-400 bg-slate-900 p-6 shadow-[6px_6px_0_0_#ffd23f] sm:p-8">
+        <div className="flex flex-col items-center gap-6 lg:flex-row lg:justify-between">
+          <div className="max-w-xl space-y-4 text-center lg:text-left">
+            <p className="text-xs font-bold tracking-widest text-amber-300 uppercase">
+              BORED?
+            </p>
+            <h1 className="text-4xl leading-tight text-white sm:text-5xl">
+              심심함을 재미로 바꾸는 공간
+            </h1>
+            <p className="text-sm leading-relaxed text-slate-300">
+              지금 쓸 수 있는 시간과 기분에 맞춰, 고민 없이 바로 시작합니다.
+            </p>
+
+            <div className="space-y-1.5">
+              <div className="flex items-baseline justify-between gap-3 text-xs">
+                <span className="font-bold text-slate-100">지금 내 심심함 지수</span>
+                <span className="font-mono font-bold text-amber-300">
+                  {gauge}% · {moodText}
+                </span>
+              </div>
+              <div
+                role="progressbar"
+                aria-label="심심함 지수"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={gauge}
+                className="h-3.5 w-full overflow-hidden rounded-full border-2 border-slate-950 bg-slate-950"
+              >
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-sky-400 to-amber-400 transition-[width] duration-500"
+                  style={{ width: `${gauge}%` }}
+                />
+              </div>
+              <p className="text-[11px] text-slate-400">
+                오늘 활동을 할수록 내려가요. 저를 콕 찔러 보세요.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex w-full flex-col items-center gap-3 lg:w-auto">
+            <Mascot mood={mood} />
+            <EscapeButton pool={availablePool} />
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+      </section>
+
+      {/* 시간별 빠른 선택 */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-bold text-white">지금 어떤 걸 하고 싶나요?</h2>
+          <Link
+            href="/explore"
+            className="text-xs font-semibold text-sky-400 hover:underline"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            전체 필터 탐색 →
+          </Link>
         </div>
-      </main>
-    </div>
+
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {TIME_PRESETS.map((preset) => {
+            const isSelected = preset.id === selectedPresetId;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => setSelectedPresetId(preset.id)}
+                aria-pressed={isSelected}
+                className={`rounded-2xl border-2 p-4 text-left transition ${
+                  isSelected
+                    ? 'border-sky-400 bg-slate-900 shadow-[4px_4px_0_0_#ff6b9d]'
+                    : 'border-slate-800 bg-slate-900/40 hover:border-slate-700 hover:bg-slate-900/70'
+                }`}
+              >
+                <div className="text-sm font-bold text-white">{preset.label}</div>
+                <p className="mt-1 text-xs text-slate-400">{preset.sublabel}</p>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 오늘의 추천 */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-bold text-white">오늘의 추천</h2>
+            <p className="text-xs text-slate-400">
+              선택한 시간대({activePreset.label.split(' — ')[0]})와 방문 이력을 바탕으로 고른 활동입니다.
+            </p>
+          </div>
+          <div className="flex gap-3 text-xs">
+            <Link href="/history" className="text-slate-300 hover:text-white">
+              나의 기록
+            </Link>
+            <Link href="/explore" className="text-slate-300 hover:text-white">
+              전체 목록
+            </Link>
+          </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          {recommendedList.map((item) => {
+            const isVisitedCat = visitedCategories.includes(item.category);
+            const recentEntry = recentLogs.find((r) => r.slug === item.slug);
+
+            return (
+              <ContentCard
+                key={item.slug}
+                item={item}
+                isNewCategory={hydrated && !isVisitedCat}
+                playCount={hydrated ? (recentEntry?.count ?? 0) : 0}
+              />
+            );
+          })}
+        </div>
+      </section>
+    </main>
   );
 }

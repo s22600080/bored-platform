@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BORED?
 
-## Getting Started
+심심함을 재미로 바꾸는 인터랙티브 웹 플랫폼. 서버·DB 없이 브라우저와 localStorage만으로 동작하는 정적 사이트입니다.
+기획 요약은 [PRD.md](./PRD.md)를 보세요.
 
-First, run the development server:
+## 실행
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # 개발 서버 http://localhost:3000
+npm run build        # 정적 파일을 out/ 에 생성
+npx serve out        # 빌드 결과 미리보기 (또는 out/ 을 아무 정적 호스팅에 올리기)
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Node.js 20 이상을 권장합니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 앱으로 설치해서 쓰기 (PWA)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- 스마트폰: Chrome/Safari에서 열고 "홈 화면에 추가"(또는 주소창의 설치 버튼)를 누르면 앱처럼 실행됩니다.
+- 한 번 열어 두면 인터넷이 없어도 홈, 탐색, 기록과 준비된 콘텐츠 8종이 실행됩니다. (서비스 워커 `public/sw.js`)
+- 배포할 때마다 `public/sw.js`의 `VERSION`을 올리면 이전 저장본이 정리됩니다.
+- 설치/오프라인은 운영 빌드(`out/`)를 HTTPS 또는 localhost로 서비스할 때 동작합니다. 개발 서버(`npm run dev`)에서는 꺼져 있습니다.
+- 사이트를 `/하위경로/`에 배포한다면 `manifest.webmanifest`의 `start_url`·`scope`와 `sw.js`의 경로를 맞춰야 합니다.
+- 스토어 앱(Google Play·App Store)이 필요하면 이 정적 사이트를 Capacitor로 감싸는 방법을 쓸 수 있습니다.
 
-## Learn More
+## 지금 바로 즐길 수 있는 콘텐츠 (8종)
 
-To learn more about Next.js, take a look at the following resources:
+| 번호 | 콘텐츠 | 파일 |
+|---|---|---|
+| 01 | 뽁뽁이 무한 터뜨리기 | `components/games/BubbleWrap.tsx` |
+| 04 | 의미 없는 버튼 100단계 | `components/games/UselessButton.tsx` |
+| 08 | 극단 밸런스 게임 | `components/games/BalanceGame.tsx` |
+| 09 | 1분 밀실·알리바이 추리 | `components/games/MysteryQuiz.tsx` (`data/mysteryCases.ts`) |
+| 21 | 심해·우주·지하 탐험 | `components/games/DeepSea.tsx` (`data/explorationZones.ts`) |
+| 34 | 반응속도 게임 | `components/games/ReactionGame.tsx` |
+| 4-1-1 | 랜덤 질문 카드 | `components/games/RandomQuestion.tsx` |
+| 4-3-1 | 멍 때리기 화면 | `components/games/ZoneOut.tsx` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+나머지 카탈로그 항목은 `isReady: false`("곧 오픈")로 등록되어 있습니다.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 구조
 
-## Deploy on Vercel
+```
+src/
+├── app/            홈, explore, play/[slug], mission, space, history
+├── components/     Navbar, EscapeButton, ContentCard, FavoriteButton, games/*
+├── data/           contents.ts(카탈로그), mysteryCases.ts, explorationZones.ts
+└── hooks/          useUserProgress.ts (localStorage 저장소, 모든 화면이 공유)
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 새 콘텐츠 추가하는 법
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. `src/components/games/새콘텐츠.tsx` 컴포넌트를 만든다.
+2. `src/components/games/GameRenderer.tsx`의 `switch`에 slug를 연결한다.
+3. `src/data/contents.ts`에서 해당 항목의 `isReady`를 `true`로 바꾼다.
+
+## 데이터 저장
+
+- 최근 기록, 즐겨찾기, 방문 카테고리, 최고 기록, 미션 달성, 공간 테마를 `localStorage`(`bored_platform_progress_v1`)에 저장합니다.
+- 저장된 값은 읽을 때마다 형식을 검사하고, 손상된 데이터는 초기화하면서 원본을 따로 보관합니다.
+- 나의 기록 화면에서 백업 파일 내보내기/가져오기, 초기화(확인 + 되돌리기)를 할 수 있습니다.
+- 브라우저 데이터를 지우면 기록도 사라집니다. 기기를 옮길 때는 백업 파일을 사용하세요.
+
+
+## 배포 (GitHub → Vercel)
+
+정적 내보내기(`output: 'export'`)라 서버가 필요 없습니다.
+
+1. GitHub에서 빈 저장소를 만든 뒤:
+   ```bash
+   git remote add origin https://github.com/<내계정>/bored-platform.git
+   git push -u origin main
+   ```
+2. [vercel.com/new](https://vercel.com/new) → 저장소 Import → Framework는 Next.js로 자동 인식, 설정 변경 없이 Deploy.
+   (`vercel.json`에 서비스 워커/매니페스트 헤더가 들어 있습니다.)
+3. 배포 후 휴대폰에서 주소를 열고 "홈 화면에 추가"하면 앱처럼 쓸 수 있습니다.
+4. 업데이트 시 `public/sw.js`의 `VERSION`을 올리면 이전 캐시가 정리됩니다.
+
+GitHub Actions(`.github/workflows/ci.yml`)가 push마다 lint와 build를 확인합니다.
