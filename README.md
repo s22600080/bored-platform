@@ -1,11 +1,17 @@
 # BORED?
 
-심심함을 재미로 바꾸는 인터랙티브 웹 플랫폼. 서버·DB 없이 브라우저와 localStorage만으로 동작하는 정적 사이트입니다.
-기획 요약은 [PRD.md](./PRD.md)를 보세요.
+심심함을 재미로 바꾸는 인터랙티브 웹 플랫폼. 서버·DB 없이 브라우저와 localStorage만으로 동작하는 정적 사이트입니다. 기획 요약은 [PRD.md](PRD.md)를 보세요.
+
+**라이브 데모**: https://bored-platform.vercel.app
+
+<!-- TODO: 홈 화면, 게임 화면 스크린샷을 docs/screenshots/에 넣고 아래 주석을 풀어 주세요.
+![홈](docs/screenshots/home.png)
+![게임 화면](docs/screenshots/game.png)
+-->
 
 ## 실행
 
-```bash
+```
 npm install
 npm run dev          # 개발 서버 http://localhost:3000
 npm run build        # 정적 파일을 out/ 에 생성
@@ -27,7 +33,7 @@ Node.js 20 이상을 권장합니다.
 ## 지금 바로 즐길 수 있는 콘텐츠 (8종)
 
 | 번호 | 콘텐츠 | 파일 |
-|---|---|---|
+| --- | --- | --- |
 | 01 | 뽁뽁이 무한 터뜨리기 | `components/games/BubbleWrap.tsx` |
 | 04 | 의미 없는 버튼 100단계 | `components/games/UselessButton.tsx` |
 | 08 | 극단 밸런스 게임 | `components/games/BalanceGame.tsx` |
@@ -62,19 +68,11 @@ src/
 - 나의 기록 화면에서 백업 파일 내보내기/가져오기, 초기화(확인 + 되돌리기)를 할 수 있습니다.
 - 브라우저 데이터를 지우면 기록도 사라집니다. 기기를 옮길 때는 백업 파일을 사용하세요.
 
+## 배포
 
-## 배포 (GitHub → Vercel)
+정적 내보내기(`output: 'export'`)라 서버가 필요 없습니다. Vercel에 저장소를 Import하면 Next.js로 자동 인식됩니다(`vercel.json`에 서비스 워커/매니페스트 헤더 포함). 업데이트할 때는 `public/sw.js`의 `VERSION`을 올리세요. push마다 GitHub Actions(`.github/workflows/ci.yml`)가 lint와 build를 확인합니다.
 
-정적 내보내기(`output: 'export'`)라 서버가 필요 없습니다.
+## 라이선스
 
-1. GitHub에서 빈 저장소를 만든 뒤:
-   ```bash
-   git remote add origin https://github.com/<내계정>/bored-platform.git
-   git push -u origin main
-   ```
-2. [vercel.com/new](https://vercel.com/new) → 저장소 Import → Framework는 Next.js로 자동 인식, 설정 변경 없이 Deploy.
-   (`vercel.json`에 서비스 워커/매니페스트 헤더가 들어 있습니다.)
-3. 배포 후 휴대폰에서 주소를 열고 "홈 화면에 추가"하면 앱처럼 쓸 수 있습니다.
-4. 업데이트 시 `public/sw.js`의 `VERSION`을 올리면 이전 캐시가 정리됩니다.
-
-GitHub Actions(`.github/workflows/ci.yml`)가 push마다 lint와 build를 확인합니다.
+<!-- 라이선스를 정한 뒤 LICENSE 파일을 추가하고 이 줄을 해당 내용으로 바꾸세요. -->
+현재 라이선스를 지정하지 않았습니다. 코드는 열람용으로 공개되어 있습니다.
