@@ -24,13 +24,13 @@ Node.js 20 이상을 권장합니다.
 ## 앱으로 설치해서 쓰기 (PWA)
 
 - 스마트폰: Chrome/Safari에서 열고 "홈 화면에 추가"(또는 주소창의 설치 버튼)를 누르면 앱처럼 실행됩니다.
-- 한 번 열어 두면 인터넷이 없어도 홈, 탐색, 기록과 준비된 콘텐츠 8종이 실행됩니다. (서비스 워커 `public/sw.js`)
+- 한 번 열어 두면 인터넷이 없어도 홈, 탐색, 기록과 준비된 콘텐츠 9종이 실행됩니다. (서비스 워커 `public/sw.js`)
 - 배포할 때마다 `public/sw.js`의 `VERSION`을 올리면 이전 저장본이 정리됩니다.
 - 설치/오프라인은 운영 빌드(`out/`)를 HTTPS 또는 localhost로 서비스할 때 동작합니다. 개발 서버(`npm run dev`)에서는 꺼져 있습니다.
 - 사이트를 `/하위경로/`에 배포한다면 `manifest.webmanifest`의 `start_url`·`scope`와 `sw.js`의 경로를 맞춰야 합니다.
 - 스토어 앱(Google Play·App Store)이 필요하면 이 정적 사이트를 Capacitor로 감싸는 방법을 쓸 수 있습니다.
 
-## 지금 바로 즐길 수 있는 콘텐츠 (8종)
+## 지금 바로 즐길 수 있는 콘텐츠 (9종)
 
 | 번호 | 콘텐츠 | 파일 |
 | --- | --- | --- |
@@ -41,6 +41,7 @@ Node.js 20 이상을 권장합니다.
 | 21 | 심해·우주·지하 탐험 | `components/games/DeepSea.tsx` (`data/explorationZones.ts`) |
 | 34 | 반응속도 게임 | `components/games/ReactionGame.tsx` |
 | 4-1-1 | 랜덤 질문 카드 | `components/games/RandomQuestion.tsx` |
+| 4-1-7 | 쓸데없는 계산기 | `components/games/UselessCalculator.tsx` (`lib/uselessStats.ts`) |
 | 4-3-1 | 멍 때리기 화면 | `components/games/ZoneOut.tsx` |
 
 나머지 카탈로그 항목은 `isReady: false`("곧 오픈")로 등록되어 있습니다.
