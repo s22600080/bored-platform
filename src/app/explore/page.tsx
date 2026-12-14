@@ -35,7 +35,7 @@ export default function ExplorePage() {
   const [selectedDurations, setSelectedDurations] = useState<DurationType[]>([]);
   const [selectedOutputs, setSelectedOutputs] = useState<OutputType[]>([]);
   const [selectedStyles, setSelectedStyles] = useState<StyleType[]>([]);
-  const [includeComingSoon, setIncludeComingSoon] = useState<boolean>(true);
+  const [includeComingSoon, setIncludeComingSoon] = useState<boolean>(false);
 
   const readyCount = useMemo(
     () => CONTENTS.filter((item) => item.isReady).length,
@@ -100,7 +100,7 @@ export default function ExplorePage() {
     selectedDurations.length +
     selectedOutputs.length +
     selectedStyles.length +
-    (!includeComingSoon ? 1 : 0) +
+    (includeComingSoon ? 1 : 0) +
     (keyword.trim() ? 1 : 0);
 
   const resetAllFilters = () => {
@@ -110,7 +110,7 @@ export default function ExplorePage() {
     setSelectedDurations([]);
     setSelectedOutputs([]);
     setSelectedStyles([]);
-    setIncludeComingSoon(true);
+    setIncludeComingSoon(false);
   };
 
   const recentSlugSet = useMemo(
@@ -144,7 +144,9 @@ export default function ExplorePage() {
                 : 'border-emerald-500/60 bg-emerald-950/40 text-emerald-200'
             }`}
           >
-            {includeComingSoon ? '준비 중 항목 포함됨' : '플레이 가능만 보기'}
+            {includeComingSoon
+              ? '준비 중 항목 포함됨'
+              : `플레이 가능만 보는 중 · 준비 중 ${CONTENTS.length - readyCount}개 더 보기`}
           </button>
 
           {activeFilterCount > 0 && (
