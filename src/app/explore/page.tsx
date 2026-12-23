@@ -129,12 +129,15 @@ export default function ExplorePage() {
             콘텐츠 탐색
           </h1>
           <p className="mt-1 text-xs text-slate-400">
-            전체 {CONTENTS.length}개 카탈로그 중 현재 {readyCount}개 즉시 플레이 가능 ·{' '}
-            {filteredContents.length}개 표시 중
+            {readyCount === CONTENTS.length
+              ? `${CONTENTS.length}개 모두 바로 할 수 있어요`
+              : `전체 ${CONTENTS.length}개 중 ${readyCount}개를 바로 할 수 있어요`}{' '}
+            · {filteredContents.length}개 표시 중
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {readyCount < CONTENTS.length && (
           <button
             type="button"
             onClick={() => setIncludeComingSoon((prev) => !prev)}
@@ -148,6 +151,7 @@ export default function ExplorePage() {
               ? '준비 중 항목 포함됨'
               : `플레이 가능만 보는 중 · 준비 중 ${CONTENTS.length - readyCount}개 더 보기`}
           </button>
+          )}
 
           {activeFilterCount > 0 && (
             <button
@@ -187,14 +191,15 @@ export default function ExplorePage() {
           type="search"
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
-          placeholder="제목, 설명, 키워드로 검색 (예: 뽁뽁이, 추리, 심해, 퍼즐)"
+          placeholder="제목, 설명, 키워드로 검색 (예: 섯다, 오목, 추리, 퍼즐)"
           className="w-full rounded-xl border border-slate-800 bg-slate-900/80 px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:border-sky-400 focus:outline-none"
         />
       </section>
 
       {/* 다중 필터 패널 (비용 / 시간 / 결과물 / 활동 성격) */}
       <section className="grid gap-4 rounded-2xl border border-slate-800 bg-slate-900/50 p-5 md:grid-cols-2">
-        {/* 비용 */}
+        {/* 비용: 모두 무료면 고를 필요가 없다 */}
+        {CONTENTS.some((c) => c.cost !== '무료') && (
         <div className="space-y-2">
           <h2 className="text-xs font-bold text-slate-300">비용 기준 (다중 선택)</h2>
           <div className="flex flex-wrap gap-1.5">
@@ -219,6 +224,7 @@ export default function ExplorePage() {
             })}
           </div>
         </div>
+        )}
 
         {/* 시간 */}
         <div className="space-y-2">

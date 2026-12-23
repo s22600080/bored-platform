@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { fx, vibrate } from '@/lib/feedback';
+import { readGame, writeGame } from '@/lib/gameStore';
 
 interface BalanceQuestion {
   id: number;
@@ -95,6 +96,8 @@ export default function BalanceGame() {
       { questionId: current.id, tag: current.tag, choice, text },
     ]);
     setIndex((prev) => prev + 1);
+    // '나의 선택 패턴'에서 쓴다
+    writeGame('balance-picks', [...readGame<string[]>('balance-picks', []), choice].slice(-300));
 
     fx.flip();
     if (index + 1 >= BALANCE_QUESTIONS.length) {

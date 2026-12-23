@@ -10,6 +10,8 @@ import ReactionGame from './ReactionGame';
 import RandomQuestion from './RandomQuestion';
 import ZoneOut from './ZoneOut';
 import UselessCalculator from './UselessCalculator';
+import GameGuard from './GameGuard';
+import { GAMES } from './registry';
 import { useUserProgress } from '@/hooks/useUserProgress';
 
 // 뽁뽁이는 판을 무작위로 만들기 때문에 서버에서 미리 그리면 브라우저와 어긋난다.
@@ -78,11 +80,14 @@ export default function GameRenderer({
       return <ZoneOut />;
     case 'useless-calculator':
       return <UselessCalculator />;
-    default:
+    default: {
+      const Game = GAMES[slug];
+      if (Game) return <GameGuard key={slug}><Game /></GameGuard>;
       return (
         <div className="mx-auto max-w-2xl rounded-2xl border border-slate-800 bg-slate-900/50 p-6 text-center text-sm text-slate-300">
           연결된 플레이 모듈이 아직 없습니다. (slug: {slug})
         </div>
       );
+    }
   }
 }

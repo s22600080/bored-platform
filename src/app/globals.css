@@ -53,6 +53,7 @@
 [data-cat="pink"] { --c: #ff6b9d; }
 [data-cat="mint"] { --c: #3ddc97; }
 [data-cat="orange"] { --c: #ff9b4a; }
+[data-cat="red"] { --c: #ff7a6b; }
 
 html,
 body {
