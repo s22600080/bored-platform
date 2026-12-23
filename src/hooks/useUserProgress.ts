@@ -1,6 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { dumpGames, replaceGames } from '@/lib/gameStore';
 
 /* ------------------------------------------------------------------ */
 /* 타입                                                                */
@@ -45,7 +46,7 @@ interface Snapshot {
 
 export const STORAGE_KEY = 'bored_platform_progress_v1';
 const CORRUPT_BACKUP_KEY = 'bored_platform_progress_v1_corrupt';
-const MAX_LOGS = 30;
+const MAX_LOGS = 200; // 콘텐츠 수보다 넉넉하게: 넘치면 최고 기록이 사라진다
 const MAX_LIST = 200;
 
 export const EMPTY_STATE: UserProgressState = {
@@ -156,6 +157,7 @@ const SERVER_SNAPSHOT: Snapshot = {
 let current: UserProgressState = EMPTY_STATE;
 let warning: string | null = null;
 let undoState: UserProgressState | null = null;
+let undoGames: Record<string, unknown> = {};
 let snapshot: Snapshot = SERVER_SNAPSHOT;
 let loaded = false;
 const listeners = new Set<() => void>();
@@ -329,6 +331,8 @@ function setSetting(key: 'sound' | 'haptics', value: boolean) {
 function clearProgress() {
   ensureLoaded();
   undoState = current;
+  undoGames = dumpGames();
+  replaceGames({});
   // 소리·진동 설정은 '기록'이 아니므로 초기화해도 유지한다
   commit({ ...EMPTY_STATE, settings: current.settings }, true);
 }
@@ -337,6 +341,7 @@ function undoClear() {
   if (!undoState) return;
   const restored = undoState;
   undoState = null;
+  replaceGames(undoGames);
   commit(restored);
 }
 
@@ -348,6 +353,7 @@ function exportData(): string {
       version: 1,
       exportedAt: new Date().toISOString(),
       data: current,
+      games: dumpGames(),
     },
     null,
     2
@@ -370,6 +376,9 @@ function importData(text: string): ImportResult {
   }
   const next = normalizeState(parsed.data);
   undoState = current;
+  undoGames = dumpGames();
+  // 예전 백업에는 games가 없다. 그때는 게임 저장값을 그대로 둔다.
+  if (isRecord(parsed.games)) replaceGames(parsed.games);
   commit(next, true);
   return {
     ok: true,
