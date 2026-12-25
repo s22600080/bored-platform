@@ -286,9 +286,4 @@ export function circle(g: CanvasRenderingContext2D, x: number, y: number, r: num
   g.fill();
 }
 
-export function download(name: string, url: string) {
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-}
+export { saveUrl as download } from '@/lib/app';

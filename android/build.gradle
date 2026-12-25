@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' version '8.13.0' }
+def site = file('../out')
+android {
+    namespace 'app.bored.play'
+    compileSdk 36
+    defaultConfig { minSdk 26; targetSdk 36; versionCode 1; versionName '1.0' }
+    // 웹사이트를 빌드한 결과(out/)를 앱 안에 통째로 넣는다. 그래서 인터넷 권한이 없어도 모두 열린다.
+    sourceSets.main { manifest.srcFile 'AndroidManifest.xml'; java.srcDirs = ['src']; res.srcDirs = ['res']; assets.srcDirs = [site] }
+    // 기본값은 _next 처럼 밑줄로 시작하는 폴더를 빼 버린다
+    androidResources { ignoreAssetsPattern '!.svn:!.git:!.ds_store:!sw.js' }
+    buildFeatures { buildConfig true }
+    buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'keep.pro' } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds true; abortOnError true; disable 'GradleDependency', 'AndroidGradlePluginVersion' }
+}
+tasks.named('preBuild') { doFirst { if (!new File(site, 'index.html').exists()) throw new GradleException('먼저 npm run build 로 out/ 을 만드세요.') } }

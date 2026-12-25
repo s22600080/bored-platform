@@ -1,4 +1,6 @@
 /** 환경음 믹서. 음원 파일 없이 잡음을 걸러 만든다. 사용자가 켤 때만 소리가 난다. */
+import { quietWhenAway } from '@/lib/app';
+
 export const SOUNDS = [
   { id: 'rain', name: '빗소리', icon: '🌧️' },
   { id: 'wave', name: '파도', icon: '🌊' },
@@ -50,7 +52,10 @@ export function setSound(id: SoundId, volume: number) {
     live.delete(id);
     return;
   }
-  ctx ??= new AudioContext();
+  if (!ctx) {
+    ctx = new AudioContext();
+    quietWhenAway(ctx);
+  }
   const c = ctx;
   c.resume().catch(() => {});
   if (now) {

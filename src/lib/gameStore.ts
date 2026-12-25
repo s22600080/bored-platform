@@ -91,6 +91,7 @@ export interface GameResult {
 export function logResult(r: Omit<GameResult, 'at'>) {
   const list = readGame<GameResult[]>('results', []).filter(isResult);
   writeGame('results', [{ ...r, at: Date.now() }, ...list].slice(0, 200));
+  window.dispatchEvent(new CustomEvent('bored:result', { detail: r.slug }));
 }
 
 export function isResult(r: unknown): r is GameResult {

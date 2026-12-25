@@ -4,6 +4,7 @@ import '@fontsource/black-han-sans/latin-400.css';
 import './globals.css';
 import Navbar from '@/components/Navbar';
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister';
+import { AppSync } from '@/components/Daily';
 import FeedbackProvider from '@/components/FeedbackProvider';
 
 export const metadata: Metadata = {
@@ -50,6 +51,7 @@ export default function RootLayout({
         </div>
         <ServiceWorkerRegister />
         <FeedbackProvider />
+        <AppSync />
       </body>
     </html>
   );

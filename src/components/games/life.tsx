@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { fx } from '@/lib/feedback';
 import { logResult, readGame, readResults } from '@/lib/gameStore';
 import { SOUNDS, setSound, stopSounds, type SoundId } from '@/lib/mixer';
+import { useDaily } from '@/hooks/useDaily';
 import { localDateKey, useUserProgress } from '@/hooks/useUserProgress';
+import { dayKey, dayNumber } from '@/lib/daily';
 import { CONTENTS } from '@/data/contents';
 import { Bar, Box, Btn, Row, Say, Shell, Stage, circle, field, nowMs, pick, rnd, seeded, useLater, useSaved, useTick } from './kit';
 
@@ -299,20 +301,13 @@ export const TestArchive = () => <Archive test title="성향 테스트 결과 �
 
 /* ============================= 오래 하기 ============================= */
 export function StreakMissions() {
-  const [s, setS] = useSaved('streak', { days: [] as string[], best: 0 });
-  const today = localDateKey();
-  const r = seeded(`mission${today}`);
-  const m = CONTENTS.filter((c) => c.category !== '봇 대결·카드')[Math.floor(r() * CONTENTS.filter((c) => c.category !== '봇 대결·카드').length)];
-  const { recentLogs } = useUserProgress();
-  const did = recentLogs.some((l) => l.slug === m.slug && localDateKey(new Date(l.playedAt)) === today);
-  const days = [...new Set(strs(s.days))].sort();
-  const run = (() => { let n = 0; let d = days.includes(today) ? today : ''; if (!d) { const y = new Date(); y.setDate(y.getDate() - 1); d = localDateKey(y); } while (days.includes(d)) { n += 1; const x = new Date(`${d}T12:00`); x.setDate(x.getDate() - 1); d = localDateKey(x); } return n; })();
-  const done = days.includes(today);
+  const d = useDaily();
+  if (!d) return null;
+  const now = dayNumber(d.today);
   return (
-    <Shell title="연속 미션" hint="날마다 다른 콘텐츠 하나가 미션으로 나와요. 하루 쉬어도 괜찮아요. 최고 기록은 남아요." stats={[`연속 ${run}일`, `최고 ${Math.max(s.best, run)}일`, `모두 ${days.length}일`]}>
-      <Box className="text-center"><p className="text-slate-300">오늘의 미션</p><p className="my-2 text-xl font-bold text-amber-300">{m.title}</p><Link href={`/play/${m.slug}`} className="inline-flex min-h-11 items-center underline">하러 가기</Link></Box>
-      <Btn kind="main" className="w-full" disabled={!did || done} onClick={() => { setS({ days: [...days, today].slice(-400), best: Math.max(s.best, run + 1) }); fx.success(); logResult({ slug: 'streak-missions', title: '연속 미션', kind: 'play', text: `${run + 1}일째` }); }}>{done ? '오늘 도장을 찍었어요' : did ? '도장 찍기' : '미션을 하고 오면 도장을 찍을 수 있어요'}</Btn>
-      <div className="grid grid-cols-7 gap-1.5">{Array.from({ length: 28 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 27 + i); const k = localDateKey(d); return <span key={k} className={`flex aspect-square items-center justify-center rounded-lg text-xs ${days.includes(k) ? 'bg-amber-400 font-bold text-slate-950' : 'bg-slate-950 text-slate-300'}`}>{d.getDate()}</span>; })}</div>
+    <Shell title="연속 미션" hint="날마다 다른 도전이 하나씩 나와요. 도전을 하면 도장이 저절로 찍혀요. 끊겨도 최고 기록은 남아요." stats={[`연속 ${d.run}일`, `최고 ${d.best}일`, `모두 ${d.days.length}일`]}>
+      <Box className="text-center"><p className="text-slate-300">오늘의 도전</p><p className="my-2 text-xl font-bold text-amber-300">{d.challenge.title}</p><Link href={`/play/${d.challenge.slug}`} className="inline-flex min-h-11 items-center underline">{d.done ? '도장을 찍었어요. 한 번 더 하기' : '하러 가기'}</Link></Box>
+      <ul aria-label="최근 4주 도장" className="grid grid-cols-7 gap-1.5">{Array.from({ length: 28 }, (_, i) => { const k = dayKey(now - 27 + i); const on = d.days.includes(k); return <li key={k} className={`flex aspect-square items-center justify-center rounded-lg text-xs ${on ? 'bg-amber-400 font-bold text-slate-950' : 'bg-slate-950 text-slate-300'}`}>{Number(k.slice(8))}<span className="sr-only">일 {on ? '도장 있음' : '도장 없음'}</span></li>; })}</ul>
     </Shell>
   );
 }

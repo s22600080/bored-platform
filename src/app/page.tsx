@@ -6,6 +6,7 @@ import { useUserProgress, localDateKey } from '@/hooks/useUserProgress';
 import Mascot, { type MascotMood } from '@/components/Mascot';
 import { CONTENTS, type ContentItem } from '@/data/contents';
 import EscapeButton from '@/components/EscapeButton';
+import { DailyCard } from '@/components/Daily';
 import ContentCard from '@/components/ContentCard';
 
 type HomeContentItem = ContentItem;
@@ -153,6 +154,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <DailyCard />
 
       {/* 시간별 빠른 선택 */}
       <section className="space-y-3">

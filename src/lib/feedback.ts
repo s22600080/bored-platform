@@ -5,6 +5,8 @@
  * - 설정(소리/진동 끄기)은 FeedbackProvider가 저장소에서 읽어 알려 준다
  */
 
+import { quietWhenAway } from '@/lib/app';
+
 export interface FeedbackSettings {
   sound: boolean;
   haptics: boolean;
@@ -29,6 +31,7 @@ function audio(): AudioContext | null {
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return null;
     ctx = new Ctor();
+    quietWhenAway(ctx);
   }
   if (ctx.state === 'suspended') ctx.resume().catch(() => {});
   return ctx;

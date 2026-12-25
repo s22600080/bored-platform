@@ -3,6 +3,7 @@
 import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { useUserProgress, localDateKey } from '@/hooks/useUserProgress';
+import { saveUrl } from '@/lib/app';
 import { CONTENTS } from '@/data/contents';
 
 interface FavoriteMeta {
@@ -57,13 +58,8 @@ export default function HistoryPage() {
 
   const handleExport = () => {
     const blob = new Blob([exportData()], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `bored-backup-${localDateKey()}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
-    setNotice({ ok: true, text: '백업 파일을 내려받았습니다.' });
+    saveUrl(`bored-backup-${localDateKey()}.json`, URL.createObjectURL(blob));
+    setNotice({ ok: true, text: '백업 파일을 만들었습니다.' });
   };
 
   const handleImportFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -90,7 +86,7 @@ export default function HistoryPage() {
           </p>
           <h1 className="mt-1 text-2xl font-bold text-white">나의 기록</h1>
           <p className="mt-1 text-xs text-slate-400">
-            이 브라우저에 저장된 최근 이용 내역, 즐겨찾기, 방문 카테고리입니다.
+            이 기기에 저장된 최근 이용 내역, 즐겨찾기, 방문 카테고리입니다.
           </p>
         </div>
 
@@ -149,10 +145,13 @@ export default function HistoryPage() {
       <section className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
         <h2 className="text-base font-bold text-white">백업과 복원</h2>
         <p className="text-xs leading-relaxed text-slate-300">
-          기록은 이 브라우저에만 저장됩니다. 사이트 데이터를 지우거나 다른 기기·브라우저로 옮기면 사라지니,
-          소중한 기록은 백업 파일로 보관해 두세요.
+          기록은 이 기기에만 저장됩니다. 웹과 앱 사이에 옮기려면 &lsquo;웹·앱으로 옮기기&rsquo;를 쓰고,
+          오래 보관할 기록은 백업 파일로 남겨 두세요.
         </p>
         <div className="flex flex-wrap gap-2">
+          <Link href="/move" className="flex min-h-11 items-center rounded-xl bg-sky-400 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-sky-300">
+            웹·앱으로 옮기기
+          </Link>
           <button
             type="button"
             onClick={handleExport}
@@ -347,6 +346,12 @@ export default function HistoryPage() {
           </section>
         </>
       )}
+
+      <p className="text-center text-xs">
+        <Link href="/privacy" className="inline-flex min-h-11 items-center text-slate-300 underline">
+          개인정보처리방침
+        </Link>
+      </p>
     </main>
   );
 }

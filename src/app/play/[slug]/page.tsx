@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import GameRenderer from '@/components/games/GameRenderer';
+import { DailyStrip } from '@/components/Daily';
 import FavoriteButton from '@/components/FavoriteButton';
 import { CONTENTS } from '@/data/contents';
 import { categoryColor } from '@/lib/categoryColor';
@@ -73,6 +74,7 @@ export default async function PlayPage({
         </dl>
       </header>
 
+      <DailyStrip slug={item.slug} />
       <GameRenderer
         slug={item.slug}
         title={item.title}
