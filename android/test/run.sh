@@ -11,7 +11,12 @@ keytool -genkeypair -keystore /tmp/t.jks -storepass android -alias t -keyalg RSA
 "$BT/zipalign" -f 4 "$APKS/release-unsigned.apk" /tmp/r.apk && "$BT/apksigner" sign --ks /tmp/t.jks --ks-pass pass:android /tmp/r.apk
 adb logcat -c; adb install /tmp/r.apk || exit 1
 adb shell am start -W -n app.bored.play/.MainActivity | tee "$OUT/release-start.txt"
-sleep 6; adb exec-out screencap -p > "$OUT/19-release.png"
+sleep 6
+adb shell uiautomator dump /sdcard/u.xml >/dev/null; sleep 2 # 처음 읽을 때 화면 낭독용 정보가 켜진다
+adb exec-out screencap -p > "$OUT/19-release.png"
 adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb shell cat /sdcard/u.xml > "$OUT/release-ui.xml"
-if grep -q "오늘의 도전" "$OUT/release-ui.xml" && ! adb logcat -d -b crash | grep -q app.bored.play; then echo "통과  올릴 앱이 켜진다" | tee -a "$OUT/report.txt"; else echo "실패  올릴 앱" | tee -a "$OUT/report.txt"; r=1; fi
+adb logcat -d -b crash > "$OUT/release-crash.txt"
+say() { echo "$1" | tee -a "$OUT/report.txt"; }
+if grep -q "오늘의 도전" "$OUT/release-ui.xml"; then say "통과  올릴 앱이 켜진다"; else say "실패  올릴 앱의 첫 화면"; r=1; fi
+if grep -q "app.bored.play" "$OUT/release-crash.txt"; then say "실패  올릴 앱이 꺼졌다"; r=1; fi
 exit $r

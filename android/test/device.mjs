@@ -32,10 +32,14 @@ const check = async (name, fn) => {
     try { shot(`fail-${bad}`); } catch { /* 화면을 못 찍어도 계속 */ }
   }
   console.log(report.at(-1));
+  writeFileSync(`${out}/report.txt`, report.join('\n') + '\n');
 };
 
+process.on('uncaughtException', (e) => { console.log(e); writeFileSync(`${out}/report.txt`, `${report.join('\n')}\n중단: ${e.stack}\n`); process.exit(1); });
+process.on('unhandledRejection', (e) => { throw e; });
 const [device] = await _android.devices();
 sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0');
+sh('settings put secure anr_show_background 0; settings put global hide_error_dialogs 1; am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null');
 sh('cmd connectivity airplane-mode enable');
 sh(`logcat -c; am force-stop ${PKG}; am start -W -n ${PKG}/.MainActivity`);
 const attach = async () => (await device.webView({ pkg: PKG }, { timeout: 60000 })).page();
@@ -45,7 +49,7 @@ const listen = () => page.on('pageerror', (e) => errors.push(`${page.url()}: ${e
 listen();
 const SITE = 'https://bored-platform.vercel.app';
 const go = (p) => page.goto(SITE + p, { waitUntil: 'load' });
-const text = () => page.evaluate(() => document.body.innerText);
+const text = () => page.evaluate(() => document.body.innerText).catch(() => ''); // 화면이 넘어가는 중이면 빈 글자
 const reopen = async () => {
   sh(`am force-stop ${PKG}; am start -W -n ${PKG}/.MainActivity`);
   await wait(1500);
@@ -96,7 +100,7 @@ await check('알림을 켜면 권한을 묻고 예약된다', async () => {
 });
 await check('알림이 오늘의 도전을 알려 준다', async () => {
   sh(`am broadcast -a app.bored.play.RING -n ${PKG}/.Reminder`);
-  const n = await until('알림', () => sh('dumpsys notification --noredact').match(/오늘의 도전: ([^\n)]+)/)?.[0]);
+  const n = await until('알림', () => sh('dumpsys notification --noredact').match(/오늘의 도전: ([^\n)]+)/)?.[0]).catch((e) => { writeFileSync(`${out}/notification.txt`, sh('dumpsys notification --noredact; dumpsys activity broadcasts | grep -A12 bored')); throw e; });
   sh('cmd statusbar expand-notifications');
   await wait(1500);
   shot('05-notification');
@@ -149,7 +153,7 @@ await check('백업 파일을 저장한다', async () => {
   const m = sh('cat /sdcard/u.xml').match(/text="(?:SAVE|Save|저장)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
   sh(`input tap ${(+m[1] + +m[3]) / 2} ${(+m[2] + +m[4]) / 2}`);
   await until('파일', () => sh('ls /sdcard/Download /sdcard/Documents 2>/dev/null; true').includes('bored-backup'));
-  const f = sh('cat $(ls /sdcard/Download/bored-backup* /sdcard/Documents/bored-backup* 2>/dev/null | head -1)');
+  const f = sh('cat /sdcard/Download/bored-backup* /sdcard/Documents/bored-backup* 2>/dev/null; true');
   if (JSON.parse(f).app !== 'bored-platform') throw new Error('내용이 다르다');
 });
 await check('옮기기 링크를 누르면 앱에서 합쳐진다', async () => {
