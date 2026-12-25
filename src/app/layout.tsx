@@ -4,6 +4,7 @@ import '@fontsource/black-han-sans/latin-400.css';
 import './globals.css';
 import Navbar from '@/components/Navbar';
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister';
+import { KEEP } from '@/lib/keep';
 import { AppSync } from '@/components/Daily';
 import FeedbackProvider from '@/components/FeedbackProvider';
 
@@ -37,6 +38,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko">
+      <head>
+        {/* 화면이 기록을 읽기 전에 돌아야 한다 */}
+        <script dangerouslySetInnerHTML={{ __html: KEEP }} />
+      </head>
       <body className="min-h-screen overflow-x-hidden bg-slate-950 text-slate-100 antialiased">
         <a
           href="#main"

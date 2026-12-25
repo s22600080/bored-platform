@@ -326,6 +326,17 @@ public class MainActivity extends Activity {
 
     /** 화면(웹)이 부르는 기능. src/lib/app.ts 의 Bridge 와 짝이다. */
     final class Bridge {
+        /** 웹 저장소를 통째로 베껴 둔다. 갑자기 꺼져도 마지막 기록이 남는다. */
+        @JavascriptInterface
+        public void keep(String json) {
+            Store.prefs(MainActivity.this).edit().putString("web", json).apply();
+        }
+
+        @JavascriptInterface
+        public String kept() {
+            return Store.prefs(MainActivity.this).getString("web", "");
+        }
+
         @JavascriptInterface
         public String version() {
             return BuildConfig.VERSION_NAME;
