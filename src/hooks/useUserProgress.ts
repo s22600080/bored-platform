@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { dumpGames, replaceGames } from '@/lib/gameStore';
+import { mergeGames } from '@/lib/transfer';
 
 /* ------------------------------------------------------------------ */
 /* 타입                                                                */
@@ -360,7 +361,42 @@ function exportData(): string {
   );
 }
 
-function importData(text: string): ImportResult {
+/** 두 기록을 합친다. 어느 쪽의 기록도 줄어들지 않는다. */
+export function mergeState(a: UserProgressState, b: UserProgressState): UserProgressState {
+  const logs = new Map(a.recentLogs.map((l) => [l.slug, l]));
+  for (const l of b.recentLogs) {
+    const old = logs.get(l.slug);
+    if (!old) {
+      logs.set(l.slug, l);
+      continue;
+    }
+    const newer = Date.parse(l.playedAt) > Date.parse(old.playedAt) ? l : old;
+    const best = [old.bestScore, l.bestScore].filter((n): n is number => typeof n === 'number');
+    logs.set(l.slug, {
+      ...newer,
+      count: Math.max(old.count, l.count),
+      bestScore: best.length ? Math.min(...best) : undefined,
+    });
+  }
+  const union = (x: string[], y: string[]) => [...new Set([...x, ...y])].slice(0, MAX_LIST);
+  const stats = { ...a.stats };
+  for (const [k, v] of Object.entries(b.stats)) stats[k] = Math.max(stats[k] ?? 0, v);
+  const missionDays = { ...a.missionDays };
+  for (const [d, ids] of Object.entries(b.missionDays)) missionDays[d] = union(missionDays[d] ?? [], ids);
+  return {
+    recentLogs: [...logs.values()]
+      .sort((x, y) => Date.parse(y.playedAt) - Date.parse(x.playedAt))
+      .slice(0, MAX_LOGS),
+    favorites: union(a.favorites, b.favorites),
+    visitedCategories: union(a.visitedCategories, b.visitedCategories),
+    stats,
+    missionDays,
+    roomTheme: a.roomTheme,
+    settings: a.settings,
+  };
+}
+
+function importData(text: string, mode: 'replace' | 'merge' = 'replace'): ImportResult {
   ensureLoaded();
   if (text.length > 2_000_000) {
     return { ok: false, message: '파일이 너무 큽니다. BORED? 백업 파일이 맞는지 확인해 주세요.' };
@@ -374,15 +410,16 @@ function importData(text: string): ImportResult {
   if (!isRecord(parsed) || parsed.app !== 'bored-platform' || !isRecord(parsed.data)) {
     return { ok: false, message: 'BORED? 백업 파일이 아닙니다. 가져오기를 취소했습니다.' };
   }
-  const next = normalizeState(parsed.data);
+  const incoming = normalizeState(parsed.data);
+  const next = mode === 'merge' ? mergeState(current, incoming) : incoming;
   undoState = current;
   undoGames = dumpGames();
   // 예전 백업에는 games가 없다. 그때는 게임 저장값을 그대로 둔다.
-  if (isRecord(parsed.games)) replaceGames(parsed.games);
+  if (isRecord(parsed.games)) replaceGames(mode === 'merge' ? mergeGames(undoGames, parsed.games) : parsed.games);
   commit(next, true);
   return {
     ok: true,
-    message: `백업을 복원했습니다. 활동 기록 ${next.recentLogs.length}개, 즐겨찾기 ${next.favorites.length}개.`,
+    message: `${mode === 'merge' ? '기록을 합쳤습니다' : '백업을 복원했습니다'}. 활동 기록 ${next.recentLogs.length}개, 즐겨찾기 ${next.favorites.length}개.`,
   };
 }
 

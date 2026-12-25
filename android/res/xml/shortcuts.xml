@@ -1,0 +1,8 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="today" android:enabled="true" android:icon="@drawable/ic_mark" android:shortcutShortLabel="@string/shortcut_today">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.bored.play" android:targetClass="app.bored.play.MainActivity" android:data="https://bored-platform.vercel.app/mission/" />
+    </shortcut>
+    <shortcut android:shortcutId="explore" android:enabled="true" android:icon="@drawable/ic_mark" android:shortcutShortLabel="@string/shortcut_explore">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.bored.play" android:targetClass="app.bored.play.MainActivity" android:data="https://bored-platform.vercel.app/explore/" />
+    </shortcut>
+</shortcuts>

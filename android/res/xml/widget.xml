@@ -1,0 +1,12 @@
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:minWidth="180dp" android:minHeight="64dp"
+    android:minResizeWidth="140dp" android:minResizeHeight="56dp"
+    android:targetCellWidth="3" android:targetCellHeight="1"
+    android:updatePeriodMillis="3600000"
+    android:initialLayout="@layout/widget"
+    android:previewImage="@mipmap/ic_launcher"
+    android:previewLayout="@layout/widget"
+    android:description="@string/widget_about"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen" tools:targetApi="31" />

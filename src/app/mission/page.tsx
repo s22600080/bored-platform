@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo } from 'react';
 import Link from 'next/link';
+import { AppPanel, DailyCard } from '@/components/Daily';
 import { useUserProgress, localDateKey } from '@/hooks/useUserProgress';
 
 interface DailyMission {
@@ -119,6 +120,8 @@ export default function MissionPage() {
         </div>
       </header>
 
+      <DailyCard />
+
       {/* 진행률 바 */}
       <section className="space-y-2.5 rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
         <div className="flex items-center justify-between text-xs">
@@ -193,6 +196,8 @@ export default function MissionPage() {
           </article>
         ))}
       </section>
+
+      <AppPanel />
     </main>
   );
 }
