@@ -29,7 +29,14 @@ Node.js 20 이상을 권장합니다.
 - 배포할 때마다 `public/sw.js`의 `VERSION`을 올리면 이전 저장본이 정리됩니다.
 - 설치/오프라인은 운영 빌드(`out/`)를 HTTPS 또는 localhost로 서비스할 때 동작합니다. 개발 서버(`npm run dev`)에서는 꺼져 있습니다.
 - 사이트를 `/하위경로/`에 배포한다면 `manifest.webmanifest`의 `start_url`·`scope`와 `sw.js`의 경로를 맞춰야 합니다.
-- 스토어 앱(Google Play·App Store)이 필요하면 이 정적 사이트를 Capacitor로 감싸는 방법을 쓸 수 있습니다.
+
+## 안드로이드 앱
+
+`android/`는 빌드한 사이트(`out/`)를 통째로 담은 앱입니다. 인터넷 권한이 없고, 하루 한 번 알림과 홈 화면 위젯이 있습니다.
+
+- 만들기: `npm run build` 다음 `gradle -p android assembleDebug` (Android SDK 필요). `main`에 올리면 GitHub이 만들고 에뮬레이터에서 시험합니다.
+- 웹과 앱의 연결: `src/lib/app.ts`(앱 기능 부르기), `src/lib/transfer.ts`(기록 옮기기 링크), `src/lib/daily.ts`(오늘의 도전, 연속 기록)
+- 스토어 문구와 올리는 순서: [docs/STORE.md](docs/STORE.md)
 
 ## 콘텐츠 120개, 모두 플레이 가능
 
@@ -58,7 +65,7 @@ Node.js 20 이상을 권장합니다.
 
 ```
 src/
-├── app/            홈, explore, play/[slug], mission, space, history
+├── app/            홈, explore, play/[slug], mission, space, history, move, privacy
 ├── components/     Navbar, EscapeButton, ContentCard, FavoriteButton, games/*
 ├── data/           contents.ts(카탈로그), mysteryCases.ts, explorationZones.ts
 └── hooks/          useUserProgress.ts (localStorage 저장소, 모든 화면이 공유)
