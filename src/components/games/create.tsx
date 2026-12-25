@@ -4,6 +4,7 @@ import React, { useRef, useState } from 'react';
 import { fx } from '@/lib/feedback';
 import { logResult } from '@/lib/gameStore';
 import { Bar, Box, Btn, Row, Say, Shell, download, field, pick, rnd, useSaved } from './kit';
+import { arrowKey } from '@/lib/keys';
 
 /** 화면의 SVG를 PNG로 저장 */
 function svgPng(id: string, name: string, size: number) {
@@ -38,10 +39,10 @@ export function PixelArt() {
   const [cur, setCur] = useState(-1);
   const save = () => { const c = document.createElement('canvas'); c.width = c.height = 512; const k = c.getContext('2d'); if (!k) return; g.forEach((v, i) => { if (v) { k.fillStyle = v; k.fillRect((i % N) * 32, Math.floor(i / N) * 32, 32, 32); } }); download('픽셀아트.png', c.toDataURL('image/png')); logResult({ slug: 'pixel-art-editor', title: '픽셀아트', kind: 'make', text: `${g.filter(Boolean).length}칸 그림` }); };
   return (
-    <Shell title="픽셀아트 에디터" hint="눌러서 끌면 이어 그려져요. 키보드는 판을 고른 뒤 화살표로 옮기고 스페이스로 칠해요. 저절로 저장돼요.">
+    <Shell title="픽셀아트 에디터" hint="눌러서 끌면 이어 그려져요. 키보드는 판을 고른 뒤 화살표나 WASD로 옮기고 스페이스로 칠해요. 저절로 저장돼요.">
       <div tabIndex={0} role="application" aria-label={`16×16 그림판${cur >= 0 ? `, ${Math.floor(cur / N) + 1}행 ${(cur % N) + 1}열` : ''}`} className="mx-auto grid aspect-square w-full max-w-sm touch-none cursor-crosshair overflow-hidden rounded-lg bg-[repeating-conic-gradient(#d9d3ee_0_25%,#fff_0_50%)] bg-[length:12.5%_12.5%]" style={{ gridTemplateColumns: `repeat(${N}, 1fr)` }}
         onPointerDown={(e) => { const i = at(e); if (i < 0) return; keep(); drag.current = !fill; paint(i); }} onPointerMove={(e) => { if (!drag.current || !e.buttons) return; const i = at(e); if (i >= 0 && g[i] !== color) paint(i); }} onPointerUp={() => { drag.current = false; }}
-        onKeyDown={(e) => { const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -N, ArrowDown: N }[e.key]; if (d) { e.preventDefault(); setCur(Math.max(0, Math.min(N * N - 1, Math.max(cur, 0) + d))); } else if (e.key === ' ' && cur >= 0) { e.preventDefault(); keep(); paint(cur); } }}>
+        onKeyDown={(e) => { const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -N, ArrowDown: N }[arrowKey(e)]; if (d) { e.preventDefault(); setCur(Math.max(0, Math.min(N * N - 1, Math.max(cur, 0) + d))); } else if (e.key === ' ' && cur >= 0) { e.preventDefault(); keep(); paint(cur); } }}>
         {g.map((v, i) => <span key={i} style={{ background: v || undefined, outline: cur === i ? '2px solid #ff6b9d' : undefined }} />)}
       </div>
       <div className="grid grid-cols-6 gap-2">{PAL.map((c, i) => <button key={c} type="button" aria-label={`색 ${i + 1}`} aria-pressed={color === c} onClick={() => setColor(c)} className={`h-11 rounded-lg border-4 ${color === c ? 'border-white' : 'border-slate-700'}`} style={{ background: c }} />)}</div>
