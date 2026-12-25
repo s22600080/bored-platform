@@ -228,9 +228,12 @@ await check('가로로 돌려도 화면이 유지된다', async () => {
   await wait(1500);
 });
 await check('글자를 크게 해도 옆으로 넘치지 않는다', async () => {
-  sh('settings put system font_scale 1.5');
   await go('/');
-  await wait(1500);
+  const size = () => page.evaluate(() => document.querySelector('h1').getBoundingClientRect().height);
+  const before = await size();
+  sh('settings put system font_scale 1.5');
+  await until('커짐', async () => (await size()) > before * 1.2);
+  await wait(500);
   shot('18-big-text');
   const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   sh('settings put system font_scale 1.0');

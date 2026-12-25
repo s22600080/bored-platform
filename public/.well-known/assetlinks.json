@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.bored.play",
+      "sha256_cert_fingerprints": ["85:00:DC:2B:40:23:FD:65:E9:CE:A2:D5:DC:91:6B:6E:36:90:DE:79:DE:AF:EE:77:E0:E5:82:BF:1F:59:37:41"]
+    }
+  }
+]

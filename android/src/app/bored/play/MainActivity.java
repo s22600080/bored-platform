@@ -11,6 +11,7 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
@@ -116,6 +117,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
+        textSize(getResources().getConfiguration());
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
         web.addJavascriptInterface(new Bridge(), "BoredApp");
         web.setWebViewClient(new WebViewClient() {
@@ -200,6 +202,17 @@ public class MainActivity extends Activity {
     }
 
     /* ---------------- 생명 주기 ---------------- */
+
+    /** 휴대폰의 글자 크기 설정을 따른다 */
+    private void textSize(Configuration c) {
+        if (web != null) web.getSettings().setTextZoom(Math.round(c.fontScale * 100));
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        textSize(c);
+    }
 
     @Override
     protected void onNewIntent(Intent i) {
