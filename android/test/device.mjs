@@ -20,9 +20,19 @@ const until = async (what, fn, ms = 15000) => {
     await wait(300);
   }
 };
+const tapText = (re) => {
+  let m = null; // 가상 기기가 느리면 화면이 늦게 뜬다
+  for (let k = 0; k < 6 && !m; k += 1) {
+    if (k) sh('sleep 1.5');
+    m = sh('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml 2>/dev/null; true').match(new RegExp(`${re}[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i'));
+  }
+  if (!m) throw new Error(`화면에 없음: ${re}`);
+  sh(`input tap ${(+m[1] + +m[3]) / 2} ${(+m[2] + +m[4]) / 2}`);
+};
 const report = [];
 let bad = 0;
 const check = async (name, fn) => {
+  if (/Application Not Responding: (?!app\.bored\.play)/.test(focus())) try { tapText('text="Wait"'); await wait(1500); } catch { /* 가상 기기의 다른 앱이 멈춘 창만 치운다 */ }
   try {
     const v = await fn();
     report.push(`통과  ${name}${v ? ` (${v})` : ''}`);
@@ -82,6 +92,14 @@ await check('홈에서 뒤로 가면 앱을 나간다', async () => {
   await reopen();
 });
 
+await check('갑자기 꺼져도 방금 남긴 것이 그대로다', async () => {
+  for (const [act, want] of [["localStorage.setItem('kill', '1')", '1'], ["localStorage.removeItem('kill')", null]]) {
+    await page.evaluate(act);
+    await reopen(); // 기다리지 않고 바로 강제로 끈다
+    const got = await page.evaluate(() => localStorage.getItem('kill'));
+    if (got !== want) throw new Error(`${act} → ${got}`);
+  }
+});
 await check('알림을 켜면 권한을 묻고 예약된다', async () => {
   await go('/mission/');
   await page.locator('input[role="switch"]').waitFor();
