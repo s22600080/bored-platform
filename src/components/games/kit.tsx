@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { readGame, writeGame } from '@/lib/gameStore';
+import { arrowKey } from '@/lib/keys';
 
 /* ----------------------------- 무작위 ----------------------------- */
 export const rnd = (n: number) => Math.floor(Math.random() * n);
@@ -230,8 +231,12 @@ export function Stage({
       if (GAME_KEYS.includes(e.key)) e.preventDefault();
       if (!e.repeat && e.key === ' ') pad.hit = true;
       pad.keys.add(e.key);
+      pad.keys.add(arrowKey(e)); // 원래 글자도 남겨 둔다(리듬 게임의 A·S·D)
     };
-    const ku = (e: KeyboardEvent) => pad.keys.delete(e.key);
+    const ku = (e: KeyboardEvent) => {
+      pad.keys.delete(e.key);
+      pad.keys.delete(arrowKey(e));
+    };
     const blur = () => {
       pad.keys.clear();
       pad.down = false;

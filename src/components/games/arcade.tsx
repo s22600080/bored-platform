@@ -5,6 +5,7 @@ import { fx, vibrate } from '@/lib/feedback';
 import { logResult } from '@/lib/gameStore';
 import { slide, solvable15, sudokuCount, sudokuOk } from '@/lib/rules';
 import { Box, Btn, Row, Say, Shell, Stage, circle, field, nowMs, pick, rnd, shuffle, useBest, useLater, useSaved, useTick } from './kit';
+import { arrowKey } from '@/lib/keys';
 
 /** 점수 게임이 끝났을 때 */
 function useFinish(slug: string, title: string, unit: string, lower = false): [string | false, (n: number) => boolean] {
@@ -50,10 +51,10 @@ export function Merge2048() {
   };
   const fresh = () => setG({ b: addTile(addTile(Array(16).fill(0))), score: 0 });
   return (
-    <Shell title="숫자 합치기" hint="같은 숫자끼리 밀어 합쳐요. 판을 누르고 화살표 키를 쓰거나, 손가락으로 미세요." stats={[`${g.score}점`, best]}>
+    <Shell title="숫자 합치기" hint="같은 숫자끼리 밀어 합쳐요. 판을 누르고 화살표 키나 WASD를 쓰거나, 손가락으로 미세요." stats={[`${g.score}점`, best]}>
       {b ? (
         <div tabIndex={0} role="group" aria-label="4×4 숫자판" className="mx-auto grid max-w-sm touch-none grid-cols-4 gap-2 rounded-xl bg-slate-950 p-2"
-          onKeyDown={(e) => { if (e.key in KEYS) { e.preventDefault(); go(KEYS[e.key]); } }}
+          onKeyDown={(e) => { const k = arrowKey(e); if (k in KEYS) { e.preventDefault(); go(KEYS[k]); } }}
           onPointerDown={(e) => { from.current = [e.clientX, e.clientY]; }}
           onPointerUp={(e) => { if (!from.current) return; const x = e.clientX - from.current[0]; const y = e.clientY - from.current[1]; from.current = null; if (Math.max(Math.abs(x), Math.abs(y)) > 24) go(Math.abs(x) > Math.abs(y) ? (x > 0 ? 1 : 3) : y > 0 ? 2 : 0); }}>
           {b.map((v, i) => <span key={i} className="flex aspect-square items-center justify-center rounded-lg text-2xl font-bold text-slate-950" style={{ background: v ? `hsl(${50 - Math.log2(v) * 28} 90% 68%)` : '#2b2650' }}>{v || ''}</span>)}
@@ -217,8 +218,8 @@ export function Snake() {
     setG({ ...g, s, food });
   }, g.on ? Math.max(80, 190 - score * 4) : null);
   return (
-    <Shell title="길어지는 뱀" hint="사과를 먹을수록 길어지고 빨라져요. 판을 누르고 화살표 키나 아래 단추로." stats={[`${score}점`, best]}>
-      <div tabIndex={0} role="group" aria-label="뱀 게임판" onKeyDown={(e) => { if (e.key in KEYS) { e.preventDefault(); turn(KEYS[e.key]); } }} className="mx-auto grid w-full max-w-sm gap-px rounded-xl bg-slate-950 p-1" style={{ gridTemplateColumns: 'repeat(15, 1fr)' }}>
+    <Shell title="길어지는 뱀" hint="사과를 먹을수록 길어지고 빨라져요. 판을 누르고 화살표 키, WASD, 아래 단추로." stats={[`${score}점`, best]}>
+      <div tabIndex={0} role="group" aria-label="뱀 게임판" onKeyDown={(e) => { const k = arrowKey(e); if (k in KEYS) { e.preventDefault(); turn(KEYS[k]); } }} className="mx-auto grid w-full max-w-sm gap-px rounded-xl bg-slate-950 p-1" style={{ gridTemplateColumns: 'repeat(15, 1fr)' }}>
         {Array.from({ length: 225 }, (_, i) => <span key={i} className={`aspect-square rounded-sm ${g.s[0] === i ? 'bg-amber-400' : g.s.includes(i) ? 'bg-emerald-400' : g.food === i ? 'rounded-full bg-rose-500' : 'bg-slate-900'}`} />)}
       </div>
       <Pad4 go={turn} />
@@ -236,7 +237,7 @@ export function Bricks() {
   const s = useRef({ x: 180, y: 200, vx: 0, vy: 0, p: 180, b: bricks(), life: 3, score: 0, lv: 1 });
   const serve = () => Object.assign(s.current, { x: 180, y: 200, vx: 90 * (Math.random() < 0.5 ? 1 : -1), vy: -190 - s.current.lv * 20 });
   return (
-    <Shell title="벽돌 깨기" hint="손가락이나 마우스, 왼쪽·오른쪽 화살표로 받침대를 움직여요." stats={[`${run.score}점`, `목숨 ${life}`, best]}>
+    <Shell title="벽돌 깨기" hint="손가락이나 마우스, 왼쪽·오른쪽 화살표나 A·D로 받침대를 움직여요." stats={[`${run.score}점`, `목숨 ${life}`, best]}>
       <Stage w={360} h={300} label="벽돌 깨기 화면" frame={(g, dt, pad) => {
         const o = s.current;
         g.fillStyle = '#0f0c24'; g.fillRect(0, 0, 360, 300);
