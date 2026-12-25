@@ -2,6 +2,7 @@
 # 켜져 있는 에뮬레이터에서: ① 시험용 앱으로 전체 확인 ② 실제로 올릴 앱(코드 줄인 것)이 켜지는지 확인
 set -u
 OUT=$1; APKS=$2; mkdir -p "$OUT"
+adb root; adb wait-for-device; sleep 3 # 앱 밖에서 알림 시각을 흉내 내려면 필요하다
 adb install -r "$APKS"/debug.apk || exit 1
 node --experimental-strip-types android/test/device.mjs "$OUT"; r=$?
 adb logcat -d > "$OUT/logcat.txt"

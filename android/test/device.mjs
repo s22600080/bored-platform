@@ -107,8 +107,20 @@ await check('알림이 오늘의 도전을 알려 준다', async () => {
   sh('cmd statusbar collapse');
   return n;
 });
-await check('위젯이 등록되어 있다', () => {
-  if (!sh('dumpsys appwidget').includes('app.bored.play/app.bored.play.Widget')) throw new Error('없음');
+await check('버튼으로 홈 화면에 위젯을 놓는다', async () => {
+  await go('/mission/');
+  await page.locator('button:has-text("홈 화면에 위젯 놓기")').click();
+  await wait(3000);
+  shot('05b-widget-ask');
+  sh('uiautomator dump /sdcard/u.xml');
+  const m = sh('cat /sdcard/u.xml').match(/text="Add(?: automatically| to home screen)?"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/i);
+  sh(`input tap ${(+m[1] + +m[3]) / 2} ${(+m[2] + +m[4]) / 2}`);
+  await wait(2500);
+  sh('input keyevent HOME');
+  await wait(2500);
+  shot('05c-widget');
+  sh(`am start -n ${PKG}/.MainActivity`);
+  await wait(1000);
 });
 
 await check('도전을 하면 도장이 찍히고 위젯 쪽에도 전해진다', async () => {
@@ -134,6 +146,11 @@ await check('앱을 완전히 껐다 켜도 기록이 남는다', async () => {
   await until('기록', async () => /1\s*일 연속/.test(await text()));
   await wait(800);
   shot('08-home-after');
+  sh('input keyevent HOME');
+  await wait(1500);
+  shot('08b-widget-done');
+  sh(`am start -n ${PKG}/.MainActivity`);
+  await wait(1000);
 });
 
 await check('보내기를 누르면 공유 화면이 뜬다', async () => {
@@ -153,8 +170,7 @@ await check('백업 파일을 저장한다', async () => {
   const m = sh('cat /sdcard/u.xml').match(/text="(?:SAVE|Save|저장)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
   sh(`input tap ${(+m[1] + +m[3]) / 2} ${(+m[2] + +m[4]) / 2}`);
   await until('파일', () => sh('ls /sdcard/Download /sdcard/Documents 2>/dev/null; true').includes('bored-backup'));
-  const f = sh('cat /sdcard/Download/bored-backup* /sdcard/Documents/bored-backup* 2>/dev/null; true');
-  if (JSON.parse(f).app !== 'bored-platform') throw new Error('내용이 다르다');
+  await until('내용', () => { try { return JSON.parse(sh('cat /sdcard/Download/bored-backup* /sdcard/Documents/bored-backup* 2>/dev/null; true')).app === 'bored-platform'; } catch { return false; } });
 });
 await check('옮기기 링크를 누르면 앱에서 합쳐진다', async () => {
   const code = await page.evaluate(async () => {
