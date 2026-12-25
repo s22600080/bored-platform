@@ -36,7 +36,7 @@ export default async function PlayPage({
   return (
     <main
       data-cat={categoryColor(item.category)}
-      className="mx-auto max-w-4xl space-y-6 px-4 py-8 text-slate-100"
+      className="mx-auto max-w-4xl space-y-4 px-4 py-4 sm:space-y-6 sm:py-8 text-slate-100"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
         <Link href="/explore" className="hover:text-white">
@@ -47,31 +47,15 @@ export default async function PlayPage({
         </span>
       </div>
 
-      <header className="pop space-y-3 rounded-2xl bg-slate-900 p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+      <header className="space-y-2">
+        <div className="flex items-start justify-between gap-3">
           <h1 className="text-2xl font-bold text-white">{item.title}</h1>
           <FavoriteButton slug={item.slug} />
         </div>
         <p className="text-sm leading-relaxed text-slate-300">{item.description}</p>
-
-        <dl className="grid grid-cols-2 gap-3 pt-2 text-xs sm:grid-cols-4">
-          <div className="rounded-xl bg-slate-950/80 p-3">
-            <dt className="text-slate-300">예상 시간</dt>
-            <dd className="mt-1 font-semibold text-slate-100">{item.duration}</dd>
-          </div>
-          <div className="rounded-xl bg-slate-950/80 p-3">
-            <dt className="text-slate-300">비용</dt>
-            <dd className="mt-1 font-semibold text-slate-100">{item.cost}</dd>
-          </div>
-          <div className="rounded-xl bg-slate-950/80 p-3">
-            <dt className="text-slate-300">결과물</dt>
-            <dd className="mt-1 font-semibold text-slate-100">{item.outputs.join(', ')}</dd>
-          </div>
-          <div className="rounded-xl bg-slate-950/80 p-3">
-            <dt className="text-slate-300">활동 성격</dt>
-            <dd className="mt-1 font-semibold text-slate-100">{item.styles.join(', ')}</dd>
-          </div>
-        </dl>
+        <p className="text-xs text-slate-300">
+          {[item.duration, item.cost, item.styles.join(', ')].join(' · ')}
+        </p>
       </header>
 
       <DailyStrip slug={item.slug} />

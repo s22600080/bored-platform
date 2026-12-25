@@ -107,7 +107,9 @@ export default function HomePage() {
   }, [availablePool, recentLogs, visitedCategories]);
 
   return (
-    <main className="mx-auto max-w-5xl space-y-8 px-4 py-10 text-slate-100">
+    <main className="mx-auto max-w-5xl space-y-8 px-4 py-6 sm:py-10 text-slate-100">
+      <DailyCard />
+
       {/* 히어로: 마스코트 + 심심함 지수 + 탈출 버튼 */}
       <section className="relative overflow-hidden rounded-3xl border-2 border-amber-400 bg-slate-900 p-6 shadow-[6px_6px_0_0_#ffd23f] sm:p-8">
         <div className="flex flex-col items-center gap-6 lg:flex-row lg:justify-between">
@@ -154,8 +156,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      <DailyCard />
 
       {/* 시간별 빠른 선택 */}
       <section className="space-y-3">
