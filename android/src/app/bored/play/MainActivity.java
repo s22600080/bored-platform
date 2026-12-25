@@ -326,10 +326,11 @@ public class MainActivity extends Activity {
 
     /** 화면(웹)이 부르는 기능. src/lib/app.ts 의 Bridge 와 짝이다. */
     final class Bridge {
-        /** 웹 저장소를 통째로 베껴 둔다. 갑자기 꺼져도 마지막 기록이 남는다. */
+        /** 웹 저장소를 통째로 베껴 둔다. 바로 꺼져도 남게 다 쓸 때까지 기다린다. */
         @JavascriptInterface
+        @SuppressLint("ApplySharedPref") // 화면 스레드가 아니라 다리 스레드에서 돈다
         public void keep(String json) {
-            Store.prefs(MainActivity.this).edit().putString("web", json).apply();
+            Store.prefs(MainActivity.this).edit().putString("web", json).commit();
         }
 
         @JavascriptInterface
