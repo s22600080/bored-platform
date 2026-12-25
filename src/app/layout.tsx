@@ -41,6 +41,9 @@ export default function RootLayout({
       <head>
         {/* 화면이 기록을 읽기 전에 돌아야 한다 */}
         <script dangerouslySetInnerHTML={{ __html: KEEP }} />
+        {/* 화면이 켜지자마자 잇기를 시작하므로 미루지 않는다 */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src="/link.js" />
       </head>
       <body className="min-h-screen overflow-x-hidden bg-slate-950 text-slate-100 antialiased">
         <a

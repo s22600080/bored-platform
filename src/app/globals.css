@@ -220,3 +220,11 @@ label {
     scroll-behavior: auto !important;
   }
 }
+
+/* 앱과 웹 잇기 (public/link.js가 그린다) */
+.link h3 { font-size: 1.125rem; font-weight: 700; color: #fff; }
+.link .row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.link .link-btn { min-height: 3rem; flex: 1 1 10rem; border-radius: 0.75rem; background: #fbbf24; color: #020617; font-weight: 700; padding: 0.5rem 1rem; }
+.link input, .link textarea { width: 100%; border: 2px solid #475569; border-radius: 0.75rem; background: #020617; color: #f1f5f9; padding: 0.75rem; font: 600 1rem/1.5 ui-monospace, monospace; text-transform: uppercase; }
+.link .linkmsg { color: #fcd34d; }
+.link .linkmsg:empty { display: none; }

@@ -145,12 +145,12 @@ export default function HistoryPage() {
       <section className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
         <h2 className="text-base font-bold text-white">백업과 복원</h2>
         <p className="text-xs leading-relaxed text-slate-300">
-          기록은 이 기기에만 저장됩니다. 웹과 앱 사이에 옮기려면 &lsquo;웹·앱으로 옮기기&rsquo;를 쓰고,
+          기록은 이 기기에 저장됩니다. 웹과 앱에서 이어 쓰려면 &lsquo;앱과 웹 잇기&rsquo;를 켜고,
           오래 보관할 기록은 백업 파일로 남겨 두세요.
         </p>
         <div className="flex flex-wrap gap-2">
           <Link href="/move" className="flex min-h-11 items-center rounded-xl bg-sky-400 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-sky-300">
-            웹·앱으로 옮기기
+            앱과 웹 잇기
           </Link>
           <button
             type="button"
