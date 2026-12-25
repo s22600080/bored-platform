@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useInApp } from '@/components/Daily';
+import LinkPanel from '@/components/LinkPanel';
 import { useUserProgress } from '@/hooks/useUserProgress';
 import { APP_ID, PLAY_URL, shareText } from '@/lib/app';
 import { findCode, MAX_LINK, pack, SITE, unpack } from '@/lib/transfer';
@@ -88,9 +89,9 @@ export default function MovePage() {
   return (
     <main className="mx-auto max-w-xl space-y-6 px-4 py-8 text-slate-100">
       <header className="space-y-2">
-        <h1 className="text-2xl font-bold text-white">웹·앱으로 옮기기</h1>
+        <h1 className="text-2xl font-bold text-white">앱과 웹 잇기</h1>
         <p className="text-sm leading-relaxed text-slate-300">
-          가입 없이 링크 하나로 기록을 옮겨요. 기록은 링크 안에만 담기고 어떤 서버에도 저장되지 않아요. 링크를 받은 사람은 내 기록을 볼 수 있으니 나에게만 보내세요.
+          잇기를 켜 두면 기록이 계속 맞춰져요. 한 번만 옮기고 싶으면 아래의 링크를 쓰세요. 둘 다 가입이 필요 없어요.
         </p>
       </header>
 
@@ -125,9 +126,12 @@ export default function MovePage() {
         )}
       </div>
 
+      <LinkPanel />
+
       <section className="space-y-3 rounded-2xl border border-slate-700 bg-slate-900 p-5">
-        <h2 className="text-lg font-bold text-white">보내기</h2>
+        <h2 className="text-lg font-bold text-white">링크로 한 번 옮기기</h2>
         <p className="text-sm leading-relaxed text-slate-300">
+          기록은 링크 안에만 담기고 서버에 저장되지 않아요. 링크를 받은 사람은 내 기록을 볼 수 있으니 나에게만 보내세요.{' '}
           {inApp ? '링크를 나에게 보내고, 컴퓨터나 다른 휴대폰에서 열어 주세요.' : '링크를 나에게 보내고, 옮길 기기에서 열어 주세요.'}
         </p>
         <button type="button" className={main} disabled={busy} onClick={send}>옮기기 링크 보내기</button>
@@ -135,7 +139,7 @@ export default function MovePage() {
       </section>
 
       <section className="space-y-3 rounded-2xl border border-slate-700 bg-slate-900 p-5">
-        <h2 className="text-lg font-bold text-white">받기</h2>
+        <h2 className="text-lg font-bold text-white">링크 받기</h2>
         <label className="block space-y-2 text-sm text-slate-300">
           받은 링크를 붙여 넣어 주세요.
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} className="w-full rounded-xl border-2 border-slate-600 bg-slate-950 p-3 text-base text-slate-100" />

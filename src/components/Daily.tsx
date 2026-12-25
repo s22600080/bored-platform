@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { stampToday, syncApp, useDaily } from '@/hooks/useDaily';
 import { useUserProgress } from '@/hooks/useUserProgress';
+import { startLink } from '@/lib/link';
 import { app, PLAY_URL, shareText } from '@/lib/app';
 import { fx } from '@/lib/feedback';
 import { SITE } from '@/lib/transfer';
@@ -107,6 +108,9 @@ export function AppSync() {
   const d = useDaily();
   const { recentLogs } = useUserProgress();
   const key = d ? `${d.today}${d.days.length}` : '';
+  useEffect(() => {
+    startLink();
+  }, []);
   useEffect(() => {
     if (key) syncApp();
   }, [key, recentLogs.length]);

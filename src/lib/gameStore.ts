@@ -37,6 +37,7 @@ export function readGame<T>(key: string, initial: T): T {
 export function writeGame(key: string, value: unknown): boolean {
   try {
     window.localStorage.setItem(PREFIX + key, JSON.stringify(value));
+    window.dispatchEvent(new Event('bored:saved'));
     return true;
   } catch {
     return false;
@@ -46,6 +47,7 @@ export function writeGame(key: string, value: unknown): boolean {
 export function removeGame(key: string) {
   try {
     window.localStorage.removeItem(PREFIX + key);
+    window.dispatchEvent(new Event('bored:saved'));
   } catch {
     /* 저장소를 쓸 수 없으면 지울 것도 없다 */
   }

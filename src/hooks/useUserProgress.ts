@@ -210,6 +210,7 @@ function persist(next: UserProgressState) {
   current = next;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    window.dispatchEvent(new Event('bored:saved'));
     if (warning?.startsWith('저장 공간')) warning = null;
   } catch {
     warning =
@@ -359,6 +360,15 @@ function exportData(): string {
     null,
     2
   );
+}
+
+/** 앱과 웹 잇기(lib/link.ts)가 쓴다 */
+export function getProgress(): UserProgressState {
+  ensureLoaded();
+  return current;
+}
+export function setProgress(next: UserProgressState) {
+  commit(next, true);
 }
 
 /** 두 기록을 합친다. 어느 쪽의 기록도 줄어들지 않는다. */

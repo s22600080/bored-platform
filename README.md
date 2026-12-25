@@ -32,7 +32,7 @@ Node.js 20 이상을 권장합니다.
 
 ## 안드로이드 앱
 
-`android/`는 빌드한 사이트(`out/`)를 통째로 담은 앱입니다. 인터넷 권한이 없고, 하루 한 번 알림과 홈 화면 위젯이 있습니다.
+`android/`는 빌드한 사이트(`out/`)를 통째로 담은 앱입니다. 인터넷은 "앱과 웹 잇기"(`public/link.js`, `src/lib/link.ts`)를 켰을 때만 쓰고, 하루 한 번 알림과 홈 화면 위젯이 있습니다.
 
 - 만들기: `npm run build` 다음 `gradle -p android assembleDebug` (Android SDK 필요). `main`에 올리면 GitHub이 만들고 에뮬레이터에서 시험합니다.
 - 웹과 앱의 연결: `src/lib/app.ts`(앱 기능 부르기), `src/lib/transfer.ts`(기록 옮기기 링크), `src/lib/daily.ts`(오늘의 도전, 연속 기록)
