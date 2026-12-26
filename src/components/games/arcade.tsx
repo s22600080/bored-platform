@@ -524,13 +524,13 @@ export function CardMatch() {
   const [best, finish] = useFinish('card-match', '카드 짝맞추기', '번', true);
   const later = useLater();
   const tap = (i: number) => {
-    if (open.length === 2 || open.includes(i) || got.includes(d[i])) return;
-    const o = [...open, i];
+    if (got.includes(d[i]) || (open.length < 2 && open.includes(i))) return;
+    const o = open.length === 2 ? [i] : [...open, i];
     setOpen(o);
     if (o.length < 2) return;
     setTries(tries + 1);
     if (d[o[0]] === d[o[1]]) { const g = [...got, d[i]]; setGot(g); setOpen([]); fx.ding(300); if (g.length === 8) finish(tries + 1); }
-    else later(() => setOpen([]), 800);
+    else later(() => setOpen((now) => (now === o ? [] : now)), 800);
   };
   return (
     <Shell title="카드 짝맞추기" stats={[`${tries}번 뒤집음`, best]}>
