@@ -82,20 +82,24 @@ interface PickRecord {
 }
 
 export default function BalanceGame() {
-  const [index, setIndex] = useState(0);
-  const [picks, setPicks] = useState<PickRecord[]>([]);
+  // 고른 것을 적어 두어, 나갔다 와도 하던 문제부터 이어진다
+  const [chosen, setChosen] = useState(() => readGame<('A' | 'B')[]>('balance-now', []).slice(0, BALANCE_QUESTIONS.length));
+  const save = (next: ('A' | 'B')[]) => {
+    setChosen(next);
+    writeGame('balance-now', next);
+  };
+  const index = chosen.length;
+  const picks: PickRecord[] = chosen.map((choice, i) => {
+    const q = BALANCE_QUESTIONS[i];
+    return { questionId: q.id, tag: q.tag, choice, text: choice === 'A' ? q.optionA : q.optionB };
+  });
 
   const isFinished = index >= BALANCE_QUESTIONS.length;
   const current = BALANCE_QUESTIONS[index];
 
   const handlePick = (choice: 'A' | 'B') => {
     if (!current) return;
-    const text = choice === 'A' ? current.optionA : current.optionB;
-    setPicks((prev) => [
-      ...prev,
-      { questionId: current.id, tag: current.tag, choice, text },
-    ]);
-    setIndex((prev) => prev + 1);
+    save([...chosen, choice]);
     // '나의 선택 패턴'에서 쓴다
     writeGame('balance-picks', [...readGame<string[]>('balance-picks', []), choice].slice(-300));
 
@@ -107,8 +111,7 @@ export default function BalanceGame() {
   };
 
   const handleRestart = () => {
-    setIndex(0);
-    setPicks([]);
+    save([]);
   };
 
   const countA = picks.filter((p) => p.choice === 'A').length;
@@ -144,7 +147,7 @@ export default function BalanceGame() {
               <p className="mt-2 text-sm font-semibold leading-relaxed text-slate-100">
                 {current.optionA}
               </p>
-              <span className="mt-4 text-[11px] text-slate-400">클릭해서 선택</span>
+              <span className="mt-4 text-[11px] text-slate-400">눌러서 고르기</span>
             </button>
 
             <button
@@ -156,7 +159,7 @@ export default function BalanceGame() {
               <p className="mt-2 text-sm font-semibold leading-relaxed text-slate-100">
                 {current.optionB}
               </p>
-              <span className="mt-4 text-[11px] text-slate-400">클릭해서 선택</span>
+              <span className="mt-4 text-[11px] text-slate-400">눌러서 고르기</span>
             </button>
           </div>
         </div>
@@ -169,10 +172,10 @@ export default function BalanceGame() {
             </h3>
             <p className="mt-1 text-xs text-slate-400">
               {countA > picks.length / 2
-                ? '첫 번째 제안의 감각·조건을 더 과감하게 받아들이는 편입니다.'
+                ? 'A 쪽이 조금 더 견딜 만했나 봐요.'
                 : countA < picks.length / 2
-                ? '두 번째 제약 조건 쪽에서 더 납득 가능한 타협점을 찾았습니다.'
-                : 'A와 B를 정확히 반반씩 고른 균형 잡힌 선택 기록입니다.'}
+                ? 'B 쪽이 조금 더 견딜 만했나 봐요.'
+                : 'A와 B를 딱 반반씩 골랐어요.'}
             </p>
           </div>
 

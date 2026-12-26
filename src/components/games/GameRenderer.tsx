@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import UselessButton from './UselessButton';
-import BalanceGame from './BalanceGame';
 import MysteryQuiz from './MysteryQuiz';
 import DeepSea from './DeepSea';
 import ReactionGame from './ReactionGame';
@@ -24,6 +23,9 @@ const BubbleWrap = dynamic(() => import('./BubbleWrap'), {
     </div>
   ),
 });
+
+// 이어 하던 자리를 저장해 두므로 서버에서 그린 화면과 다를 수 있다
+const BalanceGame = dynamic(() => import('./BalanceGame'), { ssr: false });
 
 interface GameRendererProps {
   slug: string;

@@ -94,7 +94,7 @@ export function DailyStrip({ slug }: { slug: string }) {
 
   if (!d || !mine) return null;
   return (
-    <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-sky-400 bg-slate-900 px-4 py-3">
+    <div className="mx-auto flex min-h-19 max-w-2xl items-center justify-between gap-3 rounded-2xl border-2 border-sky-400 bg-slate-900 px-4 py-3">
       <p role="status" className="text-sm font-semibold text-slate-100">
         {done ? `${now ? '도장을 찍었어요!' : '오늘 도장을 찍었어요.'} ${d.run}일 연속` : '오늘의 도전이에요. 잠깐만 놀면 도장이 찍혀요.'}
       </p>

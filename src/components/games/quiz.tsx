@@ -21,9 +21,12 @@ function QuizGame({ slug, title, hint, bank, size = 10, endless = false }: { slu
   };
   const [set, setSet] = useState(build);
   const [i, setI] = useState(0);
-  const [score, setScore] = useState(0);
+  // 끝없이 푸는 퀴즈는 나갔다 와도 맞힌 수와 목숨이 이어진다
+  const [run, setRun] = useSaved(`run:${slug}`, { score: 0, life: 3 });
+  const [now, setNow] = useState(() => (endless && run.life > 0 ? run : { score: 0, life: 3 }));
+  const { score, life } = now;
+  const keep = (n: { score: number; life: number }) => { setNow(n); if (endless) setRun(n); };
   const [mine, setMine] = useState<string | null>(null);
-  const [life, setLife] = useState(3);
   const [best, submit] = useBest(slug);
   const done = (!endless && i >= set.length) || life <= 0;
   const cur = set[i % set.length];
@@ -32,12 +35,13 @@ function QuizGame({ slug, title, hint, bank, size = 10, endless = false }: { slu
     setMine(x);
     setSeen((p) => [...p.filter((q) => q !== cur.q), cur.q].slice(-Math.floor(bank.length * 0.8)));
     if (x === cur.o[0]) {
-      setScore(score + 1);
+      keep({ score: score + 1, life });
+      if (endless) submit(score + 1);
       fx.ding(300);
     } else {
       fx.fail();
       vibrate(60);
-      if (endless) setLife(life - 1);
+      if (endless) keep({ score, life: life - 1 });
     }
   };
   const next = () => {
@@ -55,8 +59,8 @@ function QuizGame({ slug, title, hint, bank, size = 10, endless = false }: { slu
       {ended ? (
         <div className="space-y-4 text-center">
           <p className="font-display text-5xl text-amber-300">{score}문제</p>
-          <Say>{score >= (endless ? 30 : set.length * 0.8) ? '대단해요. 거의 다 맞혔어요!' : score >= (endless ? 12 : set.length * 0.5) ? '절반은 넘겼어요. 괜찮은데요?' : '틀린 만큼 새로 알게 됐어요.'}</Say>
-          <Btn kind="main" onClick={() => { setSet(build()); setI(0); setScore(0); setLife(3); setMine(null); }}>다시 풀기</Btn>
+          <Say>{score >= (endless ? 30 : set.length * 0.8) ? (endless ? '대단해요. 정말 많이 맞혔어요!' : '대단해요. 거의 다 맞혔어요!') : score >= (endless ? 12 : set.length * 0.5) ? (endless ? '꽤 많이 맞혔어요!' : '절반은 넘겼어요. 괜찮은데요?') : '틀린 만큼 새로 알게 됐어요.'}</Say>
+          <Btn kind="main" onClick={() => { setSet(build()); setI(0); keep({ score: 0, life: 3 }); setMine(null); }}>다시 풀기</Btn>
         </div>
       ) : (
         <div className="space-y-4">
@@ -69,7 +73,7 @@ function QuizGame({ slug, title, hint, bank, size = 10, endless = false }: { slu
               </Btn>
             ))}
           </div>
-          <Say>{mine && `${mine === cur.o[0] ? '맞았어요!' : `정답은 "${cur.o[0]}"`} ${cur.why ?? ''}`}</Say>
+          <Say>{mine && `${mine === cur.o[0] ? '맞았어요!' : `정답은 "${cur.o[0]}".`} ${cur.why ?? ''}`}</Say>
           {mine && <Btn kind="main" className="w-full" onClick={next}>다음</Btn>}
         </div>
       )}
