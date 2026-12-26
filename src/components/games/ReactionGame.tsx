@@ -109,8 +109,10 @@ export default function ReactionGame() {
       <button
         type="button"
         data-nofx
-        onClick={handleBoardClick}
-        className={`flex min-h-[240px] w-full flex-col items-center justify-center rounded-2xl border-2 p-6 text-center transition ${boardStyle}`}
+        // 손을 떼는 때가 아니라 닿는 순간을 잰다. 키보드로 누르면 click만 온다(detail 0).
+        onPointerDown={(e) => { if (e.button === 0) handleBoardClick(); }}
+        onClick={(e) => { if (e.detail === 0) handleBoardClick(); }}
+        className={`flex min-h-[240px] w-full touch-manipulation flex-col items-center justify-center rounded-2xl border-2 p-6 text-center transition ${boardStyle}`}
       >
         {phase === 'idle' && (
           <>

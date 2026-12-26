@@ -15,6 +15,8 @@ interface MysteryQuizProps {
 export default function MysteryQuiz({ onComplete }: MysteryQuizProps) {
   const [caseIndex, setCaseIndex] = useState(0);
   const [attempt, setAttempt] = useState(0);
+  // 단추는 맨 아래에 있으니, 새 사건은 처음부터 읽을 수 있게 올려 준다
+  const top = () => window.scrollTo(0, 0);
 
   // key가 바뀌면 라운드 상태가 통째로 새로 시작된다 (효과로 상태를 되돌리지 않는다)
   return (
@@ -22,8 +24,8 @@ export default function MysteryQuiz({ onComplete }: MysteryQuizProps) {
       key={`${caseIndex}-${attempt}`}
       currentCase={MYSTERY_CASES[caseIndex]}
       caseIndex={caseIndex}
-      onRetry={() => setAttempt((a) => a + 1)}
-      onNext={() => setCaseIndex((prev) => (prev + 1) % MYSTERY_CASES.length)}
+      onRetry={() => { setAttempt((a) => a + 1); top(); }}
+      onNext={() => { setCaseIndex((prev) => (prev + 1) % MYSTERY_CASES.length); top(); }}
       onComplete={onComplete}
     />
   );
@@ -152,7 +154,7 @@ function MysteryRound({
                   {clue.label}
                 </div>
                 <p className="mt-1.5 text-xs leading-relaxed">
-                  {isOpen ? clue.detail : '클릭하여 단서 상세 보기'}
+                  {isOpen ? clue.detail : '눌러서 단서 보기'}
                 </p>
               </button>
             );

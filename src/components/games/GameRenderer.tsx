@@ -1,9 +1,8 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import UselessButton from './UselessButton';
-import BalanceGame from './BalanceGame';
 import MysteryQuiz from './MysteryQuiz';
 import DeepSea from './DeepSea';
 import ReactionGame from './ReactionGame';
@@ -25,6 +24,9 @@ const BubbleWrap = dynamic(() => import('./BubbleWrap'), {
   ),
 });
 
+// 이어 하던 자리를 저장해 두므로 서버에서 그린 화면과 다를 수 있다
+const BalanceGame = dynamic(() => import('./BalanceGame'), { ssr: false });
+
 interface GameRendererProps {
   slug: string;
   title: string;
@@ -32,21 +34,32 @@ interface GameRendererProps {
   isReady: boolean;
 }
 
-export default function GameRenderer({
-  slug,
-  title,
-  category,
-  isReady,
-}: GameRendererProps) {
+const PASSIVE = 10_000;
+export default function GameRenderer(props: GameRendererProps) {
+  const { slug, title, category, isReady } = props;
   const { recordPlay } = useUserProgress();
   // 같은 콘텐츠를 개발 모드의 이중 실행 등으로 두 번 기록하지 않도록 slug를 기억한다
   const recordedSlug = useRef<string | null>(null);
 
-  useEffect(() => {
+  // 열어 보기만 한 것은 세지 않는다. 한 번이라도 누르거나, 보는 콘텐츠에 10초 머물면 기록한다.
+  const record = useCallback(() => {
     if (!isReady || recordedSlug.current === slug) return;
     recordedSlug.current = slug;
     recordPlay({ slug, title, category });
   }, [isReady, slug, title, category, recordPlay]);
+  useEffect(() => {
+    const id = window.setTimeout(record, PASSIVE);
+    return () => window.clearTimeout(id);
+  }, [record]);
+
+  return (
+    <div onPointerDownCapture={record} onKeyDownCapture={record}>
+      <Game {...props} />
+    </div>
+  );
+}
+
+function Game({ slug, title, isReady }: GameRendererProps) {
 
   if (!isReady) {
     return (
@@ -81,8 +94,8 @@ export default function GameRenderer({
     case 'useless-calculator':
       return <UselessCalculator />;
     default: {
-      const Game = GAMES[slug];
-      if (Game) return <GameGuard key={slug}><Game /></GameGuard>;
+      const Found = GAMES[slug];
+      if (Found) return <GameGuard key={slug}><Found /></GameGuard>;
       return (
         <div className="mx-auto max-w-2xl rounded-2xl border border-slate-800 bg-slate-900/50 p-6 text-center text-sm text-slate-300">
           연결된 플레이 모듈이 아직 없습니다. (slug: {slug})

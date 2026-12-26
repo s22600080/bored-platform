@@ -206,6 +206,24 @@ export function lineWin(b: Grid, w: number, h: number, at: number, n: number): b
     return c >= n;
   });
 }
+/** 이긴 줄에 들어간 칸들. 이긴 줄이 아니면 빈 목록 */
+export function winCells(b: Grid, w: number, h: number, at: number, n: number): number[] {
+  const who = b[at];
+  if (!who) return [];
+  const cells = new Set<number>();
+  for (const [dx, dy] of DIRS) {
+    const line = [at];
+    for (const s of [1, -1])
+      for (let i = 1; ; i += 1) {
+        const x = (at % w) + dx * i * s;
+        const y = Math.floor(at / w) + dy * i * s;
+        if (x < 0 || y < 0 || x >= w || y >= h || b[y * w + x] !== who) break;
+        line.push(y * w + x);
+      }
+    if (line.length >= n) line.forEach((c) => cells.add(c));
+  }
+  return [...cells];
+}
 /** 오목 봇: 빈칸마다 내 줄과 상대 줄을 함께 점수로 매긴다 */
 export function omokMove(b: Grid, size: number, random: () => number): number {
   if (b.every((v) => v === 0)) return Math.floor((size * size) / 2);

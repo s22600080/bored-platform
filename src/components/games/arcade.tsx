@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { fx, vibrate } from '@/lib/feedback';
 import { logResult } from '@/lib/gameStore';
 import { slide, solvable15, sudokuCount, sudokuOk } from '@/lib/rules';
@@ -19,6 +19,22 @@ const Pad4 = ({ go }: { go: (d: number) => void }) => (
   </div>
 );
 const KEYS: Record<string, number> = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 };
+/** 판을 먼저 누르지 않아도 화살표 키와 WASD가 듣는다 */
+function useArrows(go: (d: number) => void, on: boolean) {
+  const fn = useRef(go);
+  useEffect(() => { fn.current = go; });
+  useEffect(() => {
+    if (!on) return;
+    const down = (e: KeyboardEvent) => {
+      const k = arrowKey(e);
+      if (!(k in KEYS) || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement | null)?.closest?.('input, textarea, select')) return;
+      e.preventDefault();
+      fn.current(KEYS[k]);
+    };
+    window.addEventListener('keydown', down);
+    return () => window.removeEventListener('keydown', down);
+  }, [on]);
+}
 
 /* ----------------------------- 숫자 합치기 ----------------------------- */
 const addTile = (b: number[]) => { const f = b.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0); const n = [...b]; if (f.length) n[pick(f)] = Math.random() < 0.9 ? 2 : 4; return n; };
@@ -49,18 +65,18 @@ export function Merge2048() {
     if (r.gain) fx.pop(Math.log2(r.gain));
     if ([0, 1, 2, 3].every((x) => !push(n, x).moved)) finish(score);
   };
+  useArrows(go, !!b && !over);
   const fresh = () => setG({ b: addTile(addTile(Array(16).fill(0))), score: 0 });
   return (
-    <Shell title="숫자 합치기" hint="같은 숫자끼리 밀어 합쳐요. 판을 누르고 화살표 키나 WASD를 쓰거나, 손가락으로 미세요." stats={[`${g.score}점`, best]}>
+    <Shell title="숫자 합치기" hint="같은 숫자끼리 밀어 합쳐요. 화살표 키나 WASD를 쓰거나, 손가락으로 미세요." stats={[`${g.score}점`, best]}>
       {b ? (
-        <div tabIndex={0} role="group" aria-label="4×4 숫자판" className="mx-auto grid max-w-sm touch-none grid-cols-4 gap-2 rounded-xl bg-slate-950 p-2"
-          onKeyDown={(e) => { const k = arrowKey(e); if (k in KEYS) { e.preventDefault(); go(KEYS[k]); } }}
+        <div role="group" aria-label="4×4 숫자판" className="mx-auto grid max-w-sm touch-none grid-cols-4 gap-2 rounded-xl bg-slate-950 p-2"
           onPointerDown={(e) => { from.current = [e.clientX, e.clientY]; }}
           onPointerUp={(e) => { if (!from.current) return; const x = e.clientX - from.current[0]; const y = e.clientY - from.current[1]; from.current = null; if (Math.max(Math.abs(x), Math.abs(y)) > 24) go(Math.abs(x) > Math.abs(y) ? (x > 0 ? 1 : 3) : y > 0 ? 2 : 0); }}>
           {b.map((v, i) => <span key={i} className="flex aspect-square items-center justify-center rounded-lg text-2xl font-bold text-slate-950" style={{ background: v ? `hsl(${50 - Math.log2(v) * 28} 90% 68%)` : '#2b2650' }}>{v || ''}</span>)}
         </div>
       ) : <Box className="text-center">새 판을 눌러 시작하세요.</Box>}
-      <Say>{over ? `더 밀 곳이 없어요. ${g.score}점!` : ''}</Say>
+      {over && <Say>더 밀 곳이 없어요. {g.score}점!</Say>}
       <Pad4 go={go} />
       <Btn kind="main" className="w-full" onClick={fresh}>새 판</Btn>
     </Shell>
@@ -203,8 +219,11 @@ export function Snake() {
   const [best, finish] = useFinish('snake', '길어지는 뱀', '점');
   const [g, setG] = useState({ s: [112, 111, 110], food: 50, on: false, over: false });
   const dir = useRef({ now: 1, next: 1 });
-  const turn = (d: number) => { if ((d + 2) % 4 !== dir.current.now) dir.current.next = d; };
+  const start = (d = 1) => { dir.current = { now: 1, next: d === 3 ? 1 : d }; setG({ s: [112, 111, 110], food: 50, on: true, over: false }); };
+  // 처음에는 화살표만 눌러도 시작한다. 끝난 뒤에는 누르던 손이 새 판을 열지 않게 단추로만 다시 한다.
+  const turn = (d: number) => { if (!g.on && !g.over) start(d); else if ((d + 2) % 4 !== dir.current.now) dir.current.next = d; };
   const score = g.s.length - 3;
+  useArrows(turn, !g.over);
   useTick(() => {
     const d = (dir.current.now = dir.current.next);
     const h = g.s[0];
@@ -218,12 +237,12 @@ export function Snake() {
     setG({ ...g, s, food });
   }, g.on ? Math.max(80, 190 - score * 4) : null);
   return (
-    <Shell title="길어지는 뱀" hint="사과를 먹을수록 길어지고 빨라져요. 판을 누르고 화살표 키, WASD, 아래 단추로." stats={[`${score}점`, best]}>
-      <div tabIndex={0} role="group" aria-label="뱀 게임판" onKeyDown={(e) => { const k = arrowKey(e); if (k in KEYS) { e.preventDefault(); turn(KEYS[k]); } }} className="mx-auto grid w-full max-w-sm gap-px rounded-xl bg-slate-950 p-1" style={{ gridTemplateColumns: 'repeat(15, 1fr)' }}>
+    <Shell title="길어지는 뱀" hint="사과를 먹을수록 길어지고 빨라져요. 화살표를 누르면 시작해요." stats={[`${score}점`, best]}>
+      <div role="group" aria-label="뱀 게임판" className="mx-auto grid w-full max-w-sm gap-px rounded-xl bg-slate-950 p-1" style={{ gridTemplateColumns: 'repeat(15, 1fr)' }}>
         {Array.from({ length: 225 }, (_, i) => <span key={i} className={`aspect-square rounded-sm ${g.s[0] === i ? 'bg-amber-400' : g.s.includes(i) ? 'bg-emerald-400' : g.food === i ? 'rounded-full bg-rose-500' : 'bg-slate-900'}`} />)}
       </div>
       <Pad4 go={turn} />
-      <StartBar phase={g.on ? 'play' : g.over ? 'over' : 'idle'} text={g.over ? `${score}점에서 끝났어요.` : ''} onStart={() => { dir.current = { now: 1, next: 1 }; setG({ s: [112, 111, 110], food: 50, on: true, over: false }); }} />
+      <StartBar phase={g.on ? 'play' : g.over ? 'over' : 'idle'} text={g.over ? `${score}점에서 끝났어요.` : ''} onStart={() => start()} />
     </Shell>
   );
 }
@@ -344,8 +363,10 @@ export function SpotDiff() {
 const NONO: [string, string][] = [['하트', '.#.#.##########.###...#..'], ['집', '..#...###.#####.#.#..###.'], ['우산', '.###.#####..#..#.#...##..'], ['버섯', '.###.##########..#...###.'], ['화살표', '..#...###.#####..#....#..'], ['고양이', '#...#######.#.######.###.'], ['컵', '####.########.##########.']];
 const clue = (l: string[]) => { const r = l.join('').split('.').map((x) => x.length).filter(Boolean); return r.length ? r : [0]; };
 export function Nonogram() {
-  const [id, setId] = useState(0);
-  const [c, setC] = useState<string[]>(() => Array(25).fill('.'));
+  const [now, setNow] = useSaved('nonogram-now', { id: 0, c: [] as string[] });
+  const id = NONO[now.id] ? now.id : 0;
+  const c = now.c.length === 25 ? now.c : (Array(25).fill('.') as string[]);
+  const setC = (n: string[]) => setNow({ id, c: n });
   const [mode, setMode] = useState<'#' | 'x'>('#');
   const ans = [...NONO[id][1]];
   const [done, setDone] = useSaved<string[]>('nonogram', []);
@@ -362,8 +383,8 @@ export function Nonogram() {
         <span />{[0, 1, 2, 3, 4].map((x) => <span key={x} className={`flex flex-col items-center justify-end text-sm font-bold ${okCol(c, x) ? 'text-emerald-400' : ''}`}>{clue(col(ans, x)).map((n, i) => <span key={i}>{n}</span>)}</span>)}
         {[0, 1, 2, 3, 4].map((y) => <React.Fragment key={y}><span className={`flex items-center justify-end pr-1 text-sm font-bold ${okRow(c, y) ? 'text-emerald-400' : ''}`}>{clue(row(ans, y)).join(' ')}</span>{[0, 1, 2, 3, 4].map((x) => { const v = c[y * 5 + x]; return <button key={x} type="button" onClick={() => tap(y * 5 + x)} aria-label={`${y + 1}행 ${x + 1}열 ${v === '#' ? '칠함' : v === 'x' ? '빈칸 표시' : '빈칸'}`} className={`aspect-square rounded text-lg ${v === '#' ? 'bg-amber-400' : 'bg-slate-950'}`}>{v === 'x' ? '✕' : ''}</button>; })}</React.Fragment>)}
       </div>
-      <Say>{win ? `완성! ${NONO[id][0]}이에요.` : ''}</Say>
-      <Row><Btn kind={mode === '#' ? 'on' : 'sub'} onClick={() => setMode('#')}>칠하기</Btn><Btn kind={mode === 'x' ? 'on' : 'sub'} onClick={() => setMode('x')}>✕ 표시</Btn><Btn onClick={() => setC(Array(25).fill('.'))}>지우기</Btn><Btn kind="main" onClick={() => { setId((id + 1) % NONO.length); setC(Array(25).fill('.')); }}>다음 퍼즐</Btn></Row>
+      <Say>{win ? `완성! ${NONO[id][0]}${NONO[id][0] === '하트' || NONO[id][0] === '화살표' || NONO[id][0] === '고양이' ? '예요' : '이에요'}.` : ''}</Say>
+      <Row><Btn kind={mode === '#' ? 'on' : 'sub'} onClick={() => setMode('#')}>칠하기</Btn><Btn kind={mode === 'x' ? 'on' : 'sub'} onClick={() => setMode('x')}>✕ 표시</Btn><Btn onClick={() => { if (c.every((v) => v === '.') || window.confirm('칠한 칸을 모두 지울까요?')) setC(Array(25).fill('.')); }}>모두 지우기</Btn><Btn kind="main" onClick={() => setNow({ id: (id + 1) % NONO.length, c: [] })}>다음 퍼즐</Btn></Row>
     </Shell>
   );
 }
@@ -372,36 +393,43 @@ export function Nonogram() {
 const W = 8;
 const near = (i: number) => [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => [(i % W) + dx, Math.floor(i / W) + dy])).filter(([x, y]) => x >= 0 && y >= 0 && x < W && y < W).map(([x, y]) => y * W + x).filter((k) => k !== i);
 export function Mines() {
-  const [m, setM] = useState<boolean[]>([]);
-  const [open, setOpen] = useState<boolean[]>(Array(64).fill(false));
-  const [flag, setFlag] = useState<boolean[]>(Array(64).fill(false));
+  // 나갔다 와도 하던 판과 시간이 남는다.
+  const [g0, setG0] = useSaved('mines-now', { m: [] as boolean[], open: [] as boolean[], flag: [] as boolean[], shield: 1, end: '', sec: 0 });
+  const full = (a: boolean[]) => (a.length === 64 ? a : (Array(64).fill(false) as boolean[]));
+  const m = g0.m.length === 64 ? g0.m : [];
+  const open = full(g0.open);
+  const flag = full(g0.flag);
+  const { shield, end, sec } = g0;
   const [mode, setMode] = useState<'open' | 'flag'>('open');
-  const [shield, setShield] = useState(1);
-  const [sec, setSec] = useState(0);
-  const [end, setEnd] = useState<'' | 'win' | 'lose'>('');
+  const save = (n: Partial<typeof g0>) => setG0((p) => ({ ...p, ...n }));
   const [best, finish] = useFinish('minesweeper-variant', '지뢰찾기', '초', true);
-  useTick(() => setSec(sec + 1), m.length && !end ? 1000 : null);
+  useTick(() => setG0((p) => ({ ...p, sec: p.sec + 1 })), m.length && !end ? 1000 : null);
   const count = (g: boolean[], i: number) => near(i).filter((k) => g[k]).length;
   const tap = (i: number, asFlag = mode === 'flag') => {
-    if (end || open[i]) return;
-    if (asFlag) return setFlag(flag.map((v, k) => (k === i ? !v : v)));
+    if (end) return;
+    // 열린 숫자를 누르면, 깃발을 그 수만큼 꽂았을 때 나머지 이웃을 한꺼번에 연다
+    const targets = open[i] ? (count(m, i) && count(flag, i) === count(m, i) ? near(i).filter((k) => !open[k] && !flag[k]) : []) : [i];
+    if (!targets.length) return;
+    if (asFlag && !open[i]) return save({ flag: flag.map((v, k) => (k === i ? !v : v)) });
     if (flag[i]) return;
     let g = m;
-    if (!g.length) { const safe = [i, ...near(i)]; const spots = shuffle(Array.from({ length: 64 }, (_, k) => k).filter((k) => !safe.includes(k))).slice(0, 10); g = Array.from({ length: 64 }, (_, k) => spots.includes(k)); setM(g); }
-    if (g[i]) {
-      if (shield) { setShield(0); setFlag(flag.map((v, k) => (k === i ? true : v))); fx.boing(); return; }
-      setEnd('lose'); fx.fail(); vibrate(150); return;
+    if (!g.length) { const safe = [i, ...near(i)]; const spots = shuffle(Array.from({ length: 64 }, (_, k) => k).filter((k) => !safe.includes(k))).slice(0, 10); g = Array.from({ length: 64 }, (_, k) => spots.includes(k)); }
+    const boom = targets.filter((k) => g[k]);
+    if (boom.length) {
+      if (shield) { save({ shield: 0, flag: flag.map((v, k) => v || boom.includes(k)) }); fx.boing(); return; }
+      save({ end: 'lose' }); fx.fail(); vibrate(150); return;
     }
     const n = [...open];
-    const q = [i];
+    const q = [...targets];
     while (q.length) { const k = q.pop() as number; if (n[k]) continue; n[k] = true; if (!count(g, k)) q.push(...near(k).filter((x) => !n[x] && !flag[x])); }
-    setOpen(n);
+    const won = n.every((v, k) => v || g[k]);
+    save({ m: g, open: n, end: won ? 'win' : '' });
     fx.tick(10);
-    if (n.every((v, k) => v || g[k])) { setEnd('win'); finish(Math.max(1, sec)); }
+    if (won) finish(Math.max(1, sec));
   };
-  const reset = () => { setM([]); setOpen(Array(64).fill(false)); setFlag(Array(64).fill(false)); setShield(1); setSec(0); setEnd(''); };
+  const reset = () => { setG0({ m: [], open: [], flag: [], shield: 1, end: '', sec: 0 }); };
   return (
-    <Shell title="방패 지뢰찾기" hint="지뢰는 10개. 변형 규칙으로 방패가 하나 있어 한 번은 밟아도 괜찮아요. 첫 칸은 늘 안전해요." stats={[`${sec}초`, `남은 지뢰 ${10 - flag.filter(Boolean).length}`, shield ? '방패 있음' : '방패 없음', best]}>
+    <Shell title="방패 지뢰찾기" hint="지뢰는 10개. 변형 규칙으로 방패가 하나 있어 한 번은 밟아도 괜찮아요. 첫 칸은 늘 안전해요. 깃발을 다 꽂은 숫자를 누르면 주변이 한 번에 열려요." stats={[`${sec}초`, `남은 지뢰 ${10 - flag.filter(Boolean).length}`, shield ? '방패 있음' : '방패 없음', best]}>
       <div className="mx-auto grid max-w-sm grid-cols-8 gap-1">
         {open.map((o, i) => { const bomb = end && m[i]; const n = o ? count(m, i) : 0; return <button key={i} type="button" onClick={() => tap(i)} onContextMenu={(e) => { e.preventDefault(); tap(i, true); }} aria-label={`${Math.floor(i / 8) + 1}행 ${(i % 8) + 1}열 ${o ? n || '비었음' : flag[i] ? '깃발' : '닫힘'}`} className={`aspect-square rounded text-base font-bold ${bomb ? 'bg-rose-600' : o ? 'bg-slate-950' : 'bg-slate-700'}`} style={{ color: ['', '#4fd8ff', '#3ddc97', '#ff9bbf', '#ffd23f', '#ff9b4a', '#fff', '#fff', '#fff'][n] }}>{bomb ? '💣' : o ? n || '' : flag[i] ? '🚩' : ''}</button>; })}
       </div>
@@ -607,8 +635,13 @@ const makeSudoku = () => {
   return { ans, given: b };
 };
 export function Sudoku() {
-  const [p, setP] = useState(makeSudoku);
-  const [b, setB] = useState(p.given);
+  // 나갔다 와도 풀던 문제가 남는다
+  const [saved, setSaved] = useSaved('sudoku-now', { ans: [] as number[], given: [] as number[], b: [] as number[] });
+  const [first] = useState(makeSudoku);
+  const kept = [saved.ans, saved.given, saved.b].every((x) => x.length === 36 && x.every((v) => Number.isInteger(v) && v >= 0 && v <= 6));
+  const p = kept ? saved : first;
+  const b = kept ? saved.b : first.given;
+  const setB = (n: number[]) => setSaved({ ans: p.ans, given: p.given, b: n });
   const [sel, setSel] = useState(-1);
   const win = b.every((v, i) => v && sudokuOk(b, i, v));
   const put = (v: number) => { if (sel < 0 || p.given[sel] || win) return; const n = b.map((x, i) => (i === sel ? v : x)); setB(n); if (n.every((x, i) => x && sudokuOk(n, i, x))) { fx.success(); logResult({ slug: 'mini-sudoku', title: '미니 스도쿠', kind: 'play', text: '완성' }); } };
@@ -616,8 +649,8 @@ export function Sudoku() {
     <Shell title="미니 스도쿠" hint="가로, 세로, 굵은 칸 안에 1~6이 한 번씩. 겹치면 분홍색으로 보여요. 답은 하나뿐이에요.">
       <div className="mx-auto grid max-w-sm grid-cols-6 rounded-lg border-2 border-slate-300">{b.map((v, i) => <button key={i} type="button" onClick={() => setSel(i)} aria-label={`${Math.floor(i / 6) + 1}행 ${(i % 6) + 1}열 ${v || '빈칸'}`} className={`aspect-square border border-slate-700 text-xl font-bold ${sel === i ? 'bg-slate-700' : 'bg-slate-950'} ${v && !sudokuOk(b, i, v) ? 'text-sky-400' : p.given[i] ? 'text-slate-100' : 'text-amber-300'}`} style={{ borderRightWidth: i % 6 === 2 ? 3 : undefined, borderBottomWidth: Math.floor(i / 6) % 2 === 1 && i < 30 ? 3 : undefined, borderRightColor: i % 6 === 2 ? '#c4bbe8' : undefined, borderBottomColor: Math.floor(i / 6) % 2 === 1 && i < 30 ? '#c4bbe8' : undefined }}>{v || ''}</button>)}</div>
       <Say>{win ? '완성!' : sel < 0 ? '칸을 고르고 숫자를 누르세요.' : ''}</Say>
-      <div className="grid grid-cols-7 gap-1.5">{[1, 2, 3, 4, 5, 6].map((v) => <Btn key={v} className="px-0" onClick={() => put(v)}>{v}</Btn>)}<Btn className="px-0" onClick={() => put(0)}>지움</Btn></div>
-      <Row><Btn onClick={() => { const i = sel >= 0 && !p.given[sel] ? sel : b.findIndex((v, k) => v !== p.ans[k]); if (i >= 0) setB(b.map((v, k) => (k === i ? p.ans[i] : v))); }}>한 칸 힌트</Btn><Btn kind="main" className="flex-1" onClick={() => { const n = makeSudoku(); setP(n); setB(n.given); setSel(-1); }}>새 문제</Btn></Row>
+      <div className="grid grid-cols-7 gap-1.5">{[1, 2, 3, 4, 5, 6].map((v) => <Btn key={v} className="px-0" onClick={() => put(v)}>{v}</Btn>)}<Btn className="!px-0 !text-xs whitespace-nowrap" onClick={() => put(0)}>지움</Btn></div>
+      <Row><Btn onClick={() => { const i = sel >= 0 && !p.given[sel] && b[sel] !== p.ans[sel] ? sel : b.findIndex((v, k) => v !== p.ans[k]); if (i >= 0) setB(b.map((v, k) => (k === i ? p.ans[i] : v))); }}>한 칸 힌트</Btn><Btn kind="main" className="flex-1" onClick={() => { const n = makeSudoku(); setSaved({ ...n, b: n.given }); setSel(-1); }}>새 문제</Btn></Row>
     </Shell>
   );
 }

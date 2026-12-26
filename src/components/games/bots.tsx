@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { fx, vibrate } from '@/lib/feedback';
 import { logResult } from '@/lib/gameStore';
 import {
@@ -15,6 +15,7 @@ import {
   othelloPut,
   strikeBall,
   ticMove,
+  winCells,
   yachtScore,
   type Grid,
 } from '@/lib/rules';
@@ -62,15 +63,18 @@ const blank = (c: BoardCfg): Grid => {
 };
 function BoardGame({ id }: { id: keyof typeof BOARDS }) {
   const c = BOARDS[id];
-  const [b, setB] = useState<Grid>(() => blank(c));
-  const [turn, setTurn] = useState<0 | 1 | 2>(1);
-  const [last, setLast] = useState(-1);
-  const [msg, setMsg] = useState('먼저 두세요.');
+  // 나갔다 와도 두던 판이 남는다. past는 무르기에 쓰는, 내가 두기 전의 판들이다.
+  const [game, setGame] = useSaved(`board:${c.slug}`, { b: [] as Grid, turn: 1, last: -1, past: [] as Grid[], easy: false });
+  const fine = (g: unknown): g is Grid => Array.isArray(g) && g.length === c.w * c.h && g.every((v) => v === 0 || v === 1 || v === 2);
+  const b = fine(game.b) ? game.b : blank(c);
+  const { turn, last, easy } = game;
+  const past = game.past.filter(fine);
+  const [msg, setMsg] = useState(() => (turn === 0 ? '끝난 판이에요. 새 판을 눌러 보세요.' : b.some((v, i) => v !== blank(c)[i]) ? '두던 판을 이어서 해요.' : '먼저 두세요.'));
   const [record, add] = useRecord(c.slug, c.title);
   const later = useLater();
   const goal = { go: 5, drop: 4, tic: 3, flip: 0 }[c.look];
   const end = (r: 'w' | 'l' | 'd', text: string) => {
-    setTurn(0);
+    setGame((p) => ({ ...p, turn: 0 }));
     setMsg(text);
     add(r);
   };
@@ -93,31 +97,41 @@ function BoardGame({ id }: { id: keyof typeof BOARDS }) {
     return false;
   };
   const bot = (g: Grid) => {
-    setTurn(2);
+    setGame((p) => ({ ...p, turn: 2 }));
     setMsg('봇이 생각하고 있어요…');
     later(() => {
       let at: number;
       let n: Grid;
+      // 쉬움: 가끔 가까운 아무 칸에나 둔다
+      const slip = easy && Math.random() < 0.35;
       if (c.look === 'flip') {
-        at = othelloMove(g, Math.random);
+        at = slip ? pick(moves(g, 2)) : othelloMove(g, Math.random);
         n = othelloPut(g, at, 2);
       } else {
-        at = c.look === 'go' ? omokMove(g, c.w, Math.random) : c.look === 'drop' ? dropAt(g, connectMove(g, Math.random)) : ticMove(g, Math.random);
+        const free = g.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
+        const near = free.filter((i) => c.look !== 'go' || g.some((v, k) => v && Math.abs((k % c.w) - (i % c.w)) <= 1 && Math.abs(Math.floor(k / c.w) - Math.floor(i / c.w)) <= 1));
+        at = slip ? (c.look === 'drop' ? dropAt(g, pick(free) % 7) : pick(near.length ? near : free)) : c.look === 'go' ? omokMove(g, c.w, Math.random) : c.look === 'drop' ? dropAt(g, connectMove(g, Math.random)) : ticMove(g, Math.random);
         n = [...g];
         n[at] = 2;
       }
-      setB(n);
-      setLast(at);
+      setGame((p) => ({ ...p, b: n, last: at }));
       fx.tick(10);
       if (isOver(n, at)) return;
       if (c.look === 'flip' && !moves(n, 1).length) {
         setMsg('둘 곳이 없어서 봇이 한 번 더 둬요.');
         return bot(n);
       }
-      setTurn(1);
+      setGame((p) => ({ ...p, turn: 1 }));
       setMsg('내 차례예요.');
     }, 450);
   };
+  // 봇이 두기 전에 나갔다 왔으면 봇부터 이어서 둔다
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (resumed.current) return;
+    resumed.current = true;
+    if (turn === 2) bot(b);
+  });
   const play = (cell: number) => {
     if (turn !== 1) return;
     let at = cell;
@@ -131,18 +145,22 @@ function BoardGame({ id }: { id: keyof typeof BOARDS }) {
       n = [...b];
       n[at] = 1;
     }
-    setB(n);
-    setLast(at);
+    setGame((p) => ({ ...p, b: n, last: at, past: [...past, b].slice(-30) }));
     if (isOver(n, at)) return;
     if (c.look === 'flip' && !moves(n, 2).length) return setMsg('봇이 둘 곳이 없어요. 한 번 더 두세요.');
     bot(n);
   };
   const reset = () => {
-    setB(blank(c));
-    setLast(-1);
-    setTurn(1);
+    if (turn === 2) return;
+    setGame((p) => ({ ...p, b: blank(c), last: -1, turn: 1, past: [] }));
     setMsg('먼저 두세요.');
   };
+  const undo = () => {
+    if (turn !== 1 || !past.length) return;
+    setGame((p) => ({ ...p, b: past[past.length - 1], last: -1, past: past.slice(0, -1) }));
+    setMsg('한 수 물렀어요.');
+  };
+  const won = turn === 0 && c.look !== 'flip' && last >= 0 ? winCells(b, c.w, c.h, last, goal) : [];
   const can = c.look === 'flip' && turn === 1 ? moves(b, 1) : [];
   const count = (w: number) => b.filter((v) => v === w).length;
   const bg = { go: 'bg-[#d8a857]', drop: 'bg-indigo-700', tic: 'bg-slate-950', flip: 'bg-emerald-800' }[c.look];
@@ -153,12 +171,12 @@ function BoardGame({ id }: { id: keyof typeof BOARDS }) {
         {b.map((v, i) => {
           const where = c.look === 'drop' ? `${(i % 7) + 1}번 줄` : `${Math.floor(i / c.w) + 1}행 ${(i % c.w) + 1}열`;
           return (
-            <button key={i} type="button" onClick={() => play(i)} aria-label={`${where} ${['빈칸', '내 돌', '봇 돌'][v]}`} className={`flex aspect-square items-center justify-center ${cell}`}>
+            <button key={i} type="button" onClick={() => play(i)} aria-label={`${where} ${['빈칸', '내 돌', '봇 돌'][v]}${won.includes(i) ? ', 이긴 줄' : ''}`} className={`flex aspect-square items-center justify-center ${cell}`}>
               {c.look === 'tic' ? (
-                <span className={`text-5xl font-bold ${v === 1 ? 'text-amber-300' : 'text-sky-400'}`}>{['', 'O', 'X'][v]}</span>
+                <span className={`text-5xl font-bold ${won.includes(i) ? 'underline' : ''} ${v === 1 ? 'text-amber-300' : 'text-sky-400'}`}>{['', 'O', 'X'][v]}</span>
               ) : (
                 <span
-                  className={`block rounded-full ${c.look === 'go' ? 'h-[88%] w-[88%]' : 'h-full w-full'} ${last === i ? 'outline-2 outline-sky-400' : ''} ${
+                  className={`block rounded-full ${c.look === 'go' ? 'h-[88%] w-[88%]' : 'h-full w-full'} ${won.includes(i) ? 'outline-4 outline-emerald-400' : last === i ? 'outline-2 outline-sky-400' : ''} ${
                     v === 0 ? (c.look === 'drop' ? 'bg-slate-950' : '') : v === 1 ? (c.look === 'drop' ? 'bg-amber-400' : 'bg-slate-950') : c.look === 'drop' ? 'bg-rose-500' : 'bg-slate-50'
                   }`}
                 >
@@ -170,7 +188,11 @@ function BoardGame({ id }: { id: keyof typeof BOARDS }) {
         })}
       </div>
       <Say>{msg}</Say>
-      <Btn kind="main" className="w-full" onClick={reset}>새 판</Btn>
+      <Row>
+        <Btn disabled={turn !== 1 || !past.length} onClick={undo}>무르기</Btn>
+        <Btn aria-pressed={easy} onClick={() => setGame((p) => ({ ...p, easy: !p.easy }))}>봇: {easy ? '쉬움' : '보통'}</Btn>
+        <Btn kind="main" className="flex-1" disabled={turn === 2} onClick={reset}>새 판</Btn>
+      </Row>
     </Shell>
   );
 }

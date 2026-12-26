@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   CATEGORIES,
@@ -24,18 +24,32 @@ function toggleInArray<T>(list: T[], value: T): T[] {
     : [...list, value];
 }
 
+/** 콘텐츠를 열었다가 돌아오면 고르던 목록이 그대로 있게 한다. 새로고침하면 처음부터. */
+const kept = {
+  keyword: '',
+  category: '전체' as '전체' | CategoryType,
+  costs: [] as CostType[],
+  durations: [] as DurationType[],
+  outputs: [] as OutputType[],
+  styles: [] as StyleType[],
+  soon: false,
+};
+
 export default function ExplorePage() {
   const { hydrated, favorites, recentLogs, toggleFavorite } = useUserProgress();
 
-  const [keyword, setKeyword] = useState('');
+  const [keyword, setKeyword] = useState(kept.keyword);
   const [selectedCategory, setSelectedCategory] = useState<'전체' | CategoryType>(
-    '전체'
+    kept.category
   );
-  const [selectedCosts, setSelectedCosts] = useState<CostType[]>([]);
-  const [selectedDurations, setSelectedDurations] = useState<DurationType[]>([]);
-  const [selectedOutputs, setSelectedOutputs] = useState<OutputType[]>([]);
-  const [selectedStyles, setSelectedStyles] = useState<StyleType[]>([]);
-  const [includeComingSoon, setIncludeComingSoon] = useState<boolean>(false);
+  const [selectedCosts, setSelectedCosts] = useState<CostType[]>(kept.costs);
+  const [selectedDurations, setSelectedDurations] = useState<DurationType[]>(kept.durations);
+  const [selectedOutputs, setSelectedOutputs] = useState<OutputType[]>(kept.outputs);
+  const [selectedStyles, setSelectedStyles] = useState<StyleType[]>(kept.styles);
+  const [includeComingSoon, setIncludeComingSoon] = useState<boolean>(kept.soon);
+  useEffect(() => {
+    Object.assign(kept, { keyword, category: selectedCategory, costs: selectedCosts, durations: selectedDurations, outputs: selectedOutputs, styles: selectedStyles, soon: includeComingSoon });
+  });
 
   const readyCount = useMemo(
     () => CONTENTS.filter((item) => item.isReady).length,
@@ -44,6 +58,9 @@ export default function ExplorePage() {
 
   const filteredContents = useMemo(() => {
     const q = keyword.trim().toLowerCase();
+    const named = (item: (typeof CONTENTS)[number]) => `${item.title} ${item.description}`.toLowerCase().includes(q);
+    // 이름과 설명에 있으면 그것만 보여 준다. 분류 이름까지 넓히는 것은 하나도 없을 때뿐이다.
+    const byName = CONTENTS.some(named);
 
     return CONTENTS.filter((item) => {
       if (!includeComingSoon && !item.isReady) return false;
@@ -78,8 +95,8 @@ export default function ExplorePage() {
       }
 
       if (q.length > 0) {
-        const haystack = `${item.id} ${item.title} ${item.description} ${item.category} ${item.outputs.join(' ')} ${item.styles.join(' ')}`.toLowerCase();
-        if (!haystack.includes(q)) return false;
+        const wide = `${item.id} ${item.category} ${item.outputs.join(' ')} ${item.styles.join(' ')}`.toLowerCase();
+        if (byName ? !named(item) : !wide.includes(q)) return false;
       }
 
       return true;
