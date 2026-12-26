@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { fx, vibrate } from '@/lib/feedback';
 import { logResult } from '@/lib/gameStore';
-import { slide, solvable15, sudokuCount, sudokuOk } from '@/lib/rules';
+import { slide, solvable15, sudokuSolve, sudokuOk } from '@/lib/rules';
 import { Box, Btn, Row, Say, Shell, Stage, circle, field, nowMs, pick, rnd, shuffle, useBest, useLater, useSaved, useTick } from './kit';
 import { arrowKey } from '@/lib/keys';
 
@@ -394,7 +394,7 @@ const W = 8;
 const near = (i: number) => [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => [(i % W) + dx, Math.floor(i / W) + dy])).filter(([x, y]) => x >= 0 && y >= 0 && x < W && y < W).map(([x, y]) => y * W + x).filter((k) => k !== i);
 export function Mines() {
   // 나갔다 와도 하던 판과 시간이 남는다.
-  const [g0, setG0] = useSaved('mines-now', { m: [] as boolean[], open: [] as boolean[], flag: [] as boolean[], shield: 1, end: '', sec: 0 });
+  const [g0, setG0] = useSaved('mines-now', { m: [] as boolean[], open: [] as boolean[], flag: [] as boolean[], shield: 1, end: '', sec: 0, began: 0 });
   const full = (a: boolean[]) => (a.length === 64 ? a : (Array(64).fill(false) as boolean[]));
   const m = g0.m.length === 64 ? g0.m : [];
   const open = full(g0.open);
@@ -403,7 +403,9 @@ export function Mines() {
   const [mode, setMode] = useState<'open' | 'flag'>('open');
   const save = (n: Partial<typeof g0>) => setG0((p) => ({ ...p, ...n }));
   const [best, finish] = useFinish('minesweeper-variant', '지뢰찾기', '초', true);
-  useTick(() => setG0((p) => ({ ...p, sec: p.sec + 1 })), m.length && !end ? 1000 : null);
+  // 첫 칸을 연 때부터 잰다. 새로고침하거나 나가 있어도 시간은 간다. 옛 저장에는 sec만 있다
+  const passed = (now: number) => Math.max(1, Math.round((g0.began ? (now - g0.began) / 100 : sec * 10)) / 10);
+  useTick(() => setG0((p) => ({ ...p, sec: Math.round((nowMs() - (p.began || nowMs() - p.sec * 1000)) / 1000), began: p.began || nowMs() - p.sec * 1000 })), m.length && !end ? 1000 : null);
   const count = (g: boolean[], i: number) => near(i).filter((k) => g[k]).length;
   const tap = (i: number, asFlag = mode === 'flag') => {
     if (end) return;
@@ -423,13 +425,15 @@ export function Mines() {
     const q = [...targets];
     while (q.length) { const k = q.pop() as number; if (n[k]) continue; n[k] = true; if (!count(g, k)) q.push(...near(k).filter((x) => !n[x] && !flag[x])); }
     const won = n.every((v, k) => v || g[k]);
-    save({ m: g, open: n, end: won ? 'win' : '' });
+    const time = passed(nowMs());
+    save({ m: g, open: n, end: won ? 'win' : '', ...(m.length ? {} : { began: nowMs(), sec: 0 }), ...(won ? { sec: time } : {}) });
     fx.tick(10);
-    if (won) finish(Math.max(1, sec));
+    // 방패를 쓴 판은 완성으로만 남기고 최고 기록에는 넣지 않는다
+    if (won) { if (shield) finish(time); else { fx.success(); logResult({ slug: 'minesweeper-variant', title: '지뢰찾기', kind: 'play', text: `${time}초 (방패 씀)` }); } }
   };
-  const reset = () => { setG0({ m: [], open: [], flag: [], shield: 1, end: '', sec: 0 }); };
+  const reset = () => { setG0({ m: [], open: [], flag: [], shield: 1, end: '', sec: 0, began: 0 }); };
   return (
-    <Shell title="방패 지뢰찾기" hint="지뢰는 10개. 변형 규칙으로 방패가 하나 있어 한 번은 밟아도 괜찮아요. 첫 칸은 늘 안전해요. 깃발을 다 꽂은 숫자를 누르면 주변이 한 번에 열려요." stats={[`${sec}초`, `남은 지뢰 ${10 - flag.filter(Boolean).length}`, shield ? '방패 있음' : '방패 없음', best]}>
+    <Shell title="방패 지뢰찾기" hint="지뢰는 10개. 변형 규칙으로 방패가 하나 있어 한 번은 밟아도 괜찮아요. 첫 칸은 늘 안전해요. 깃발을 다 꽂은 숫자를 누르면 주변이 한 번에 열려요. 최고 기록은 방패를 쓰지 않은 판만 남아요." stats={[`${sec}초`, `남은 깃발 ${10 - flag.filter(Boolean).length}`, shield ? '방패 있음' : '방패 없음', best]}>
       <div className="mx-auto grid max-w-sm grid-cols-8 gap-1">
         {open.map((o, i) => { const bomb = end && m[i]; const n = o ? count(m, i) : 0; return <button key={i} type="button" onClick={() => tap(i)} onContextMenu={(e) => { e.preventDefault(); tap(i, true); }} aria-label={`${Math.floor(i / 8) + 1}행 ${(i % 8) + 1}열 ${o ? n || '비었음' : flag[i] ? '깃발' : '닫힘'}`} className={`aspect-square rounded text-base font-bold ${bomb ? 'bg-rose-600' : o ? 'bg-slate-950' : 'bg-slate-700'}`} style={{ color: ['', '#4fd8ff', '#3ddc97', '#ff9bbf', '#ffd23f', '#ff9b4a', '#fff', '#fff', '#fff'][n] }}>{bomb ? '💣' : o ? n || '' : flag[i] ? '🚩' : ''}</button>; })}
       </div>
@@ -505,10 +509,18 @@ export function Moles() {
   const [best, finish] = useFinish('whack-a-mole', '두더지 잡기', '점');
   useTick(() => { if (left > 1) return setLeft(left - 1); setLeft(0); setOn(false); setUp([-1, false]); finish(n); }, on ? 1000 : null);
   useTick(() => setUp([pick([0, 1, 2, 3, 4, 5, 6, 7, 8].filter((i) => i !== up[0])), Math.random() < 0.2]), on ? Math.max(480, 950 - (30 - left) * 16) : null);
+  // 손가락은 닿는 순간에, 키보드(click만 온다, detail 0)는 누를 때 잡는다
+  const hit = (i: number) => {
+    if (up[0] !== i) return;
+    setN(Math.max(0, n + (up[1] ? -3 : 1)));
+    if (up[1]) fx.fail();
+    else fx.pop(n % 12);
+    setUp([-1, false]);
+  };
   return (
     <Shell title="두더지 잡기" hint="30초 동안 두더지만! 폭탄을 누르면 3점이 깎여요." stats={[`${n}점`, `${left}초`, best]}>
       <div className="mx-auto grid max-w-sm grid-cols-3 gap-3" data-nofx>
-        {Array.from({ length: 9 }, (_, i) => <button key={i} type="button" aria-label={up[0] === i ? (up[1] ? '폭탄' : '두더지') : `빈 구멍 ${i + 1}`} disabled={!on} onPointerDown={() => { if (up[0] !== i) return; setN(Math.max(0, n + (up[1] ? -3 : 1))); if (up[1]) fx.fail(); else fx.pop(n % 12); setUp([-1, false]); }} className="flex aspect-square items-end justify-center overflow-hidden rounded-full border-b-8 border-amber-900 bg-[#3a2413] text-5xl">{up[0] === i ? (up[1] ? '💣' : '🐹') : ''}</button>)}
+        {Array.from({ length: 9 }, (_, i) => <button key={i} type="button" aria-label={up[0] === i ? (up[1] ? '폭탄' : '두더지') : `빈 구멍 ${i + 1}`} disabled={!on} onPointerDown={() => hit(i)} onClick={(e) => { if (e.detail === 0) hit(i); }} className="flex aspect-square items-end justify-center overflow-hidden rounded-full border-b-8 border-amber-900 bg-[#3a2413] text-5xl">{up[0] === i ? (up[1] ? '💣' : '🐹') : ''}</button>)}
       </div>
       <Say>{!on && left === 0 ? `${n}점!` : ''}</Say>
       {!on && <Btn kind="main" className="w-full" onClick={() => { setN(0); setLeft(30); setOn(true); }}>시작</Btn>}
@@ -625,35 +637,92 @@ export function Hanoi() {
     </Shell>
   );
 }
-const makeSudoku = () => {
-  const b = Array(36).fill(0) as number[];
-  const fill = (i: number): boolean => { if (i === 36) return true; for (const v of shuffle([1, 2, 3, 4, 5, 6])) if (sudokuOk(b, i, v)) { b[i] = v; if (fill(i + 1)) return true; b[i] = 0; } return false; };
-  fill(0);
-  const ans = [...b];
-  let left = 36;
-  for (const i of shuffle(Array.from({ length: 36 }, (_, k) => k))) { if (left <= 14) break; const v = b[i]; b[i] = 0; if (sudokuCount([...b]) !== 1) b[i] = v; else left -= 1; }
-  return { ans, given: b };
+/** 답이 하나뿐인 문제. 6은 14칸, 9는 27칸 남짓을 남긴다 */
+const makeSudoku = (size: number) => {
+  const ans = Array(size * size).fill(0) as number[];
+  sudokuSolve(ans, 1, Math.random);
+  const given = [...ans];
+  let left = ans.length;
+  for (const i of shuffle(ans.map((_, k) => k))) {
+    if (left <= (size === 9 ? 27 : 14)) break;
+    const v = given[i];
+    given[i] = 0;
+    if (sudokuSolve([...given], 2) !== 1) given[i] = v;
+    else left -= 1;
+  }
+  return { ans, given };
 };
+const clock = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
 export function Sudoku() {
-  // 나갔다 와도 풀던 문제가 남는다
-  const [saved, setSaved] = useSaved('sudoku-now', { ans: [] as number[], given: [] as number[], b: [] as number[], memo: [] as number[] });
-  const [first] = useState(makeSudoku);
-  const kept = [saved.ans, saved.given, saved.b].every((x) => x.length === 36 && x.every((v) => Number.isInteger(v) && v >= 0 && v <= 6));
+  const [size, setSize] = useSaved('sudoku-size', 6);
+  return <SudokuBoard key={size} size={size === 9 ? 9 : 6} swap={() => setSize(size === 9 ? 6 : 9)} />;
+}
+function SudokuBoard({ size, swap }: { size: number; swap: () => void }) {
+  const cells = size * size;
+  const tall = size === 9 ? 3 : 2;
+  const digits = Array.from({ length: size }, (_, i) => i + 1);
+  // 나갔다 와도 풀던 문제가 남는다. began은 문제를 처음 본 때, help는 힌트를 썼는지, sec은 다 푼 시간
+  const [saved, setSaved] = useSaved(size === 9 ? 'sudoku-nine' : 'sudoku-now', { ans: [] as number[], given: [] as number[], b: [] as number[], memo: [] as number[], began: 0, help: false, sec: 0 });
+  const [first] = useState(() => ({ ...makeSudoku(size), began: nowMs(), help: false }));
+  const kept = [saved.ans, saved.given, saved.b].every((x) => x.length === cells && x.every((v) => Number.isInteger(v) && v >= 0 && v <= size));
   const p = kept ? saved : first;
   const b = kept ? saved.b : first.given;
   // 메모는 칸마다 작은 숫자들. 숫자 v는 v번째 자리의 비트로 적는다
-  const memo = kept && saved.memo.length === 36 ? saved.memo : (Array(36).fill(0) as number[]);
-  const setB = (n: number[]) => setSaved({ ans: p.ans, given: p.given, b: n, memo });
+  const memo = kept && saved.memo.length === cells ? saved.memo : (Array(cells).fill(0) as number[]);
+  const save = (n: Partial<typeof saved>) => setSaved({ ans: p.ans, given: p.given, b, memo, began: p.began, help: p.help, sec: 0, ...n });
   const [sel, setSel] = useState(-1);
   const [noting, setNoting] = useState(false);
+  const [now, setNow] = useState(nowMs);
+  const [best, submit] = useBest(size === 9 ? 'sudoku-nine' : 'mini-sudoku', true);
   const win = b.every((v, i) => v && sudokuOk(b, i, v));
-  const put = (v: number) => { if (sel < 0 || p.given[sel] || win) return; if (noting && (v || !b[sel])) { if (!b[sel]) setSaved({ ans: p.ans, given: p.given, b, memo: memo.map((x, i) => (i === sel ? (v ? x ^ (1 << v) : 0) : x)) }); return; } if (!v) { setSaved({ ans: p.ans, given: p.given, b: b.map((x, i) => (i === sel ? 0 : x)), memo: b[sel] ? memo : memo.map((x, i) => (i === sel ? 0 : x)) }); return; } const n = b.map((x, i) => (i === sel ? v : x)); setB(n); if (n.every((x, i) => x && sudokuOk(n, i, x))) { fx.success(); logResult({ slug: 'mini-sudoku', title: '미니 스도쿠', kind: 'play', text: '완성' }); } };
+  useTick(() => setNow(nowMs()), win ? null : 1000);
+  const fill = (n: number[], help = p.help) => {
+    if (!n.every((x, i) => x && sudokuOk(n, i, x))) return save({ b: n, help });
+    const sec = Math.max(1, Math.round((nowMs() - p.began) / 100) / 10);
+    const timed = p.began > 0 && !help;
+    save({ b: n, help, sec: p.began ? sec : 0 });
+    if (timed) submit(sec);
+    fx.success();
+    logResult({ slug: 'mini-sudoku', title: '미니 스도쿠', kind: 'play', text: `${size}×${size} 완성${timed ? ` ${clock(sec)}` : help ? ' (힌트 씀)' : ''}` });
+  };
+  const put = (v: number) => {
+    if (sel < 0 || p.given[sel] || win) return;
+    const set = (list: number[], x: number) => list.map((old, i) => (i === sel ? x : old));
+    if (!v) return save({ b: set(b, 0), memo: b[sel] ? memo : set(memo, 0) });
+    if (noting) return b[sel] ? undefined : save({ memo: set(memo, memo[sel] ^ (1 << v)) });
+    fill(set(b, v));
+  };
+  const time = win ? (kept ? saved.sec : 0) : p.began ? Math.max(0, (now - p.began) / 1000) : 0;
   return (
-    <Shell title="미니 스도쿠" hint="가로, 세로, 굵은 칸 안에 1~6이 한 번씩. 겹치면 분홍색으로 보여요. 답은 하나뿐이에요.">
-      <div className="mx-auto grid max-w-sm grid-cols-6 rounded-lg border-2 border-slate-300">{b.map((v, i) => <button key={i} type="button" onClick={() => setSel(i)} aria-label={`${Math.floor(i / 6) + 1}행 ${(i % 6) + 1}열 ${v || (memo[i] ? `메모 ${[1, 2, 3, 4, 5, 6].filter((k) => memo[i] & (1 << k)).join(' ')}` : '빈칸')}`} className={`aspect-square border border-slate-700 text-xl font-bold ${sel === i ? 'bg-slate-700' : 'bg-slate-950'} ${v && !sudokuOk(b, i, v) ? 'text-sky-400' : p.given[i] ? 'text-slate-100' : 'text-amber-300'}`} style={{ borderRightWidth: i % 6 === 2 ? 3 : undefined, borderBottomWidth: Math.floor(i / 6) % 2 === 1 && i < 30 ? 3 : undefined, borderRightColor: i % 6 === 2 ? '#c4bbe8' : undefined, borderBottomColor: Math.floor(i / 6) % 2 === 1 && i < 30 ? '#c4bbe8' : undefined }}>{v || (memo[i] ? <span className="grid h-full grid-cols-3 content-center px-0.5 text-[10px] leading-3 font-semibold text-slate-300">{[1, 2, 3, 4, 5, 6].map((k) => <span key={k}>{memo[i] & (1 << k) ? k : ''}</span>)}</span> : '')}</button>)}</div>
-      <Say>{win ? '완성!' : sel < 0 ? '칸을 고르고 숫자를 누르세요.' : noting ? '메모 중이에요. 될 것 같은 숫자를 작게 적어 둬요.' : ''}</Say>
-      <div className="grid grid-cols-7 gap-1.5">{[1, 2, 3, 4, 5, 6].map((v) => <Btn key={v} className="px-0" onClick={() => put(v)}>{v}</Btn>)}<Btn className="!px-0 !text-xs whitespace-nowrap" onClick={() => put(0)}>지움</Btn></div>
-      <Row><Btn kind={noting ? 'on' : 'sub'} aria-pressed={noting} onClick={() => setNoting(!noting)}>메모</Btn><Btn onClick={() => { const i = sel >= 0 && !p.given[sel] && b[sel] !== p.ans[sel] ? sel : b.findIndex((v, k) => v !== p.ans[k]); if (i >= 0) setB(b.map((v, k) => (k === i ? p.ans[i] : v))); }}>한 칸 힌트</Btn><Btn kind="main" className="flex-1" onClick={() => { const n = makeSudoku(); setSaved({ ...n, b: n.given, memo: [] }); setSel(-1); }}>새 문제</Btn></Row>
+    <Shell title="미니 스도쿠" hint={`가로, 세로, 굵은 칸 안에 1~${size}가 한 번씩. 겹치면 분홍색으로 보여요. 답은 하나뿐이에요.`} stats={[time > 0 && clock(time), best !== null && `최고 ${clock(best)}`]}>
+      <div className="mx-auto grid max-w-sm rounded-lg border-2 border-slate-300" style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}>
+        {b.map((v, i) => {
+          const right = i % 3 === 2 && i % size < size - 1;
+          const below = Math.floor(i / size) % tall === tall - 1 && i < cells - size;
+          return (
+            <button
+              key={i}
+              type="button"
+              onClick={() => setSel(i)}
+              aria-label={`${Math.floor(i / size) + 1}행 ${(i % size) + 1}열 ${v || (memo[i] ? `메모 ${digits.filter((k) => memo[i] & (1 << k)).join(' ')}` : '빈칸')}`}
+              className={`aspect-square border border-slate-700 font-bold ${size === 9 ? 'text-lg' : 'text-xl'} ${sel === i ? 'bg-slate-700' : 'bg-slate-950'} ${v && !sudokuOk(b, i, v) ? 'text-sky-400' : p.given[i] ? 'text-slate-100' : 'text-amber-300'}`}
+              style={{ borderRightWidth: right ? 3 : undefined, borderBottomWidth: below ? 3 : undefined, borderRightColor: right ? '#c4bbe8' : undefined, borderBottomColor: below ? '#c4bbe8' : undefined }}
+            >
+              {v || (memo[i] ? <span className={`grid h-full grid-cols-3 content-center font-semibold text-slate-300 ${size === 9 ? 'text-[8px] leading-[10px]' : 'px-0.5 text-[10px] leading-3'}`}>{digits.map((k) => <span key={k}>{memo[i] & (1 << k) ? k : ''}</span>)}</span> : '')}
+            </button>
+          );
+        })}
+      </div>
+      <Say>{win ? (kept && saved.help ? '완성! 힌트를 써서 최고 기록에는 넣지 않아요.' : '완성!') : sel < 0 ? '칸을 고르고 숫자를 누르세요.' : noting ? '메모 중이에요. 될 것 같은 숫자를 작게 적어 둬요.' : ''}</Say>
+      <div className={`grid gap-1.5 ${size === 9 ? 'grid-cols-5' : 'grid-cols-7'}`}>{digits.map((v) => <Btn key={v} className="px-0" onClick={() => put(v)}>{v}</Btn>)}<Btn className="!px-0 !text-xs whitespace-nowrap" onClick={() => put(0)}>지움</Btn></div>
+      <Row>
+        <Btn kind={noting ? 'on' : 'sub'} aria-pressed={noting} onClick={() => setNoting(!noting)}>메모</Btn>
+        <Btn onClick={() => { const i = sel >= 0 && !p.given[sel] && b[sel] !== p.ans[sel] ? sel : b.findIndex((v, k) => v !== p.ans[k]); if (i >= 0) fill(b.map((v, k) => (k === i ? p.ans[i] : v)), true); }}>한 칸 힌트</Btn>
+        <Btn onClick={swap}>{size === 9 ? '6×6으로' : '9×9로'}</Btn>
+      </Row>
+      <Row>
+        <Btn kind="main" className="w-full" onClick={() => { const n = makeSudoku(size); setSaved({ ...n, b: n.given, memo: [], began: nowMs(), help: false, sec: 0 }); setNow(nowMs()); setSel(-1); }}>새 문제</Btn>
+      </Row>
     </Shell>
   );
 }

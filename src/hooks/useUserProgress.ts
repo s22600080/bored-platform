@@ -425,7 +425,10 @@ function importData(text: string, mode: 'replace' | 'merge' = 'replace'): Import
   undoState = current;
   undoGames = dumpGames();
   // 예전 백업에는 games가 없다. 그때는 게임 저장값을 그대로 둔다.
-  if (isRecord(parsed.games)) replaceGames(mode === 'merge' ? mergeGames(undoGames, parsed.games) : parsed.games);
+  if (isRecord(parsed.games) && !replaceGames(mode === 'merge' ? mergeGames(undoGames, parsed.games) : parsed.games)) {
+    undoState = null;
+    return { ok: false, message: '저장 공간이 모자라 가져오지 못했습니다. 원래 기록은 그대로 있습니다.' };
+  }
   commit(next, true);
   return {
     ok: true,
