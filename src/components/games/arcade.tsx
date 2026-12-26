@@ -636,21 +636,24 @@ const makeSudoku = () => {
 };
 export function Sudoku() {
   // 나갔다 와도 풀던 문제가 남는다
-  const [saved, setSaved] = useSaved('sudoku-now', { ans: [] as number[], given: [] as number[], b: [] as number[] });
+  const [saved, setSaved] = useSaved('sudoku-now', { ans: [] as number[], given: [] as number[], b: [] as number[], memo: [] as number[] });
   const [first] = useState(makeSudoku);
   const kept = [saved.ans, saved.given, saved.b].every((x) => x.length === 36 && x.every((v) => Number.isInteger(v) && v >= 0 && v <= 6));
   const p = kept ? saved : first;
   const b = kept ? saved.b : first.given;
-  const setB = (n: number[]) => setSaved({ ans: p.ans, given: p.given, b: n });
+  // 메모는 칸마다 작은 숫자들. 숫자 v는 v번째 자리의 비트로 적는다
+  const memo = kept && saved.memo.length === 36 ? saved.memo : (Array(36).fill(0) as number[]);
+  const setB = (n: number[]) => setSaved({ ans: p.ans, given: p.given, b: n, memo });
   const [sel, setSel] = useState(-1);
+  const [noting, setNoting] = useState(false);
   const win = b.every((v, i) => v && sudokuOk(b, i, v));
-  const put = (v: number) => { if (sel < 0 || p.given[sel] || win) return; const n = b.map((x, i) => (i === sel ? v : x)); setB(n); if (n.every((x, i) => x && sudokuOk(n, i, x))) { fx.success(); logResult({ slug: 'mini-sudoku', title: '미니 스도쿠', kind: 'play', text: '완성' }); } };
+  const put = (v: number) => { if (sel < 0 || p.given[sel] || win) return; if (noting && (v || !b[sel])) { if (!b[sel]) setSaved({ ans: p.ans, given: p.given, b, memo: memo.map((x, i) => (i === sel ? (v ? x ^ (1 << v) : 0) : x)) }); return; } const n = b.map((x, i) => (i === sel ? v : x)); setB(n); if (n.every((x, i) => x && sudokuOk(n, i, x))) { fx.success(); logResult({ slug: 'mini-sudoku', title: '미니 스도쿠', kind: 'play', text: '완성' }); } };
   return (
     <Shell title="미니 스도쿠" hint="가로, 세로, 굵은 칸 안에 1~6이 한 번씩. 겹치면 분홍색으로 보여요. 답은 하나뿐이에요.">
-      <div className="mx-auto grid max-w-sm grid-cols-6 rounded-lg border-2 border-slate-300">{b.map((v, i) => <button key={i} type="button" onClick={() => setSel(i)} aria-label={`${Math.floor(i / 6) + 1}행 ${(i % 6) + 1}열 ${v || '빈칸'}`} className={`aspect-square border border-slate-700 text-xl font-bold ${sel === i ? 'bg-slate-700' : 'bg-slate-950'} ${v && !sudokuOk(b, i, v) ? 'text-sky-400' : p.given[i] ? 'text-slate-100' : 'text-amber-300'}`} style={{ borderRightWidth: i % 6 === 2 ? 3 : undefined, borderBottomWidth: Math.floor(i / 6) % 2 === 1 && i < 30 ? 3 : undefined, borderRightColor: i % 6 === 2 ? '#c4bbe8' : undefined, borderBottomColor: Math.floor(i / 6) % 2 === 1 && i < 30 ? '#c4bbe8' : undefined }}>{v || ''}</button>)}</div>
-      <Say>{win ? '완성!' : sel < 0 ? '칸을 고르고 숫자를 누르세요.' : ''}</Say>
+      <div className="mx-auto grid max-w-sm grid-cols-6 rounded-lg border-2 border-slate-300">{b.map((v, i) => <button key={i} type="button" onClick={() => setSel(i)} aria-label={`${Math.floor(i / 6) + 1}행 ${(i % 6) + 1}열 ${v || (memo[i] ? `메모 ${[1, 2, 3, 4, 5, 6].filter((k) => memo[i] & (1 << k)).join(' ')}` : '빈칸')}`} className={`aspect-square border border-slate-700 text-xl font-bold ${sel === i ? 'bg-slate-700' : 'bg-slate-950'} ${v && !sudokuOk(b, i, v) ? 'text-sky-400' : p.given[i] ? 'text-slate-100' : 'text-amber-300'}`} style={{ borderRightWidth: i % 6 === 2 ? 3 : undefined, borderBottomWidth: Math.floor(i / 6) % 2 === 1 && i < 30 ? 3 : undefined, borderRightColor: i % 6 === 2 ? '#c4bbe8' : undefined, borderBottomColor: Math.floor(i / 6) % 2 === 1 && i < 30 ? '#c4bbe8' : undefined }}>{v || (memo[i] ? <span className="grid h-full grid-cols-3 content-center px-0.5 text-[10px] leading-3 font-semibold text-slate-300">{[1, 2, 3, 4, 5, 6].map((k) => <span key={k}>{memo[i] & (1 << k) ? k : ''}</span>)}</span> : '')}</button>)}</div>
+      <Say>{win ? '완성!' : sel < 0 ? '칸을 고르고 숫자를 누르세요.' : noting ? '메모 중이에요. 될 것 같은 숫자를 작게 적어 둬요.' : ''}</Say>
       <div className="grid grid-cols-7 gap-1.5">{[1, 2, 3, 4, 5, 6].map((v) => <Btn key={v} className="px-0" onClick={() => put(v)}>{v}</Btn>)}<Btn className="!px-0 !text-xs whitespace-nowrap" onClick={() => put(0)}>지움</Btn></div>
-      <Row><Btn onClick={() => { const i = sel >= 0 && !p.given[sel] && b[sel] !== p.ans[sel] ? sel : b.findIndex((v, k) => v !== p.ans[k]); if (i >= 0) setB(b.map((v, k) => (k === i ? p.ans[i] : v))); }}>한 칸 힌트</Btn><Btn kind="main" className="flex-1" onClick={() => { const n = makeSudoku(); setSaved({ ...n, b: n.given }); setSel(-1); }}>새 문제</Btn></Row>
+      <Row><Btn kind={noting ? 'on' : 'sub'} aria-pressed={noting} onClick={() => setNoting(!noting)}>메모</Btn><Btn onClick={() => { const i = sel >= 0 && !p.given[sel] && b[sel] !== p.ans[sel] ? sel : b.findIndex((v, k) => v !== p.ans[k]); if (i >= 0) setB(b.map((v, k) => (k === i ? p.ans[i] : v))); }}>한 칸 힌트</Btn><Btn kind="main" className="flex-1" onClick={() => { const n = makeSudoku(); setSaved({ ...n, b: n.given, memo: [] }); setSel(-1); }}>새 문제</Btn></Row>
     </Shell>
   );
 }
