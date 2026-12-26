@@ -533,7 +533,7 @@ export function CardMatch() {
     else later(() => setOpen((now) => (now === o ? [] : now)), 800);
   };
   return (
-    <Shell title="카드 짝맞추기" stats={[`${tries}번 뒤집음`, best]}>
+    <Shell title="카드 짝맞추기" stats={[`두 장씩 ${tries}번`, best]}>
       <div className="mx-auto grid max-w-sm grid-cols-4 gap-2">{d.map((x, i) => { const s = open.includes(i) || got.includes(x); return <button key={i} type="button" onClick={() => tap(i)} aria-label={s ? x : `${i + 1}번 카드`} className={`aspect-square rounded-xl text-4xl ${s ? 'bg-slate-50' : 'bg-indigo-700'}`}>{s ? x : ''}</button>; })}</div>
       <Say>{got.length === 8 ? `${tries}번 만에 다 맞췄어요!` : ''}</Say>
       <Btn kind="main" className="w-full" onClick={() => { setD(dealPairs()); setGot([]); setOpen([]); setTries(0); }}>새 판</Btn>
@@ -647,7 +647,7 @@ export function Sudoku() {
   const [sel, setSel] = useState(-1);
   const [noting, setNoting] = useState(false);
   const win = b.every((v, i) => v && sudokuOk(b, i, v));
-  const put = (v: number) => { if (sel < 0 || p.given[sel] || win) return; if (noting && (v || !b[sel])) { if (!b[sel]) setSaved({ ans: p.ans, given: p.given, b, memo: memo.map((x, i) => (i === sel ? (v ? x ^ (1 << v) : 0) : x)) }); return; } const n = b.map((x, i) => (i === sel ? v : x)); setB(n); if (n.every((x, i) => x && sudokuOk(n, i, x))) { fx.success(); logResult({ slug: 'mini-sudoku', title: '미니 스도쿠', kind: 'play', text: '완성' }); } };
+  const put = (v: number) => { if (sel < 0 || p.given[sel] || win) return; if (noting && (v || !b[sel])) { if (!b[sel]) setSaved({ ans: p.ans, given: p.given, b, memo: memo.map((x, i) => (i === sel ? (v ? x ^ (1 << v) : 0) : x)) }); return; } if (!v) { setSaved({ ans: p.ans, given: p.given, b: b.map((x, i) => (i === sel ? 0 : x)), memo: b[sel] ? memo : memo.map((x, i) => (i === sel ? 0 : x)) }); return; } const n = b.map((x, i) => (i === sel ? v : x)); setB(n); if (n.every((x, i) => x && sudokuOk(n, i, x))) { fx.success(); logResult({ slug: 'mini-sudoku', title: '미니 스도쿠', kind: 'play', text: '완성' }); } };
   return (
     <Shell title="미니 스도쿠" hint="가로, 세로, 굵은 칸 안에 1~6이 한 번씩. 겹치면 분홍색으로 보여요. 답은 하나뿐이에요.">
       <div className="mx-auto grid max-w-sm grid-cols-6 rounded-lg border-2 border-slate-300">{b.map((v, i) => <button key={i} type="button" onClick={() => setSel(i)} aria-label={`${Math.floor(i / 6) + 1}행 ${(i % 6) + 1}열 ${v || (memo[i] ? `메모 ${[1, 2, 3, 4, 5, 6].filter((k) => memo[i] & (1 << k)).join(' ')}` : '빈칸')}`} className={`aspect-square border border-slate-700 text-xl font-bold ${sel === i ? 'bg-slate-700' : 'bg-slate-950'} ${v && !sudokuOk(b, i, v) ? 'text-sky-400' : p.given[i] ? 'text-slate-100' : 'text-amber-300'}`} style={{ borderRightWidth: i % 6 === 2 ? 3 : undefined, borderBottomWidth: Math.floor(i / 6) % 2 === 1 && i < 30 ? 3 : undefined, borderRightColor: i % 6 === 2 ? '#c4bbe8' : undefined, borderBottomColor: Math.floor(i / 6) % 2 === 1 && i < 30 ? '#c4bbe8' : undefined }}>{v || (memo[i] ? <span className="grid h-full grid-cols-3 content-center px-0.5 text-[10px] leading-3 font-semibold text-slate-300">{[1, 2, 3, 4, 5, 6].map((k) => <span key={k}>{memo[i] & (1 << k) ? k : ''}</span>)}</span> : '')}</button>)}</div>
