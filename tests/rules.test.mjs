@@ -103,7 +103,7 @@ test('퍼즐', () => {
   assert.equal(R.solvable15(done), true);
   [done[0], done[1]] = [done[1], done[0]];
   assert.equal(R.solvable15(done), false);
-  assert.equal(R.sudokuCount([1, 2, 3, 4, 5, 6, 4, 5, 6, 1, 2, 3, 2, 3, 1, 5, 6, 4, 5, 6, 4, 2, 3, 1, 3, 1, 2, 6, 4, 5, 6, 4, 5, 3, 1, 0]), 1);
+  assert.equal(R.sudokuSolve([1, 2, 3, 4, 5, 6, 4, 5, 6, 1, 2, 3, 2, 3, 1, 5, 6, 4, 5, 6, 4, 2, 3, 1, 3, 1, 2, 6, 4, 5, 6, 4, 5, 3, 1, 0]), 1);
 });
 test('깨진 저장값은 처음 값으로', () => {
   assert.deepEqual(fit({ n: 1, l: [] }, { n: 'x', l: 3, z: 1 }), { n: 1, l: [] });
@@ -117,4 +117,45 @@ test('이긴 줄의 칸을 모두 찾는다', () => {
   assert.deepEqual(R.winCells(b, 13, 13, 42, 5).sort((x, y) => x - y), [14, 28, 42, 56, 70]);
   b[70] = 2;
   assert.deepEqual(R.winCells(b, 13, 13, 42, 5), []);
+});
+
+test('어려운 봇은 이길 수를 두고 질 수를 막는다', () => {
+  const at = (x, y) => y * 13 + x;
+  let b = Array(169).fill(0);
+  for (const x of [3, 4, 6, 7]) b[at(x, 6)] = 2;
+  b[at(5, 7)] = b[at(6, 8)] = b[at(7, 9)] = b[at(8, 10)] = 1;
+  assert.equal(R.omokHard(b, 13, () => 0.9), at(5, 6)); // 막기보다 이기기
+  b = Array(169).fill(0);
+  for (const x of [3, 4, 6, 7]) b[at(x, 6)] = 1;
+  b[at(0, 0)] = b[at(12, 12)] = b[at(0, 12)] = 2;
+  assert.equal(R.omokHard(b, 13, () => 0.9), at(5, 6)); // 사이가 빈 넷도 막는다
+  b = Array(42).fill(0);
+  for (const y of [5, 4, 3]) { b[y * 7] = 1; b[y * 7 + 6] = 2; }
+  assert.equal(R.connectHard(b, () => 0.1), 6);
+  b[3 * 7 + 6] = 0;
+  assert.equal(R.connectHard(b, () => 0.1), 0);
+});
+test('어려운 봇은 늘 둘 수 있는 칸에 둔다', () => {
+  let g = Array(64).fill(0);
+  g[27] = g[36] = 2; g[28] = g[35] = 1;
+  let who = 1; let pass = 0; let k = 0;
+  while (pass < 2) {
+    const v = who === 2 ? g : g.map((x) => (x ? 3 - x : 0));
+    const list = R.moves(v, 2);
+    if (!list.length) { pass += 1; who = 3 - who; continue; }
+    pass = 0;
+    const m = who === 2 ? R.othelloHard(v, () => 0.5) : list[(k += 7) % list.length];
+    assert.ok(list.includes(m));
+    g = R.othelloPut(g, m, who); who = 3 - who;
+  }
+});
+
+test('9×9 스도쿠를 채우고, 답이 여럿이면 여럿이라고 한다', () => {
+  const b = Array(81).fill(0);
+  assert.equal(R.sudokuSolve(b, 1, Math.random), 1);
+  assert.ok(b.every((v, i) => v >= 1 && v <= 9 && R.sudokuOk(b, i, v)));
+  assert.equal(R.sudokuSolve([...b], 2), 1);
+  assert.equal(R.sudokuSolve(Array(81).fill(0), 2), 2);
+  const bad = [...b]; bad[0] = 0; bad[1] = b[0];
+  assert.equal(R.sudokuSolve(bad, 2), 0);
 });

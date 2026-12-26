@@ -72,12 +72,16 @@ export function dumpGames(): Record<string, unknown> {
   return out;
 }
 
-/** 모든 게임 저장값을 통째로 바꾼다 (초기화·되돌리기·백업 복원) */
-export function replaceGames(next: Record<string, unknown>) {
-  for (const k of Object.keys(dumpGames())) removeGame(k);
-  for (const [k, v] of Object.entries(next).slice(0, 300)) {
-    if (/^[a-z0-9:-]{1,60}$/.test(k)) writeGame(k, v);
-  }
+/** 모든 게임 저장값을 통째로 바꾼다 (초기화·되돌리기·백업 복원). 하나라도 못 쓰면 원래대로 돌려놓고 false */
+export function replaceGames(next: Record<string, unknown>): boolean {
+  const old = dumpGames();
+  const put = (games: Record<string, unknown>) => {
+    for (const k of Object.keys(dumpGames())) removeGame(k);
+    return Object.entries(games).slice(0, 300).every(([k, v]) => !/^[a-z0-9:-]{1,60}$/.test(k) || writeGame(k, v));
+  };
+  if (put(next)) return true;
+  put(old);
+  return false;
 }
 
 export interface GameResult {

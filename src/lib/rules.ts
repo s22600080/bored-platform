@@ -350,6 +350,236 @@ export function othelloMove(b: Grid, random: () => number): number {
   }
   return best;
 }
+/* ------------------------- 어려운 봇 ------------------------- */
+/** 오목에서 돌 하나를 놓았을 때 다섯 칸 묶음마다의 값. 한쪽 돌만 있는 묶음만 센다 */
+const FIVE = [0, 1, 8, 60, 700, 100000];
+const WINDOWS = new Map<number, { cells: number[][]; at: number[][] }>();
+function windows(size: number) {
+  const kept = WINDOWS.get(size);
+  if (kept) return kept;
+  const cells: number[][] = [];
+  const at: number[][] = Array.from({ length: size * size }, () => []);
+  for (let y = 0; y < size; y += 1)
+    for (let x = 0; x < size; x += 1)
+      for (const [dx, dy] of DIRS) {
+        const ex = x + dx * 4;
+        const ey = y + dy * 4;
+        if (ex < 0 || ey < 0 || ex >= size || ey >= size) continue;
+        const w = [0, 1, 2, 3, 4].map((i) => (y + dy * i) * size + x + dx * i);
+        w.forEach((c) => at[c].push(cells.length));
+        cells.push(w);
+      }
+  const made = { cells, at };
+  WINDOWS.set(size, made);
+  return made;
+}
+/** 오목 어려움: 네 개 잇기를 이어 가는 이기는 길을 먼저 찾고, 없으면 네 수 앞까지 본다 */
+export function omokHard(board: Grid, size: number, random: () => number): number {
+  const g = [...board];
+  if (g.every((v) => !v)) return Math.floor((size * size) / 2);
+  const { cells, at } = windows(size);
+  const mine = cells.map((w) => w.filter((c) => g[c] === 2).length);
+  const yours = cells.map((w) => w.filter((c) => g[c] === 1).length);
+  let sum = 0;
+  const worth = (i: number) => (yours[i] ? (mine[i] ? 0 : -FIVE[yours[i]] * 1.05) : FIVE[mine[i]]);
+  cells.forEach((_, i) => { sum += worth(i); });
+  const put = (c: number, who: number, add: number) => {
+    const count = who === 2 ? mine : yours;
+    for (const i of at[c]) { sum -= worth(i); count[i] += add; sum += worth(i); }
+    g[c] = add > 0 ? who : 0;
+  };
+  /** 한 수로 다섯이 되는 칸들 */
+  const fives = (who: number): number[] => {
+    const own = who === 2 ? mine : yours;
+    const other = who === 2 ? yours : mine;
+    const out = new Set<number>();
+    for (let i = 0; i < cells.length; i += 1) if (own[i] === 4 && !other[i]) out.add(cells[i].find((c) => !g[c])!);
+    return [...out];
+  };
+  const gain = (c: number, who: number) => {
+    const own = who === 2 ? mine : yours;
+    const other = who === 2 ? yours : mine;
+    let v = 0;
+    for (const i of at[c]) {
+      if (!other[i]) v += FIVE[own[i] + 1] - FIVE[own[i]];
+      if (!own[i]) v += (FIVE[other[i] + 1] - FIVE[other[i]]) * 0.9;
+    }
+    return v;
+  };
+  const near = (): number[] => {
+    const out: number[] = [];
+    for (let c = 0; c < g.length; c += 1) {
+      if (g[c]) continue;
+      const x = c % size;
+      const y = Math.floor(c / size);
+      let ok = false;
+      for (let dy = -2; dy <= 2 && !ok; dy += 1)
+        for (let dx = -2; dx <= 2 && !ok; dx += 1) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx >= 0 && ny >= 0 && nx < size && ny < size && g[ny * size + nx]) ok = true;
+        }
+      if (ok) out.push(c);
+    }
+    return out;
+  };
+  const best = (who: number, n: number) => near().map((c) => [gain(c, who), c]).sort((p, q) => q[0] - p[0]).slice(0, n).map((p) => p[1]);
+  let budget = 6000;
+  /** 네 개를 잇달아 만들어 이기는 첫 수. 없으면 -1 */
+  const chain = (who: number, depth: number): number => {
+    const win = fives(who);
+    if (win.length) return win[0];
+    if (!depth || (budget -= 1) < 0) return -1;
+    const must = fives(3 - who);
+    if (must.length > 1) return -1;
+    const own = who === 2 ? mine : yours;
+    const other = who === 2 ? yours : mine;
+    const tries = must.length ? must : [...new Set(cells.flatMap((w, i) => (own[i] === 3 && !other[i] ? w.filter((c) => !g[c]) : [])))];
+    for (const c of tries) {
+      put(c, who, 1);
+      const next = fives(who);
+      let won = next.length > 1;
+      if (next.length === 1) {
+        put(next[0], 3 - who, 1);
+        won = chain(who, depth - 1) >= 0;
+        put(next[0], 3 - who, -1);
+      }
+      put(c, who, -1);
+      if (won) return c;
+    }
+    return -1;
+  };
+  const search = (who: number, depth: number, lo: number, hi: number): number => {
+    if (fives(who).length) return 90000 + depth;
+    const must = fives(3 - who);
+    if (must.length > 1) return -80000 - depth;
+    if (!depth) return who === 2 ? sum : -sum;
+    let top = -Infinity;
+    for (const c of must.length ? must : best(who, 8)) {
+      put(c, who, 1);
+      const v = -search(3 - who, depth - 1, -hi, -lo);
+      put(c, who, -1);
+      if (v > top) top = v;
+      if (v > lo) lo = v;
+      if (lo >= hi) break;
+    }
+    return top === -Infinity ? 0 : top;
+  };
+  const win = chain(2, 8);
+  if (win >= 0) return win;
+  const must = fives(1);
+  if (must.length) return must[0];
+  // 값이 같으면 먼저 본 것을 고르므로, 순서를 조금 흔들어 늘 같은 판이 되지 않게 한다
+  let list = best(2, 14);
+  if (g.filter(Boolean).length < 6 && random() < 0.5) [list[0], list[1]] = [list[1] ?? list[0], list[0]];
+  // 상대가 잇달아 이기는 길이 있으면, 그 길을 끊는 수만 남긴다
+  budget = 4000;
+  if (chain(1, 6) >= 0) {
+    const safe = list.filter((c) => {
+      budget = 1500;
+      put(c, 2, 1);
+      const lost = chain(1, 6) >= 0;
+      put(c, 2, -1);
+      return !lost;
+    });
+    if (safe.length) list = safe;
+  }
+  let pickAt = list[0];
+  let top = -Infinity;
+  for (const c of list) {
+    put(c, 2, 1);
+    const v = -search(1, 5, -Infinity, -top);
+    put(c, 2, -1);
+    if (v > top) { top = v; pickAt = c; }
+  }
+  return pickAt;
+}
+/** 사목 어려움: 여덟 수 앞까지 보고, 끝에서는 네 칸 묶음의 값을 센다 */
+export function connectHard(board: Grid, random: () => number): number {
+  const g = [...board];
+  const lines: number[][] = [];
+  for (let y = 0; y < 6; y += 1)
+    for (let x = 0; x < 7; x += 1)
+      for (const [dx, dy] of DIRS) {
+        const ex = x + dx * 3;
+        const ey = y + dy * 3;
+        if (ex >= 0 && ey >= 0 && ex < 7 && ey < 6) lines.push([0, 1, 2, 3].map((i) => (y + dy * i) * 7 + x + dx * i));
+      }
+  const value = () => {
+    let v = 0;
+    for (const l of lines) {
+      let a = 0;
+      let b = 0;
+      for (const c of l) { if (g[c] === 2) a += 1; else if (g[c] === 1) b += 1; }
+      if (a && !b) v += [0, 1, 4, 16][a] ?? 0;
+      if (b && !a) v -= [0, 1, 4, 16][b] ?? 0;
+    }
+    return v;
+  };
+  const search = (who: number, depth: number, lo: number, hi: number): number => {
+    if (!depth) return who === 2 ? value() : -value();
+    let top = -Infinity;
+    for (const c of [3, 2, 4, 1, 5, 0, 6]) {
+      const at = dropAt(g, c);
+      if (at < 0) continue;
+      g[at] = who;
+      const v = lineWin(g, 7, 6, at, 4) ? 10000 + depth : -search(3 - who, depth - 1, -hi, -lo);
+      g[at] = 0;
+      top = Math.max(top, v);
+      lo = Math.max(lo, v);
+      if (lo >= hi) break;
+    }
+    return top === -Infinity ? 0 : top;
+  };
+  let col = -1;
+  let top = -Infinity;
+  // 값이 같으면 먼저 본 줄을 고른다. 좌우 순서를 바꿔 늘 같은 판이 되지 않게 한다
+  for (const c of random() < 0.5 ? [3, 2, 4, 1, 5, 0, 6] : [3, 4, 2, 5, 1, 6, 0]) {
+    const at = dropAt(g, c);
+    if (at < 0) continue;
+    g[at] = 2;
+    const v = lineWin(g, 7, 6, at, 4) ? 20000 : -search(1, 7, -Infinity, -top);
+    g[at] = 0;
+    if (v > top) { top = v; col = c; }
+  }
+  return col;
+}
+/** 오델로 어려움: 다섯 수 앞까지 보고, 열 칸이 남으면 끝까지 센다 */
+export function othelloHard(board: Grid, random: () => number): number {
+  const left = board.filter((v) => !v).length;
+  const deep = left <= 10 ? 10 : 4;
+  const count = (g: Grid) => g.reduce((n, v) => n + (v === 2 ? 1 : v === 1 ? -1 : 0), 0);
+  const value = (g: Grid) => {
+    let v = 0;
+    for (let i = 0; i < 64; i += 1) if (g[i]) v += (g[i] === 2 ? 1 : -1) * weight(i);
+    return v + (moves(g, 2).length - moves(g, 1).length) * 9;
+  };
+  const search = (g: Grid, who: number, depth: number, lo: number, hi: number, passed: boolean): number => {
+    if (!depth) return who === 2 ? value(g) : -value(g);
+    const list = moves(g, who);
+    if (!list.length) {
+      if (passed) return (who === 2 ? count(g) : -count(g)) * 1000;
+      return -search(g, 3 - who, depth, -hi, -lo, true);
+    }
+    list.sort((p, q) => weight(q) - weight(p));
+    let top = -Infinity;
+    for (const at of list) {
+      const v = -search(othelloPut(g, at, who), 3 - who, depth - 1, -hi, -lo, false);
+      top = Math.max(top, v);
+      lo = Math.max(lo, v);
+      if (lo >= hi) break;
+    }
+    return top;
+  };
+  let best = -1;
+  let top = -Infinity;
+  const order = new Map(moves(board, 2).map((m) => [m, weight(m) + random()]));
+  for (const at of [...order.keys()].sort((p, q) => order.get(q)! - order.get(p)!)) {
+    const v = -search(othelloPut(board, at, 2), 1, deep, -Infinity, -top, false);
+    if (v > top) { top = v; best = at; }
+  }
+  return best;
+}
 /** 틱택토: 지지 않는 수. ease 확률로 일부러 아무 데나 둔다 */
 export function ticMove(b: Grid, random: () => number, ease = 0.25): number {
   const free = b.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
@@ -434,26 +664,57 @@ export function solvable15(t: number[]): boolean {
   const rowFromBottom = 4 - Math.floor(t.indexOf(0) / 4);
   return (inv + rowFromBottom) % 2 === 1;
 }
-/** 6×6 스도쿠(2×3 칸)의 해답 개수. 2개를 찾으면 멈춘다 */
-export function sudokuCount(b: number[]): number {
-  const at = b.indexOf(0);
-  if (at < 0) return 1;
-  let n = 0;
-  for (let v = 1; v <= 6 && n < 2; v += 1)
-    if (sudokuOk(b, at, v)) {
+/** 스도쿠(6×6은 2×3 칸, 9×9는 3×3 칸)의 해답 개수. limit개를 찾으면 멈춘다. random을 주면 첫 해답을 b에 남긴다 */
+export function sudokuSolve(b: number[], limit = 2, random?: () => number): number {
+  const size = Math.sqrt(b.length);
+  const tall = size / 3;
+  const row = Array(size).fill(0) as number[];
+  const col = Array(size).fill(0) as number[];
+  const box = Array(size).fill(0) as number[];
+  const boxOf = (i: number) => Math.floor(Math.floor(i / size) / tall) * (size / 3) + Math.floor((i % size) / 3);
+  const flip = (i: number, bit: number) => { row[Math.floor(i / size)] ^= bit; col[i % size] ^= bit; box[boxOf(i)] ^= bit; };
+  for (let i = 0; i < b.length; i += 1) {
+    const bit = 1 << b[i];
+    if (!b[i]) continue;
+    if ((row[Math.floor(i / size)] | col[i % size] | box[boxOf(i)]) & bit) return 0;
+    flip(i, bit);
+  }
+  let found = 0;
+  const go = (): boolean => {
+    // 넣을 수 있는 숫자가 가장 적은 칸부터 채운다
+    let at = -1;
+    let few = 99;
+    let free: number[] = [];
+    for (let i = 0; i < b.length && few > 1; i += 1) {
+      if (b[i]) continue;
+      const used = row[Math.floor(i / size)] | col[i % size] | box[boxOf(i)];
+      const can: number[] = [];
+      for (let v = 1; v <= size; v += 1) if (!(used & (1 << v))) can.push(v);
+      if (can.length < few) { few = can.length; at = i; free = can; }
+    }
+    if (at < 0) { found += 1; return found >= limit; }
+    if (random) free = free.map((v) => [random(), v]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+    for (const v of free) {
       b[at] = v;
-      n += sudokuCount(b);
+      flip(at, 1 << v);
+      if (go()) { if (!random) b[at] = 0; return true; }
+      flip(at, 1 << v);
       b[at] = 0;
     }
-  return n;
+    return false;
+  };
+  go();
+  return found;
 }
 export function sudokuOk(b: number[], at: number, v: number): boolean {
-  const x = at % 6;
-  const y = Math.floor(at / 6);
+  const size = Math.sqrt(b.length);
+  const tall = size / 3;
+  const x = at % size;
+  const y = Math.floor(at / size);
   return !b.some((c, i) => {
     if (i === at || c !== v) return false;
-    const cx = i % 6;
-    const cy = Math.floor(i / 6);
-    return cx === x || cy === y || (Math.floor(cx / 3) === Math.floor(x / 3) && Math.floor(cy / 2) === Math.floor(y / 2));
+    const cx = i % size;
+    const cy = Math.floor(i / size);
+    return cx === x || cy === y || (Math.floor(cx / 3) === Math.floor(x / 3) && Math.floor(cy / tall) === Math.floor(y / tall));
   });
 }

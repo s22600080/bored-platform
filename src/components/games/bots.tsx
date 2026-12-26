@@ -2,15 +2,18 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { fx, vibrate } from '@/lib/feedback';
-import { logResult } from '@/lib/gameStore';
+import { logResult, readGame } from '@/lib/gameStore';
 import {
   YACHT,
   baskinCount,
+  connectHard,
   connectMove,
   dropAt,
   lineWin,
   moves,
+  omokHard,
   omokMove,
+  othelloHard,
   othelloMove,
   othelloPut,
   strikeBall,
@@ -22,13 +25,15 @@ import {
 import { Box, Btn, Row, Say, Shell, field, pick, rnd, shuffle, useLater, useSaved } from './kit';
 
 /** 봇과의 전적: 승·패·무 */
-function useRecord(slug: string, title: string): [string, (r: 'w' | 'l' | 'd') => void] {
-  const [rec, set] = useSaved(`rec:${slug}`, { w: 0, l: 0, d: 0 });
+function useRecord(key: string, title: string, slug = key, level = ''): [string, (r: 'w' | 'l' | 'd') => void] {
+  const [rec, set] = useSaved(`rec:${key}`, { w: 0, l: 0, d: 0 });
   return [
     `${rec.w}승 ${rec.l}패${rec.d ? ` ${rec.d}무` : ''}`,
     (r) => {
-      set((p) => ({ ...p, [r]: p[r] + 1 }));
-      logResult({ slug, title, kind: 'play', text: { w: '봇에게 이김', l: '봇에게 짐', d: '봇과 비김' }[r], score: r === 'w' ? 1 : 0 });
+      // 다른 탭에서 둔 판이 지워지지 않게 저장된 전적에 더한다
+      const now = readGame(`rec:${key}`, { w: 0, l: 0, d: 0 });
+      set({ ...now, [r]: now[r] + 1 });
+      logResult({ slug, title, kind: 'play', text: { w: '봇에게 이김', l: '봇에게 짐', d: '봇과 비김' }[r] + (level ? ` (${level})` : ''), score: r === 'w' ? 1 : 0 });
       if (r === 'w') {
         fx.success();
         vibrate([15, 40, 15]);
@@ -64,17 +69,23 @@ const blank = (c: BoardCfg): Grid => {
 function BoardGame({ id }: { id: keyof typeof BOARDS }) {
   const c = BOARDS[id];
   // 나갔다 와도 두던 판이 남는다. past는 무르기에 쓰는, 내가 두기 전의 판들이다.
-  const [game, setGame] = useSaved(`board:${c.slug}`, { b: [] as Grid, turn: 1, last: -1, past: [] as Grid[], easy: false });
+  const [game, setGame] = useSaved(`board:${c.slug}`, { b: [] as Grid, turn: 1, last: -1, past: [] as Grid[], easy: false, level: -1, undone: false });
+  // 옛 저장에는 easy만 있다
+  const levels = c.look === 'tic' ? 2 : 3;
+  const level = Math.min(levels - 1, [0, 1, 2].includes(game.level) ? game.level : game.easy ? 0 : 1);
+  const name = ['쉬움', '보통', '어려움'][level];
   const fine = (g: unknown): g is Grid => Array.isArray(g) && g.length === c.w * c.h && g.every((v) => v === 0 || v === 1 || v === 2);
   const b = fine(game.b) ? game.b : blank(c);
-  const { turn, last, easy } = game;
+  const { turn, last, undone } = game;
   const past = game.past.filter(fine);
   const [msg, setMsg] = useState(() => (turn === 0 ? '끝난 판이에요. 새 판을 눌러 보세요.' : b.some((v, i) => v !== blank(c)[i]) ? '두던 판을 이어서 해요.' : '먼저 두세요.'));
-  const [record, add] = useRecord(c.slug, c.title);
+  const [record, add] = useRecord(level === 1 ? c.slug : `${c.slug}:${level ? 'hard' : 'easy'}`, c.title, c.slug, name);
   const later = useLater();
   const goal = { go: 5, drop: 4, tic: 3, flip: 0 }[c.look];
   const end = (r: 'w' | 'l' | 'd', text: string) => {
     setGame((p) => ({ ...p, turn: 0 }));
+    // 무르기를 쓴 판은 이겨도 전적에 넣지 않는다
+    if (undone && r === 'w') return setMsg(`${text} 무르기를 쓴 판이라 전적에는 넣지 않았어요.`);
     setMsg(text);
     add(r);
   };
@@ -103,14 +114,15 @@ function BoardGame({ id }: { id: keyof typeof BOARDS }) {
       let at: number;
       let n: Grid;
       // 쉬움: 가끔 가까운 아무 칸에나 둔다
-      const slip = easy && Math.random() < 0.35;
+      const slip = level === 0 && Math.random() < 0.35;
+      const hard = level === 2;
       if (c.look === 'flip') {
-        at = slip ? pick(moves(g, 2)) : othelloMove(g, Math.random);
+        at = slip ? pick(moves(g, 2)) : hard ? othelloHard(g, Math.random) : othelloMove(g, Math.random);
         n = othelloPut(g, at, 2);
       } else {
         const free = g.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
         const near = free.filter((i) => c.look !== 'go' || g.some((v, k) => v && Math.abs((k % c.w) - (i % c.w)) <= 1 && Math.abs(Math.floor(k / c.w) - Math.floor(i / c.w)) <= 1));
-        at = slip ? (c.look === 'drop' ? dropAt(g, pick(free) % 7) : pick(near.length ? near : free)) : c.look === 'go' ? omokMove(g, c.w, Math.random) : c.look === 'drop' ? dropAt(g, connectMove(g, Math.random)) : ticMove(g, Math.random);
+        at = slip ? (c.look === 'drop' ? dropAt(g, pick(free) % 7) : pick(near.length ? near : free)) : c.look === 'go' ? (hard ? omokHard : omokMove)(g, c.w, Math.random) : c.look === 'drop' ? dropAt(g, (hard ? connectHard : connectMove)(g, Math.random)) : ticMove(g, Math.random);
         n = [...g];
         n[at] = 2;
       }
@@ -153,12 +165,12 @@ function BoardGame({ id }: { id: keyof typeof BOARDS }) {
   };
   const reset = () => {
     if (turn === 2) return;
-    setGame((p) => ({ ...p, b: blank(c), last: -1, turn: 1, past: [] }));
+    setGame((p) => ({ ...p, b: blank(c), last: -1, turn: 1, past: [], undone: false }));
     setMsg('먼저 두세요.');
   };
   const undo = () => {
     if (turn !== 1 || !past.length) return;
-    setGame((p) => ({ ...p, b: past[past.length - 1], last: -1, past: past.slice(0, -1) }));
+    setGame((p) => ({ ...p, b: past[past.length - 1], last: -1, past: past.slice(0, -1), undone: true }));
     setMsg('한 수 물렀어요.');
   };
   const won = turn === 0 && c.look !== 'flip' && last >= 0 ? winCells(b, c.w, c.h, last, goal) : [];
@@ -191,7 +203,7 @@ function BoardGame({ id }: { id: keyof typeof BOARDS }) {
       <Say>{msg}</Say>
       <Row>
         <Btn disabled={turn !== 1 || !past.length} onClick={undo}>무르기</Btn>
-        <Btn aria-pressed={easy} onClick={() => setGame((p) => ({ ...p, easy: !p.easy }))}>봇: {easy ? '쉬움' : '보통'}</Btn>
+        <Btn disabled={turn === 2 || (turn === 1 && past.length > 0)} onClick={() => setGame((p) => ({ ...p, level: (level + 1) % levels }))}>봇: {name}</Btn>
         <Btn kind="main" className="flex-1" disabled={turn === 2} onClick={reset}>새 판</Btn>
       </Row>
     </Shell>

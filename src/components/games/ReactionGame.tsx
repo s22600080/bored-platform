@@ -59,6 +59,12 @@ export default function ReactionGame() {
 
     if (phase === 'ready') {
       const elapsed = Math.max(1, Math.round(performance.now() - startTimeRef.current));
+      // 사람은 0.1초보다 빨리 반응할 수 없다. 찍어서 맞힌 것은 기록하지 않는다
+      if (elapsed < 100) {
+        setPhase('too-early');
+        fx.fail();
+        return;
+      }
       setReactionMs(elapsed);
       setAttempts((prev) => [elapsed, ...prev].slice(0, 5));
       setBestMs((prev) => (prev === null ? elapsed : Math.min(prev, elapsed)));

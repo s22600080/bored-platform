@@ -123,6 +123,17 @@ export function useSaved<T>(key: string, initial: T): [T, (next: T | ((p: T) => 
     },
     [key]
   );
+  // 다른 탭에서 바꾼 값을 받아, 오래된 값으로 덮어쓰지 않게 한다
+  const base = useRef(initial);
+  useEffect(() => {
+    const on = (e: StorageEvent) => {
+      if (e.key !== null && !e.key.endsWith(`:${key}`)) return;
+      latest.current = readGame(key, base.current);
+      setValue(latest.current);
+    };
+    window.addEventListener('storage', on);
+    return () => window.removeEventListener('storage', on);
+  }, [key]);
   return [value, set];
 }
 
@@ -249,6 +260,9 @@ export function Stage({
     el.addEventListener('keydown', kd);
     el.addEventListener('keyup', ku);
     el.addEventListener('blur', blur);
+    // 키를 누른 채 다른 창으로 가면 떼는 소식이 오지 않는다
+    window.addEventListener('blur', blur);
+    document.addEventListener('visibilitychange', blur);
     let last = performance.now();
     let id = 0;
     const loop = (t: number) => {
@@ -270,6 +284,8 @@ export function Stage({
       el.removeEventListener('keydown', kd);
       el.removeEventListener('keyup', ku);
       el.removeEventListener('blur', blur);
+      window.removeEventListener('blur', blur);
+      document.removeEventListener('visibilitychange', blur);
     };
   }, [w, h]);
   return (
