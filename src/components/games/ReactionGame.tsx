@@ -26,7 +26,17 @@ export default function ReactionGame() {
   };
 
   useEffect(() => {
-    return () => clearScheduled();
+    // 기다리는 사이에 다른 탭으로 가면 그 판은 없던 것으로 한다(12초 같은 엉뚱한 기록이 남지 않게)
+    const away = () => {
+      if (!document.hidden) return;
+      clearScheduled();
+      setPhase((p) => (p === 'waiting' || p === 'ready' ? 'idle' : p));
+    };
+    document.addEventListener('visibilitychange', away);
+    return () => {
+      document.removeEventListener('visibilitychange', away);
+      clearScheduled();
+    };
   }, []);
 
   const startRound = () => {
@@ -151,7 +161,7 @@ export default function ReactionGame() {
           <>
             <span className="text-lg font-bold">너무 일찍 눌렀어요!</span>
             <span className="mt-2 text-xs text-amber-200/90">
-              클릭해서 다시 시도하기
+              이번 판은 기록하지 않아요. 클릭해서 다시 해 보세요.
             </span>
           </>
         )}

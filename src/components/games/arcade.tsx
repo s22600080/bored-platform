@@ -433,7 +433,7 @@ export function Mines() {
   };
   const reset = () => { setG0({ m: [], open: [], flag: [], shield: 1, end: '', sec: 0, began: 0 }); };
   return (
-    <Shell title="방패 지뢰찾기" hint="지뢰는 10개. 변형 규칙으로 방패가 하나 있어 한 번은 밟아도 괜찮아요. 첫 칸은 늘 안전해요. 깃발을 다 꽂은 숫자를 누르면 주변이 한 번에 열려요. 최고 기록은 방패를 쓰지 않은 판만 남아요." stats={[`${sec}초`, `남은 지뢰 ${10 - flag.filter(Boolean).length}`, shield ? '방패 있음' : '방패 없음', best]}>
+    <Shell title="방패 지뢰찾기" hint="지뢰는 10개. 변형 규칙으로 방패가 하나 있어 한 번은 밟아도 괜찮아요. 첫 칸은 늘 안전해요. 깃발을 다 꽂은 숫자를 누르면 주변이 한 번에 열려요. 최고 기록은 방패를 쓰지 않은 판만 남아요." stats={[`${sec}초`, `남은 깃발 ${10 - flag.filter(Boolean).length}`, shield ? '방패 있음' : '방패 없음', best]}>
       <div className="mx-auto grid max-w-sm grid-cols-8 gap-1">
         {open.map((o, i) => { const bomb = end && m[i]; const n = o ? count(m, i) : 0; return <button key={i} type="button" onClick={() => tap(i)} onContextMenu={(e) => { e.preventDefault(); tap(i, true); }} aria-label={`${Math.floor(i / 8) + 1}행 ${(i % 8) + 1}열 ${o ? n || '비었음' : flag[i] ? '깃발' : '닫힘'}`} className={`aspect-square rounded text-base font-bold ${bomb ? 'bg-rose-600' : o ? 'bg-slate-950' : 'bg-slate-700'}`} style={{ color: ['', '#4fd8ff', '#3ddc97', '#ff9bbf', '#ffd23f', '#ff9b4a', '#fff', '#fff', '#fff'][n] }}>{bomb ? '💣' : o ? n || '' : flag[i] ? '🚩' : ''}</button>; })}
       </div>
@@ -509,10 +509,18 @@ export function Moles() {
   const [best, finish] = useFinish('whack-a-mole', '두더지 잡기', '점');
   useTick(() => { if (left > 1) return setLeft(left - 1); setLeft(0); setOn(false); setUp([-1, false]); finish(n); }, on ? 1000 : null);
   useTick(() => setUp([pick([0, 1, 2, 3, 4, 5, 6, 7, 8].filter((i) => i !== up[0])), Math.random() < 0.2]), on ? Math.max(480, 950 - (30 - left) * 16) : null);
+  // 손가락은 닿는 순간에, 키보드(click만 온다, detail 0)는 누를 때 잡는다
+  const hit = (i: number) => {
+    if (up[0] !== i) return;
+    setN(Math.max(0, n + (up[1] ? -3 : 1)));
+    if (up[1]) fx.fail();
+    else fx.pop(n % 12);
+    setUp([-1, false]);
+  };
   return (
     <Shell title="두더지 잡기" hint="30초 동안 두더지만! 폭탄을 누르면 3점이 깎여요." stats={[`${n}점`, `${left}초`, best]}>
       <div className="mx-auto grid max-w-sm grid-cols-3 gap-3" data-nofx>
-        {Array.from({ length: 9 }, (_, i) => <button key={i} type="button" aria-label={up[0] === i ? (up[1] ? '폭탄' : '두더지') : `빈 구멍 ${i + 1}`} disabled={!on} onPointerDown={() => { if (up[0] !== i) return; setN(Math.max(0, n + (up[1] ? -3 : 1))); if (up[1]) fx.fail(); else fx.pop(n % 12); setUp([-1, false]); }} className="flex aspect-square items-end justify-center overflow-hidden rounded-full border-b-8 border-amber-900 bg-[#3a2413] text-5xl">{up[0] === i ? (up[1] ? '💣' : '🐹') : ''}</button>)}
+        {Array.from({ length: 9 }, (_, i) => <button key={i} type="button" aria-label={up[0] === i ? (up[1] ? '폭탄' : '두더지') : `빈 구멍 ${i + 1}`} disabled={!on} onPointerDown={() => hit(i)} onClick={(e) => { if (e.detail === 0) hit(i); }} className="flex aspect-square items-end justify-center overflow-hidden rounded-full border-b-8 border-amber-900 bg-[#3a2413] text-5xl">{up[0] === i ? (up[1] ? '💣' : '🐹') : ''}</button>)}
       </div>
       <Say>{!on && left === 0 ? `${n}점!` : ''}</Say>
       {!on && <Btn kind="main" className="w-full" onClick={() => { setN(0); setLeft(30); setOn(true); }}>시작</Btn>}
