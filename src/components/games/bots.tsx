@@ -133,15 +133,16 @@ function BoardGame({ id }: { id: keyof typeof BOARDS }) {
     if (turn === 2) bot(b);
   });
   const play = (cell: number) => {
+    if (turn === 2) return setMsg('봇 차례예요. 잠깐만 기다려요.');
     if (turn !== 1) return;
     let at = cell;
     let n: Grid;
     if (c.look === 'flip') {
-      if (!moves(b, 1).includes(at)) return;
+      if (!moves(b, 1).includes(at)) return setMsg('점이 있는 칸에만 둘 수 있어요.');
       n = othelloPut(b, at, 1);
     } else {
       if (c.look === 'drop') at = dropAt(b, cell % 7);
-      if (at < 0 || b[at]) return;
+      if (at < 0 || b[at]) return setMsg('이미 돌이 있어요. 다른 칸에 두세요.');
       n = [...b];
       n[at] = 1;
     }

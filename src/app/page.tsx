@@ -71,6 +71,7 @@ function PickThree() {
           </button>
         ))}
       </div>
+      <p className="text-xs text-slate-300">옆에 적힌 것은 한 번 하는 데 걸리는 시간이에요. 기록은 이 기기에만 남아요.</p>
       <div className="grid gap-2 sm:grid-cols-3">
         {MOODS[mood].slugs.map((slug) => {
           const item = CONTENTS.find((c) => c.slug === slug);
@@ -163,7 +164,7 @@ export default function HomePage() {
               심심함을 재미로 바꾸는 공간
             </h1>
             <p className="text-sm leading-relaxed text-slate-300">
-              지금 쓸 수 있는 시간과 기분에 맞춰, 고민 없이 바로 시작합니다.
+              못 고르겠으면 아래 단추를 누르세요. 하나를 골라 바로 열어 줘요.
             </p>
 
             <div className="space-y-1.5">
@@ -199,6 +200,9 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* 고르다 지치지 않게 나머지는 접어 둔다 */}
+      <details className="group space-y-8 rounded-3xl border-2 border-slate-700 p-4">
+        <summary className="flex min-h-11 cursor-pointer items-center justify-between font-bold text-white">시간으로 고르기, 다른 추천 보기</summary>
       {/* 시간별 빠른 선택 */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
@@ -269,6 +273,7 @@ export default function HomePage() {
           })}
         </div>
       </section>
+      </details>
     </main>
   );
 }

@@ -228,3 +228,6 @@ label {
 .link input, .link textarea { width: 100%; border: 2px solid #475569; border-radius: 0.75rem; background: #020617; color: #f1f5f9; padding: 0.75rem; font: 600 1rem/1.5 ui-monospace, monospace; text-transform: uppercase; }
 .link .linkmsg { color: #fcd34d; }
 .link .linkmsg:empty { display: none; }
+
+/* 키보드로 옮겨 다닐 때 아래 메뉴에 가려지지 않게 */
+html { scroll-padding-top: 5rem; scroll-padding-bottom: 6rem; }

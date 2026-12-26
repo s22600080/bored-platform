@@ -38,7 +38,7 @@ Node.js 20 이상을 권장합니다.
 - 웹과 앱의 연결: `src/lib/app.ts`(앱 기능 부르기), `src/lib/transfer.ts`(기록 옮기기 링크), `src/lib/daily.ts`(오늘의 도전, 연속 기록)
 - 스토어 문구와 올리는 순서: [docs/STORE.md](docs/STORE.md)
 
-## 콘텐츠 120개, 모두 플레이 가능
+## 콘텐츠: 공개 110개 (전체 120개 가운데 내기 게임 10개는 공개 화면에서 뺌)
 
 | 묶음 파일 (`src/components/games/`) | 내용 | 개수 |
 | --- | --- | --- |
