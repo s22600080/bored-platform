@@ -1,0 +1,521 @@
+# compiler: R8
+# compiler_version: 8.13.6
+# min_api: 26
+# common_typos_disable
+# {"id":"com.android.tools.r8.mapping","version":"2.2"}
+# pg_map_id: 96a7506277ffc299dfb087179ac50fcc39d88370b5a563ab675ec30fe6e95f99
+# pg_map_hash: SHA-256 96a7506277ffc299dfb087179ac50fcc39d88370b5a563ab675ec30fe6e95f99
+app.bored.play.MainActivity -> app.bored.play.MainActivity:
+# {"id":"sourceFile","fileName":"MainActivity.java"}
+    android.widget.FrameLayout root -> a
+    android.webkit.WebView web -> b
+    android.webkit.ValueCallback picking -> c
+    byte[] saving -> d
+    boolean denied -> e
+    android.window.OnBackInvokedCallback back -> f
+      # {"id":"com.android.tools.r8.residualsignature","signature":"La/h;"}
+    int $r8$clinit -> g
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:4:void <init>():44:44 -> <init>
+    1:9:void start():113:113 -> a
+    10:16:void start():114:114 -> a
+    17:23:void start():115:115 -> a
+    24:26:void start():116:116 -> a
+    27:30:void start():117:117 -> a
+    31:33:void start():118:118 -> a
+    34:36:void start():119:119 -> a
+    37:44:void start():120:120 -> a
+    45:64:void textSize(android.content.res.Configuration):208:208 -> a
+    45:64:void start():120 -> a
+    65:67:void start():121:121 -> a
+    68:79:void start():122:122 -> a
+    80:89:void start():123:123 -> a
+    90:99:void start():154:154 -> a
+    100:113:void start():179:179 -> a
+    1:28:void tell(java.lang.String):258:258 -> b
+    1:9:void onActivityResult(int,int,android.content.Intent):288:288 -> onActivityResult
+    10:18:void onActivityResult(int,int,android.content.Intent):289:289 -> onActivityResult
+    19:26:void onActivityResult(int,int,android.content.Intent):290:290 -> onActivityResult
+    27:34:void onActivityResult(int,int,android.content.Intent):291:291 -> onActivityResult
+    35:42:void onActivityResult(int,int,android.content.Intent):292:292 -> onActivityResult
+    43:44:void onActivityResult(int,int,android.content.Intent):294:294 -> onActivityResult
+    45:46:void onActivityResult(int,int,android.content.Intent):295:295 -> onActivityResult
+    47:56:void onActivityResult(int,int,android.content.Intent):296:296 -> onActivityResult
+    57:60:void onActivityResult(int,int,android.content.Intent):310:310 -> onActivityResult
+    1:16:void onBackPressed():200:200 -> onBackPressed
+    17:20:void onBackPressed():201:201 -> onBackPressed
+    1:3:void onConfigurationChanged(android.content.res.Configuration):213:213 -> onConfigurationChanged
+    4:24:void textSize(android.content.res.Configuration):208:208 -> onConfigurationChanged
+    4:24:void onConfigurationChanged(android.content.res.Configuration):214 -> onConfigurationChanged
+    1:3:void onCreate(android.os.Bundle):58:58 -> onCreate
+    4:12:void onCreate(android.os.Bundle):59:59 -> onCreate
+    13:19:void onCreate(android.os.Bundle):60:60 -> onCreate
+    20:24:void onCreate(android.os.Bundle):61:61 -> onCreate
+    25:30:void onCreate(android.os.Bundle):62:62 -> onCreate
+    31:40:void onCreate(android.os.Bundle):64:64 -> onCreate
+    41:47:void onCreate(android.os.Bundle):70:70 -> onCreate
+    48:49:void onCreate(android.os.Bundle):71:71 -> onCreate
+    50:70:int major(java.lang.String):82:82 -> onCreate
+    50:70:void onCreate(android.os.Bundle):71 -> onCreate
+    71:75:void onCreate(android.os.Bundle):75:75 -> onCreate
+    76:93:void onCreate(android.os.Bundle):76:76 -> onCreate
+    94:97:java.lang.String target(android.content.Intent):107:107 -> onCreate
+    94:97:void onCreate(android.os.Bundle):76 -> onCreate
+    98:110:java.lang.String target(android.content.Intent):108:108 -> onCreate
+    98:110:void onCreate(android.os.Bundle):76 -> onCreate
+    111:115:void onCreate(android.os.Bundle):76:76 -> onCreate
+    116:119:void onCreate(android.os.Bundle):77:77 -> onCreate
+    120:133:void tooOld():89:89 -> onCreate
+    120:133:void onCreate(android.os.Bundle):72 -> onCreate
+    134:139:void tooOld():90:90 -> onCreate
+    134:139:void onCreate(android.os.Bundle):72 -> onCreate
+    140:144:void tooOld():91:91 -> onCreate
+    140:144:void onCreate(android.os.Bundle):72 -> onCreate
+    145:147:void tooOld():92:92 -> onCreate
+    145:147:void onCreate(android.os.Bundle):72 -> onCreate
+    148:150:void tooOld():93:93 -> onCreate
+    148:150:void onCreate(android.os.Bundle):72 -> onCreate
+    151:158:void tooOld():94:94 -> onCreate
+    151:158:void onCreate(android.os.Bundle):72 -> onCreate
+    159:163:void tooOld():95:95 -> onCreate
+    159:163:void onCreate(android.os.Bundle):72 -> onCreate
+    164:166:void tooOld():96:96 -> onCreate
+    164:166:void onCreate(android.os.Bundle):72 -> onCreate
+    167:169:void tooOld():97:97 -> onCreate
+    167:169:void onCreate(android.os.Bundle):72 -> onCreate
+    170:177:void tooOld():98:98 -> onCreate
+    170:177:void onCreate(android.os.Bundle):72 -> onCreate
+    178:180:void tooOld():99:99 -> onCreate
+    178:180:void onCreate(android.os.Bundle):72 -> onCreate
+    181:188:void tooOld():100:100 -> onCreate
+    181:188:void onCreate(android.os.Bundle):72 -> onCreate
+    189:191:void tooOld():101:101 -> onCreate
+    189:191:void onCreate(android.os.Bundle):72 -> onCreate
+    192:194:void tooOld():102:102 -> onCreate
+    192:194:void onCreate(android.os.Bundle):72 -> onCreate
+    195:200:void tooOld():103:103 -> onCreate
+    195:200:void onCreate(android.os.Bundle):72 -> onCreate
+    1:4:void onDestroy():249:249 -> onDestroy
+    5:9:void onDestroy():250:250 -> onDestroy
+    10:15:void onDestroy():251:251 -> onDestroy
+    16:17:void onDestroy():252:252 -> onDestroy
+    18:21:void onDestroy():254:254 -> onDestroy
+    1:3:void onNewIntent(android.content.Intent):219:219 -> onNewIntent
+    4:6:void onNewIntent(android.content.Intent):220:220 -> onNewIntent
+    7:22:void onNewIntent(android.content.Intent):221:221 -> onNewIntent
+    23:26:java.lang.String target(android.content.Intent):107:107 -> onNewIntent
+    23:26:void onNewIntent(android.content.Intent):221 -> onNewIntent
+    27:39:java.lang.String target(android.content.Intent):108:108 -> onNewIntent
+    27:39:void onNewIntent(android.content.Intent):221 -> onNewIntent
+    40:43:void onNewIntent(android.content.Intent):221:221 -> onNewIntent
+    1:7:void onPause():237:237 -> onPause
+    8:11:void onPause():238:238 -> onPause
+    5:20:void onRequestPermissionsResult(int,java.lang.String[],int[]):317:317 -> onRequestPermissionsResult
+    21:26:android.content.SharedPreferences app.bored.play.Store.prefs(android.content.Context):27:27 -> onRequestPermissionsResult
+    21:26:void onRequestPermissionsResult(int,java.lang.String[],int[]):318 -> onRequestPermissionsResult
+    27:39:void onRequestPermissionsResult(int,java.lang.String[],int[]):318:318 -> onRequestPermissionsResult
+    40:42:void onRequestPermissionsResult(int,java.lang.String[],int[]):319:319 -> onRequestPermissionsResult
+    43:48:void onRequestPermissionsResult(int,java.lang.String[],int[]):320:320 -> onRequestPermissionsResult
+    1:3:void onResume():226:226 -> onResume
+    4:7:void onResume():227:227 -> onResume
+    8:10:void onResume():228:228 -> onResume
+    11:15:void onResume():229:229 -> onResume
+    16:22:android.content.SharedPreferences app.bored.play.Store.prefs(android.content.Context):27:27 -> onResume
+    16:22:void onResume():231 -> onResume
+    23:39:void onResume():231:231 -> onResume
+    40:41:void onResume():232:232 -> onResume
+    42:54:void app.bored.play.Reminder.clear(android.content.Context):59:59 -> onResume
+    42:54:void onResume():232 -> onResume
+    1:3:void onSaveInstanceState(android.os.Bundle):243:243 -> onSaveInstanceState
+    4:11:void onSaveInstanceState(android.os.Bundle):244:244 -> onSaveInstanceState
+app.bored.play.MainActivity$$ExternalSyntheticApiModelOutline0 -> a.a:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    1:5:int a.MainActivity$$ExternalSyntheticApiModelOutline0.m():0:0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:5:android.graphics.Insets a.MainActivity$$ExternalSyntheticApiModelOutline0.m(android.view.WindowInsets,int):0:0 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:3:android.view.WindowInsets a.MainActivity$$ExternalSyntheticApiModelOutline0.m():0:0 -> c
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:5:int a.MainActivity$$ExternalSyntheticApiModelOutline0.m$1():0:0 -> d
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:5:int a.MainActivity$$ExternalSyntheticApiModelOutline0.m$2():0:0 -> e
+      # {"id":"com.android.tools.r8.synthesized"}
+app.bored.play.MainActivity$$ExternalSyntheticApiModelOutline10 -> a.b:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    1:5:android.window.OnBackInvokedDispatcher a.MainActivity$$ExternalSyntheticApiModelOutline10.m(app.bored.play.MainActivity):0:0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:5:void a.MainActivity$$ExternalSyntheticApiModelOutline10.m(android.window.OnBackInvokedDispatcher,a.MainActivity$$ExternalSyntheticLambda16):0:0 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/window/OnBackInvokedDispatcher;La/h;)V"}
+    1:4:void a.MainActivity$$ExternalSyntheticApiModelOutline10.m$1(android.window.OnBackInvokedDispatcher,a.MainActivity$$ExternalSyntheticLambda16):0:0 -> c
+      # {"id":"com.android.tools.r8.synthesized"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/window/OnBackInvokedDispatcher;La/h;)V"}
+app.bored.play.MainActivity$$ExternalSyntheticApiModelOutline4 -> a.c:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    1:3:int a.MainActivity$$ExternalSyntheticApiModelOutline4.m(android.graphics.Insets):0:0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:3:int a.MainActivity$$ExternalSyntheticApiModelOutline4.m$1(android.graphics.Insets):0:0 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:3:int a.MainActivity$$ExternalSyntheticApiModelOutline4.m$2(android.graphics.Insets):0:0 -> c
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:3:int a.MainActivity$$ExternalSyntheticApiModelOutline4.m$3(android.graphics.Insets):0:0 -> d
+      # {"id":"com.android.tools.r8.synthesized"}
+app.bored.play.MainActivity$$ExternalSyntheticLambda12 -> a.d:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    3:20:android.view.WindowInsets app.bored.play.MainActivity.lambda$onCreate$0(android.view.View,android.view.WindowInsets):65:65 -> onApplyWindowInsets
+    21:39:android.view.WindowInsets app.bored.play.MainActivity.lambda$onCreate$0(android.view.View,android.view.WindowInsets):66:66 -> onApplyWindowInsets
+    40:44:android.view.WindowInsets app.bored.play.MainActivity.lambda$onCreate$0(android.view.View,android.view.WindowInsets):67:67 -> onApplyWindowInsets
+app.bored.play.MainActivity$$ExternalSyntheticLambda13 -> a.e:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    app.bored.play.MainActivity app.bored.play.MainActivity$$InternalSyntheticLambda$1$c98f8b69b866f9755336ba3b2cd72c8412b557072b45feafaddf8a102922d5a1$0.f$0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    byte[] app.bored.play.MainActivity$$InternalSyntheticLambda$1$c98f8b69b866f9755336ba3b2cd72c8412b557072b45feafaddf8a102922d5a1$0.f$1 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+    android.net.Uri app.bored.play.MainActivity$$InternalSyntheticLambda$1$c98f8b69b866f9755336ba3b2cd72c8412b557072b45feafaddf8a102922d5a1$0.f$2 -> c
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:10:void a.MainActivity$$ExternalSyntheticLambda13.<init>(app.bored.play.MainActivity,byte[],android.net.Uri):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    5:13:void app.bored.play.MainActivity.lambda$onActivityResult$4(byte[],android.net.Uri):298:298 -> run
+      # {"id":"com.android.tools.r8.residualsignature","signature":"()V"}
+    14:25:void app.bored.play.MainActivity.lambda$onActivityResult$4(byte[],android.net.Uri):299:299 -> run
+    26:33:void app.bored.play.MainActivity.lambda$onActivityResult$4(byte[],android.net.Uri):301:301 -> run
+    34:44:void app.bored.play.MainActivity.lambda$onActivityResult$4(byte[],android.net.Uri):299:299 -> run
+    45:47:void app.bored.play.MainActivity.lambda$onActivityResult$4(byte[],android.net.Uri):304:304 -> run
+    48:56:void app.bored.play.MainActivity.lambda$onActivityResult$4(byte[],android.net.Uri):309:309 -> run
+app.bored.play.MainActivity$$ExternalSyntheticLambda14 -> a.f:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    app.bored.play.MainActivity app.bored.play.MainActivity$$InternalSyntheticLambda$2$145a4dc73a3f3906da7947c49767528b957cf304f34aa736ee0c5cdcece235d5$0.f$0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    int app.bored.play.MainActivity$$InternalSyntheticLambda$2$145a4dc73a3f3906da7947c49767528b957cf304f34aa736ee0c5cdcece235d5$0.f$1 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:8:void a.MainActivity$$ExternalSyntheticLambda14.<init>(app.bored.play.MainActivity,int):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    4:15:void app.bored.play.MainActivity.toast(int):283:283 -> run
+    4:15:void app.bored.play.MainActivity.lambda$onActivityResult$3(int):309 -> run
+      # {"id":"com.android.tools.r8.residualsignature","signature":"()V"}
+app.bored.play.MainActivity$$ExternalSyntheticLambda15 -> a.g:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    app.bored.play.MainActivity app.bored.play.MainActivity$$InternalSyntheticLambda$2$d8b8e22c31b3d2b4b6a8c642d8141a26aa44b2cd3c561162cdf7bc9227513e14$0.f$0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:6:void a.MainActivity$$ExternalSyntheticLambda15.<init>(app.bored.play.MainActivity):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    5:10:void app.bored.play.MainActivity.lambda$tooOld$1(android.view.View):100:100 -> onClick
+    11:25:void app.bored.play.MainActivity.view(android.net.Uri):276:276 -> onClick
+    11:25:void app.bored.play.MainActivity.lambda$tooOld$1(android.view.View):100 -> onClick
+    26:33:void app.bored.play.MainActivity.toast(int):283:283 -> onClick
+    26:33:void app.bored.play.MainActivity.view(android.net.Uri):278 -> onClick
+    26:33:void app.bored.play.MainActivity.lambda$tooOld$1(android.view.View):100 -> onClick
+app.bored.play.MainActivity$$ExternalSyntheticLambda16 -> a.h:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    app.bored.play.MainActivity app.bored.play.MainActivity$$InternalSyntheticLambda$3$209c69e9c58c1a52522290b257608a62df43f4ae2171561e81fc647cc33c7386$0.f$0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:6:void a.MainActivity$$ExternalSyntheticLambda16.<init>(app.bored.play.MainActivity):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    3:18:void app.bored.play.MainActivity.lambda$watchBack$2():189:189 -> onBackInvoked
+app.bored.play.MainActivity$1 -> a.i:
+# {"id":"sourceFile","fileName":"MainActivity.java"}
+    app.bored.play.MainActivity this$0 -> a
+    1:6:void <init>(app.bored.play.MainActivity):123:123 -> <init>
+    1:13:void app.bored.play.MainActivity.watchBack():186:186 -> doUpdateVisitedHistory
+    1:13:void doUpdateVisitedHistory(android.webkit.WebView,java.lang.String,boolean):140 -> doUpdateVisitedHistory
+    14:19:void app.bored.play.MainActivity.watchBack():187:187 -> doUpdateVisitedHistory
+    14:19:void doUpdateVisitedHistory(android.webkit.WebView,java.lang.String,boolean):140 -> doUpdateVisitedHistory
+    20:23:void app.bored.play.MainActivity.watchBack():188:188 -> doUpdateVisitedHistory
+    20:23:void doUpdateVisitedHistory(android.webkit.WebView,java.lang.String,boolean):140 -> doUpdateVisitedHistory
+    24:30:void app.bored.play.MainActivity.watchBack():189:189 -> doUpdateVisitedHistory
+    24:30:void doUpdateVisitedHistory(android.webkit.WebView,java.lang.String,boolean):140 -> doUpdateVisitedHistory
+    31:42:void app.bored.play.MainActivity.watchBack():190:190 -> doUpdateVisitedHistory
+    31:42:void doUpdateVisitedHistory(android.webkit.WebView,java.lang.String,boolean):140 -> doUpdateVisitedHistory
+    43:46:void app.bored.play.MainActivity.watchBack():191:191 -> doUpdateVisitedHistory
+    43:46:void doUpdateVisitedHistory(android.webkit.WebView,java.lang.String,boolean):140 -> doUpdateVisitedHistory
+    47:56:void app.bored.play.MainActivity.watchBack():192:192 -> doUpdateVisitedHistory
+    47:56:void doUpdateVisitedHistory(android.webkit.WebView,java.lang.String,boolean):140 -> doUpdateVisitedHistory
+    57:59:void app.bored.play.MainActivity.watchBack():193:193 -> doUpdateVisitedHistory
+    57:59:void doUpdateVisitedHistory(android.webkit.WebView,java.lang.String,boolean):140 -> doUpdateVisitedHistory
+    60:62:void doUpdateVisitedHistory(android.webkit.WebView,java.lang.String,boolean):140:140 -> doUpdateVisitedHistory
+    1:7:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):146:146 -> onRenderProcessGone
+    8:11:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):147:147 -> onRenderProcessGone
+    12:13:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):148:148 -> onRenderProcessGone
+    14:16:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):149:149 -> onRenderProcessGone
+    17:25:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):150:150 -> onRenderProcessGone
+    1:3:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):126:128 -> shouldInterceptRequest
+    4:4:android.webkit.WebResourceResponse app.bored.play.Site.get(android.content.res.AssetManager,android.net.Uri):27:27 -> shouldInterceptRequest
+    4:4:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):128 -> shouldInterceptRequest
+    5:5:boolean app.bored.play.Site.vault(android.net.Uri):18:18 -> shouldInterceptRequest
+    5:5:android.webkit.WebResourceResponse app.bored.play.Site.get(android.content.res.AssetManager,android.net.Uri):27 -> shouldInterceptRequest
+    5:5:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):128 -> shouldInterceptRequest
+    6:7:android.webkit.WebResourceResponse app.bored.play.Site.get(android.content.res.AssetManager,android.net.Uri):28:29 -> shouldInterceptRequest
+    6:7:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):128 -> shouldInterceptRequest
+    8:10:java.lang.String app.bored.play.Site.file(java.lang.String):47:49 -> shouldInterceptRequest
+    8:10:android.webkit.WebResourceResponse app.bored.play.Site.get(android.content.res.AssetManager,android.net.Uri):29 -> shouldInterceptRequest
+    8:10:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):128 -> shouldInterceptRequest
+    11:11:java.lang.String app.bored.play.Site.file(java.lang.String):48:48 -> shouldInterceptRequest
+    11:11:android.webkit.WebResourceResponse app.bored.play.Site.get(android.content.res.AssetManager,android.net.Uri):29 -> shouldInterceptRequest
+    11:11:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):128 -> shouldInterceptRequest
+    12:12:android.webkit.WebResourceResponse app.bored.play.Site.get(android.content.res.AssetManager,android.net.Uri):31:31 -> shouldInterceptRequest
+    12:12:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):128 -> shouldInterceptRequest
+    13:13:android.webkit.WebResourceResponse app.bored.play.Site.get(android.content.res.AssetManager,android.net.Uri):33:33 -> shouldInterceptRequest
+    13:13:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):128 -> shouldInterceptRequest
+    14:14:android.webkit.WebResourceResponse app.bored.play.Site.get(android.content.res.AssetManager,android.net.Uri):35:35 -> shouldInterceptRequest
+    14:14:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):128 -> shouldInterceptRequest
+    15:15:android.webkit.WebResourceResponse app.bored.play.Site.get(android.content.res.AssetManager,android.net.Uri):42:42 -> shouldInterceptRequest
+    15:15:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):128 -> shouldInterceptRequest
+    1:12:boolean shouldOverrideUrlLoading(android.webkit.WebView,android.webkit.WebResourceRequest):133:133 -> shouldOverrideUrlLoading
+    13:58:boolean shouldOverrideUrlLoading(android.webkit.WebView,android.webkit.WebResourceRequest):134:134 -> shouldOverrideUrlLoading
+    59:72:void app.bored.play.MainActivity.view(android.net.Uri):276:276 -> shouldOverrideUrlLoading
+    59:72:boolean shouldOverrideUrlLoading(android.webkit.WebView,android.webkit.WebResourceRequest):134 -> shouldOverrideUrlLoading
+    73:81:void app.bored.play.MainActivity.toast(int):283:283 -> shouldOverrideUrlLoading
+    73:81:void app.bored.play.MainActivity.view(android.net.Uri):278 -> shouldOverrideUrlLoading
+    73:81:boolean shouldOverrideUrlLoading(android.webkit.WebView,android.webkit.WebResourceRequest):134 -> shouldOverrideUrlLoading
+app.bored.play.MainActivity$2 -> a.m:
+# {"id":"sourceFile","fileName":"MainActivity.java"}
+    app.bored.play.MainActivity this$0 -> a
+    1:6:void <init>(app.bored.play.MainActivity):154:154 -> <init>
+    1:1:boolean onJsAlert(android.webkit.WebView,java.lang.String,java.lang.String,android.webkit.JsResult):157:157 -> onJsAlert
+    1:5:boolean onJsConfirm(android.webkit.WebView,java.lang.String,java.lang.String,android.webkit.JsResult):163:167 -> onJsConfirm
+    1:10:boolean onShowFileChooser(android.webkit.WebView,android.webkit.ValueCallback,android.webkit.WebChromeClient$FileChooserParams):173:173 -> onShowFileChooser
+    11:12:boolean onShowFileChooser(android.webkit.WebView,android.webkit.ValueCallback,android.webkit.WebChromeClient$FileChooserParams):174:174 -> onShowFileChooser
+    13:32:boolean onShowFileChooser(android.webkit.WebView,android.webkit.ValueCallback,android.webkit.WebChromeClient$FileChooserParams):176:176 -> onShowFileChooser
+    33:40:boolean app.bored.play.MainActivity.go(android.content.Intent,int):265:265 -> onShowFileChooser
+    33:40:boolean onShowFileChooser(android.webkit.WebView,android.webkit.ValueCallback,android.webkit.WebChromeClient$FileChooserParams):176 -> onShowFileChooser
+    41:47:void app.bored.play.MainActivity.toast(int):283:283 -> onShowFileChooser
+    41:47:boolean app.bored.play.MainActivity.go(android.content.Intent,int):268 -> onShowFileChooser
+    41:47:boolean onShowFileChooser(android.webkit.WebView,android.webkit.ValueCallback,android.webkit.WebChromeClient$FileChooserParams):176 -> onShowFileChooser
+    48:50:boolean app.bored.play.MainActivity.go(android.content.Intent,int):269:269 -> onShowFileChooser
+    48:50:boolean onShowFileChooser(android.webkit.WebView,android.webkit.ValueCallback,android.webkit.WebChromeClient$FileChooserParams):176 -> onShowFileChooser
+app.bored.play.MainActivity$2$$ExternalSyntheticLambda0 -> a.j:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    boolean[] app.bored.play.MainActivity$2$$InternalSyntheticLambda$2$2ed3fe9d2f3ed6916f44d72c70b51ec7cf37731602cee069f8fd7bde2745f874$0.f$0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:6:void a.MainActivity$2$$ExternalSyntheticLambda0.<init>(boolean[]):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    3:7:void app.bored.play.MainActivity$2.lambda$onJsConfirm$1(boolean[],android.content.DialogInterface,int):165:165 -> onClick
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/content/DialogInterface;I)V"}
+app.bored.play.MainActivity$2$$ExternalSyntheticLambda1 -> a.k:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    boolean[] app.bored.play.MainActivity$2$$InternalSyntheticLambda$2$2ed3fe9d2f3ed6916f44d72c70b51ec7cf37731602cee069f8fd7bde2745f874$1.f$0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    android.webkit.JsResult app.bored.play.MainActivity$2$$InternalSyntheticLambda$2$2ed3fe9d2f3ed6916f44d72c70b51ec7cf37731602cee069f8fd7bde2745f874$1.f$1 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:8:void a.MainActivity$2$$ExternalSyntheticLambda1.<init>(boolean[],android.webkit.JsResult):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    2:17:void app.bored.play.MainActivity$2.lambda$onJsConfirm$2(boolean[],android.webkit.JsResult,android.content.DialogInterface):167:167 -> onDismiss
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/content/DialogInterface;)V"}
+app.bored.play.MainActivity$2$$ExternalSyntheticLambda2 -> a.l:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    android.webkit.JsResult app.bored.play.MainActivity$2$$InternalSyntheticLambda$2$4cefc07ebbab03a5b0d8dbf0c85adbf8cd887017907e5abe650a356fc343b7db$0.f$0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:6:void a.MainActivity$2$$ExternalSyntheticLambda2.<init>(android.webkit.JsResult):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    3:6:void app.bored.play.MainActivity$2.lambda$onJsAlert$0(android.webkit.JsResult,android.content.DialogInterface):157:157 -> onDismiss
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/content/DialogInterface;)V"}
+app.bored.play.MainActivity$Bridge -> a.r:
+# {"id":"sourceFile","fileName":"MainActivity.java"}
+    app.bored.play.MainActivity this$0 -> a
+    1:6:void <init>(app.bored.play.MainActivity):328:328 -> <init>
+    1:8:boolean addWidget():396:396 -> addWidget
+    9:32:boolean addWidget():397:397 -> addWidget
+    1:20:void keep(java.lang.String):333:333 -> keep
+    1:15:java.lang.String kept():338:338 -> kept
+    1:9:android.content.SharedPreferences app.bored.play.Store.prefs(android.content.Context):27:27 -> reminder
+    1:9:java.lang.String reminder():369 -> reminder
+    10:14:java.lang.String reminder():370:370 -> reminder
+    15:27:java.lang.String reminder():371:371 -> reminder
+    28:42:boolean app.bored.play.MainActivity.allowed():324:324 -> reminder
+    28:42:java.lang.String reminder():371 -> reminder
+    43:48:java.lang.String reminder():371:371 -> reminder
+    49:68:java.lang.String reminder():372:372 -> reminder
+    69:70:java.lang.String reminder():373:373 -> reminder
+    71:82:boolean app.bored.play.MainActivity.allowed():324:324 -> reminder
+    71:82:java.lang.String reminder():373 -> reminder
+    83:104:java.lang.String reminder():373:373 -> reminder
+    2:5:void saveFile(java.lang.String,java.lang.String,java.lang.String):353:353 -> saveFile
+    6:16:void saveFile(java.lang.String,java.lang.String,java.lang.String):354:354 -> saveFile
+    14:22:android.content.SharedPreferences app.bored.play.Store.prefs(android.content.Context):27:27 -> setReminder
+    14:22:void setReminder(boolean,int,int):379 -> setReminder
+    23:47:void setReminder(boolean,int,int):379:379 -> setReminder
+    48:56:void setReminder(boolean,int,int):380:380 -> setReminder
+    1:11:void share(java.lang.String):348:348 -> share
+    1:9:android.content.SharedPreferences app.bored.play.Store.prefs(android.content.Context):27:27 -> sync
+    1:9:void sync(java.lang.String):363 -> sync
+    10:22:void sync(java.lang.String):363:363 -> sync
+    23:31:void sync(java.lang.String):364:364 -> sync
+    1:3:java.lang.String version():343:343 -> version
+app.bored.play.MainActivity$Bridge$$ExternalSyntheticLambda0 -> a.n:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    app.bored.play.MainActivity$Bridge app.bored.play.MainActivity$Bridge$$InternalSyntheticLambda$2$1fa42cd06d537a2127137ab17c41b0ae2e725c662c4e391f46a432269ec24352$0.f$0 -> a
+      # {"id":"com.android.tools.r8.residualsignature","signature":"La/r;"}
+      # {"id":"com.android.tools.r8.synthesized"}
+    boolean app.bored.play.MainActivity$Bridge$$InternalSyntheticLambda$2$1fa42cd06d537a2127137ab17c41b0ae2e725c662c4e391f46a432269ec24352$0.f$1 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:8:void a.MainActivity$Bridge$$ExternalSyntheticLambda0.<init>(a.MainActivity$Bridge,boolean):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(La/r;Z)V"}
+    1:7:void app.bored.play.MainActivity$Bridge.lambda$setReminder$3(boolean):381:381 -> run
+      # {"id":"com.android.tools.r8.residualsignature","signature":"()V"}
+    8:11:void app.bored.play.MainActivity$Bridge.lambda$setReminder$3(boolean):382:382 -> run
+    12:25:boolean app.bored.play.MainActivity.allowed():324:324 -> run
+    12:25:void app.bored.play.MainActivity$Bridge.lambda$setReminder$3(boolean):382 -> run
+    26:31:void app.bored.play.MainActivity$Bridge.lambda$setReminder$3(boolean):383:383 -> run
+    32:43:void app.bored.play.MainActivity$Bridge.lambda$setReminder$3(boolean):384:384 -> run
+    44:45:void app.bored.play.MainActivity$Bridge.lambda$setReminder$3(boolean):387:387 -> run
+    46:48:void app.bored.play.MainActivity$Bridge.lambda$setReminder$3(boolean):389:389 -> run
+    49:54:void app.bored.play.MainActivity$Bridge.lambda$setReminder$3(boolean):390:390 -> run
+app.bored.play.MainActivity$Bridge$$ExternalSyntheticLambda1 -> a.o:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    app.bored.play.MainActivity$Bridge app.bored.play.MainActivity$Bridge$$InternalSyntheticLambda$2$2cbec1ad55dd033fb7d63996eb93803dcf0b058a1afeb87d302d8cd17daf8cc2$0.f$0 -> a
+      # {"id":"com.android.tools.r8.residualsignature","signature":"La/r;"}
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:6:void a.MainActivity$Bridge$$ExternalSyntheticLambda1.<init>(a.MainActivity$Bridge):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(La/r;)V"}
+    3:6:void app.bored.play.MainActivity$Bridge.lambda$sync$2():364:364 -> run
+    7:13:void app.bored.play.Widget.refresh(android.content.Context):19:19 -> run
+    7:13:void app.bored.play.MainActivity$Bridge.lambda$sync$2():364 -> run
+    14:20:void app.bored.play.Widget.refresh(android.content.Context):21:21 -> run
+    14:20:void app.bored.play.MainActivity$Bridge.lambda$sync$2():364 -> run
+    21:35:void app.bored.play.Widget.refresh(android.content.Context):22:22 -> run
+    21:35:void app.bored.play.MainActivity$Bridge.lambda$sync$2():364 -> run
+app.bored.play.MainActivity$Bridge$$ExternalSyntheticLambda2 -> a.p:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    app.bored.play.MainActivity$Bridge app.bored.play.MainActivity$Bridge$$InternalSyntheticLambda$2$6776e18f429baed58af0503ca847630230d6760367e1fb4398e7fba0fbbb93c3$0.f$0 -> a
+      # {"id":"com.android.tools.r8.residualsignature","signature":"La/r;"}
+      # {"id":"com.android.tools.r8.synthesized"}
+    byte[] app.bored.play.MainActivity$Bridge$$InternalSyntheticLambda$2$6776e18f429baed58af0503ca847630230d6760367e1fb4398e7fba0fbbb93c3$0.f$1 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+    java.lang.String app.bored.play.MainActivity$Bridge$$InternalSyntheticLambda$2$6776e18f429baed58af0503ca847630230d6760367e1fb4398e7fba0fbbb93c3$0.f$2 -> c
+      # {"id":"com.android.tools.r8.synthesized"}
+    java.lang.String app.bored.play.MainActivity$Bridge$$InternalSyntheticLambda$2$6776e18f429baed58af0503ca847630230d6760367e1fb4398e7fba0fbbb93c3$0.f$3 -> d
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:12:void a.MainActivity$Bridge$$ExternalSyntheticLambda2.<init>(a.MainActivity$Bridge,byte[],java.lang.String,java.lang.String):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(La/r;[BLjava/lang/String;Ljava/lang/String;)V"}
+    1:8:void app.bored.play.MainActivity$Bridge.lambda$saveFile$1(byte[],java.lang.String,java.lang.String):355:355 -> run
+      # {"id":"com.android.tools.r8.residualsignature","signature":"()V"}
+    9:19:void app.bored.play.MainActivity$Bridge.lambda$saveFile$1(byte[],java.lang.String,java.lang.String):356:356 -> run
+    20:53:void app.bored.play.MainActivity$Bridge.lambda$saveFile$1(byte[],java.lang.String,java.lang.String):357:357 -> run
+    54:60:boolean app.bored.play.MainActivity.go(android.content.Intent,int):265:265 -> run
+    54:60:void app.bored.play.MainActivity$Bridge.lambda$saveFile$1(byte[],java.lang.String,java.lang.String):357 -> run
+    61:68:void app.bored.play.MainActivity.toast(int):283:283 -> run
+    61:68:boolean app.bored.play.MainActivity.go(android.content.Intent,int):268 -> run
+    61:68:void app.bored.play.MainActivity$Bridge.lambda$saveFile$1(byte[],java.lang.String,java.lang.String):357 -> run
+app.bored.play.MainActivity$Bridge$$ExternalSyntheticLambda3 -> a.q:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    app.bored.play.MainActivity$Bridge app.bored.play.MainActivity$Bridge$$InternalSyntheticLambda$2$956f0a51805c648ff271bd56e026057f5849d1d44cf48c3b4c2df8294940dbc3$0.f$0 -> a
+      # {"id":"com.android.tools.r8.residualsignature","signature":"La/r;"}
+      # {"id":"com.android.tools.r8.synthesized"}
+    java.lang.String app.bored.play.MainActivity$Bridge$$InternalSyntheticLambda$2$956f0a51805c648ff271bd56e026057f5849d1d44cf48c3b4c2df8294940dbc3$0.f$1 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:8:void a.MainActivity$Bridge$$ExternalSyntheticLambda3.<init>(a.MainActivity$Bridge,java.lang.String):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(La/r;Ljava/lang/String;)V"}
+    1:34:void app.bored.play.MainActivity$Bridge.lambda$share$0(java.lang.String):348:348 -> run
+      # {"id":"com.android.tools.r8.residualsignature","signature":"()V"}
+app.bored.play.Reminder -> app.bored.play.Reminder:
+# {"id":"sourceFile","fileName":"Reminder.java"}
+    int $r8$clinit -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:4:void <init>():16:16 -> <init>
+    1:4:void schedule(android.content.Context):29:29 -> a
+    5:13:void schedule(android.content.Context):30:30 -> a
+    14:33:void schedule(android.content.Context):31:31 -> a
+    34:41:void schedule(android.content.Context):32:32 -> a
+    42:45:void schedule(android.content.Context):33:33 -> a
+    46:49:void schedule(android.content.Context):36:36 -> a
+    50:71:void schedule(android.content.Context):37:37 -> a
+    72:83:void schedule(android.content.Context):38:38 -> a
+    84:107:void schedule(android.content.Context):39:39 -> a
+    1:1:void onReceive(android.content.Context,android.content.Intent):23:23 -> onReceive
+    2:14:void ring(android.content.Context):43:55 -> onReceive
+    2:14:void onReceive(android.content.Context,android.content.Intent):23 -> onReceive
+    15:15:void ring(android.content.Context):48:48 -> onReceive
+    15:15:void onReceive(android.content.Context,android.content.Intent):23 -> onReceive
+    16:17:void onReceive(android.content.Context,android.content.Intent):24:25 -> onReceive
+    18:18:void app.bored.play.Widget.refresh(android.content.Context):19:19 -> onReceive
+    18:18:void onReceive(android.content.Context,android.content.Intent):25 -> onReceive
+    19:20:void app.bored.play.Widget.refresh(android.content.Context):21:22 -> onReceive
+    19:20:void onReceive(android.content.Context,android.content.Intent):25 -> onReceive
+app.bored.play.Site -> a.s:
+# {"id":"sourceFile","fileName":"Site.java"}
+    java.util.Map TYPES -> a
+    1:126:java.util.Map java.util.Map.of(java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object):0:0 -> <clinit>
+    1:126:void <clinit>():13 -> <clinit>
+    127:182:java.util.Map java.util.Map.ofEntries(java.util.Map$Entry[]):0:0 -> <clinit>
+    127:182:java.util.Map java.util.Map.of(java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object):0 -> <clinit>
+    127:182:void <clinit>():13 -> <clinit>
+    183:185:void <clinit>():13:13 -> <clinit>
+    3:30:boolean mine(android.net.Uri):22:22 -> a
+    1:3:android.webkit.WebResourceResponse reply(int,java.lang.String,java.lang.String,java.io.InputStream):53:55 -> b
+    4:4:java.util.Map java.util.Map.of(java.lang.Object,java.lang.Object):0:0 -> b
+    4:4:android.webkit.WebResourceResponse reply(int,java.lang.String,java.lang.String,java.io.InputStream):55 -> b
+    5:5:java.util.Map java.util.Map.ofEntries(java.util.Map$Entry[]):0:0 -> b
+    5:5:java.util.Map java.util.Map.of(java.lang.Object,java.lang.Object):0 -> b
+    5:5:android.webkit.WebResourceResponse reply(int,java.lang.String,java.lang.String,java.io.InputStream):55 -> b
+    6:6:android.webkit.WebResourceResponse reply(int,java.lang.String,java.lang.String,java.io.InputStream):55:55 -> b
+    7:7:java.util.Map java.util.Map.ofEntries(java.util.Map$Entry[]):0:0 -> b
+    7:7:java.util.Map java.util.Map.of(java.lang.Object,java.lang.Object):0 -> b
+    7:7:android.webkit.WebResourceResponse reply(int,java.lang.String,java.lang.String,java.io.InputStream):55 -> b
+app.bored.play.Store -> a.t:
+# {"id":"sourceFile","fileName":"Store.java"}
+    int run -> a
+    boolean done -> b
+    java.lang.String slug -> c
+    java.lang.String title -> d
+    1:3:void <init>(int,boolean,java.lang.String,java.lang.String):19:19 -> <init>
+    4:5:void <init>(int,boolean,java.lang.String,java.lang.String):20:20 -> <init>
+    6:7:void <init>(int,boolean,java.lang.String,java.lang.String):21:21 -> <init>
+    8:9:void <init>(int,boolean,java.lang.String,java.lang.String):22:22 -> <init>
+    10:12:void <init>(int,boolean,java.lang.String,java.lang.String):23:23 -> <init>
+    1:33:java.lang.String path():52:52 -> a
+    1:8:android.content.SharedPreferences prefs(android.content.Context):27:27 -> b
+    1:17:app.bored.play.Store today(android.content.Context):31:31 -> c
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/content/Context;)La/t;"}
+    18:22:app.bored.play.Store read(java.lang.String,java.time.LocalDate):36:36 -> c
+    18:22:app.bored.play.Store today(android.content.Context):31 -> c
+    23:28:app.bored.play.Store read(java.lang.String,java.time.LocalDate):37:37 -> c
+    23:28:app.bored.play.Store today(android.content.Context):31 -> c
+    29:34:app.bored.play.Store read(java.lang.String,java.time.LocalDate):38:38 -> c
+    29:34:app.bored.play.Store today(android.content.Context):31 -> c
+    35:50:app.bored.play.Store read(java.lang.String,java.time.LocalDate):39:39 -> c
+    35:50:app.bored.play.Store today(android.content.Context):31 -> c
+    51:64:app.bored.play.Store read(java.lang.String,java.time.LocalDate):40:40 -> c
+    51:64:app.bored.play.Store today(android.content.Context):31 -> c
+    65:69:app.bored.play.Store read(java.lang.String,java.time.LocalDate):41:41 -> c
+    65:69:app.bored.play.Store today(android.content.Context):31 -> c
+    70:86:app.bored.play.Store read(java.lang.String,java.time.LocalDate):43:43 -> c
+    70:86:app.bored.play.Store today(android.content.Context):31 -> c
+    87:100:app.bored.play.Store read(java.lang.String,java.time.LocalDate):44:44 -> c
+    87:100:app.bored.play.Store today(android.content.Context):31 -> c
+    101:126:app.bored.play.Store read(java.lang.String,java.time.LocalDate):45:45 -> c
+    101:126:app.bored.play.Store today(android.content.Context):31 -> c
+    127:132:app.bored.play.Store read(java.lang.String,java.time.LocalDate):47:47 -> c
+    127:132:app.bored.play.Store today(android.content.Context):31 -> c
+app.bored.play.Widget -> app.bored.play.Widget:
+# {"id":"sourceFile","fileName":"Widget.java"}
+    int $r8$clinit -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:4:void <init>():12:12 -> <init>
+    1:6:android.widget.RemoteViews draw(android.content.Context):26:26 -> a
+    7:17:android.widget.RemoteViews draw(android.content.Context):27:27 -> a
+    18:28:android.widget.RemoteViews draw(android.content.Context):28:28 -> a
+    29:43:android.widget.RemoteViews draw(android.content.Context):29:29 -> a
+    44:57:android.widget.RemoteViews draw(android.content.Context):30:30 -> a
+    58:72:android.widget.RemoteViews draw(android.content.Context):31:31 -> a
+    1:35:android.app.PendingIntent open(android.content.Context,java.lang.String,int):36:36 -> b
+    36:40:android.app.PendingIntent open(android.content.Context,java.lang.String,int):37:37 -> b
+    1:8:void onUpdate(android.content.Context,android.appwidget.AppWidgetManager,int[]):15:15 -> onUpdate

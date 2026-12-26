@@ -1,0 +1,7 @@
+Starting: Intent { cmp=app.bored.play/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.bored.play/.MainActivity
+TotalTime: 1410
+WaitTime: 1415
+Complete
