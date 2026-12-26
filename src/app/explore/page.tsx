@@ -44,6 +44,9 @@ export default function ExplorePage() {
 
   const filteredContents = useMemo(() => {
     const q = keyword.trim().toLowerCase();
+    const named = (item: (typeof CONTENTS)[number]) => `${item.title} ${item.description}`.toLowerCase().includes(q);
+    // 이름과 설명에 있으면 그것만 보여 준다. 분류 이름까지 넓히는 것은 하나도 없을 때뿐이다.
+    const byName = CONTENTS.some(named);
 
     return CONTENTS.filter((item) => {
       if (!includeComingSoon && !item.isReady) return false;
@@ -78,8 +81,8 @@ export default function ExplorePage() {
       }
 
       if (q.length > 0) {
-        const haystack = `${item.id} ${item.title} ${item.description} ${item.category} ${item.outputs.join(' ')} ${item.styles.join(' ')}`.toLowerCase();
-        if (!haystack.includes(q)) return false;
+        const wide = `${item.id} ${item.category} ${item.outputs.join(' ')} ${item.styles.join(' ')}`.toLowerCase();
+        if (byName ? !named(item) : !wide.includes(q)) return false;
       }
 
       return true;

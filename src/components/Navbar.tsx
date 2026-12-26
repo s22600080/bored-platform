@@ -186,7 +186,8 @@ export default function Navbar() {
       </header>
 
       {/* 하단: 모바일·설치 앱용 탭 바 (엄지로 닿는 위치, 터치 영역 56px) */}
-      <nav
+      {/* 게임 화면에서는 숫자판과 방향 단추를 가리지 않게 숨긴다. 위쪽 '← 콘텐츠 탐색으로'가 있다. */}
+      {!pathname.startsWith('/play') && <nav
         aria-label="하단 메뉴"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-800 bg-slate-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
       >
@@ -220,7 +221,7 @@ export default function Navbar() {
             );
           })}
         </ul>
-      </nav>
+      </nav>}
     </>
   );
 }

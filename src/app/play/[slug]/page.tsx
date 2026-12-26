@@ -52,8 +52,8 @@ export default async function PlayPage({
           <h1 className="text-2xl font-bold text-white">{item.title}</h1>
           <FavoriteButton slug={item.slug} />
         </div>
-        <p className="text-sm leading-relaxed text-slate-300">{item.description}</p>
-        <p className="text-xs text-slate-300">
+        <p className="hidden text-sm leading-relaxed text-slate-300 sm:block">{item.description}</p>
+        <p className="hidden text-xs text-slate-300 sm:block">
           {[item.duration, item.cost, item.styles.join(', ')].join(' · ')}
         </p>
       </header>

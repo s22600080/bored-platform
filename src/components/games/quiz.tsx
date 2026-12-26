@@ -12,18 +12,25 @@ interface Q {
   why?: string;
 }
 function QuizGame({ slug, title, hint, bank, size = 10, endless = false }: { slug: string; title: string; hint: string; bank: Q[]; size?: number; endless?: boolean }) {
-  const build = () => shuffle(bank).slice(0, endless ? bank.length : size).map((x) => ({ ...x, mix: shuffle(x.o) }));
+  // 최근에 푼 문제는 뒤로 보내서, 다시 풀어도 새 문제부터 나온다
+  const [seen, setSeen] = useSaved<string[]>(`seen:${slug}`, []);
+  const build = () => {
+    const mixed = shuffle(bank);
+    const order = [...mixed.filter((x) => !seen.includes(x.q)), ...mixed.filter((x) => seen.includes(x.q)).sort((a, b) => seen.indexOf(a.q) - seen.indexOf(b.q))];
+    return (endless ? order : shuffle(order.slice(0, size))).map((x) => ({ ...x, mix: shuffle(x.o) }));
+  };
   const [set, setSet] = useState(build);
   const [i, setI] = useState(0);
   const [score, setScore] = useState(0);
   const [mine, setMine] = useState<string | null>(null);
   const [life, setLife] = useState(3);
   const [best, submit] = useBest(slug);
-  const done = i >= set.length || life <= 0;
-  const cur = set[i];
+  const done = (!endless && i >= set.length) || life <= 0;
+  const cur = set[i % set.length];
   const choose = (x: string) => {
     if (mine) return;
     setMine(x);
+    setSeen((p) => [...p.filter((q) => q !== cur.q), cur.q].slice(-Math.floor(bank.length * 0.8)));
     if (x === cur.o[0]) {
       setScore(score + 1);
       fx.ding(300);
@@ -36,10 +43,10 @@ function QuizGame({ slug, title, hint, bank, size = 10, endless = false }: { slu
   const next = () => {
     setMine(null);
     setI(i + 1);
-    if (i + 1 >= set.length || life <= 0) {
+    if ((!endless && i + 1 >= set.length) || life <= 0) {
       submit(score);
       logResult({ slug, title, kind: 'play', text: `${score}문제 맞힘`, score });
-      if (score >= set.length * 0.7) fx.success();
+      if (score >= (endless ? 20 : set.length * 0.7)) fx.success();
     }
   };
   const ended = done && mine === null;
@@ -48,7 +55,7 @@ function QuizGame({ slug, title, hint, bank, size = 10, endless = false }: { slu
       {ended ? (
         <div className="space-y-4 text-center">
           <p className="font-display text-5xl text-amber-300">{score}문제</p>
-          <Say>{score >= set.length * 0.8 ? '대단해요. 거의 다 맞혔어요!' : score >= set.length * 0.5 ? '절반은 넘겼어요. 괜찮은데요?' : '틀린 만큼 새로 알게 됐어요.'}</Say>
+          <Say>{score >= (endless ? 30 : set.length * 0.8) ? '대단해요. 거의 다 맞혔어요!' : score >= (endless ? 12 : set.length * 0.5) ? '절반은 넘겼어요. 괜찮은데요?' : '틀린 만큼 새로 알게 됐어요.'}</Say>
           <Btn kind="main" onClick={() => { setSet(build()); setI(0); setScore(0); setLife(3); setMine(null); }}>다시 풀기</Btn>
         </div>
       ) : (
@@ -100,7 +107,6 @@ export const LieQuiz = () => <QuizGame slug="lie-detector-quiz" title="거짓말
 const FEED: Q[] = [
   { q: '물은 1기압에서 몇 도에 끓을까요?', o: ['100도', '90도', '110도'] },
   { q: '태양계에서 가장 큰 행성은?', o: ['목성', '토성', '해왕성'] },
-  { q: '대한민국의 광역시는 모두 몇 개?', o: ['6개', '5개', '7개'], why: '부산, 대구, 인천, 광주, 대전, 울산이에요.' },
   { q: '사람의 어른 이는 사랑니까지 모두 몇 개?', o: ['32개', '28개', '36개'] },
   { q: '넌센스! 세상에서 가장 뜨거운 과일은?', o: ['천도복숭아', '파인애플', '고추'], why: '천(1000)도니까요.' },
   { q: '넌센스! 왕이 넘어지면?', o: ['킹콩', '왕창', '왕눈이'] },
@@ -129,7 +135,6 @@ const FEED: Q[] = [
   { q: '한 다스는 몇 개?', o: ['12개', '10개', '20개'] },
   { q: '초성 ㅅㅂ, 여름 과일은?', o: ['수박', '사과', '살구'] },
 ];
-export const QuizFeed = () => <QuizGame endless slug="infinite-scroll-quiz" title="무한 퀴즈" hint="상식·넌센스·초성이 섞여 나와요. 세 번 틀리면 끝!" bank={FEED} />;
 
 const SPELL: Q[] = ([
   ['오늘이 ___이에요.', '며칠', '몇일', '"몇일"은 없는 말이에요.'],
@@ -158,6 +163,34 @@ export const SpellingQuiz = () => <QuizGame slug="spelling-quiz" title="헷갈�
 const CAPITALS = '프랑스 파리,이탈리아 로마,스페인 마드리드,독일 베를린,호주 캔버라,캐나다 오타와,브라질 브라질리아,튀르키예 앙카라,이집트 카이로,태국 방콕,베트남 하노이,몽골 울란바토르,스위스 베른,포르투갈 리스본,그리스 아테네,핀란드 헬싱키,노르웨이 오슬로,스웨덴 스톡홀름,덴마크 코펜하겐,폴란드 바르샤바,오스트리아 빈,헝가리 부다페스트,체코 프라하,아일랜드 더블린,뉴질랜드 웰링턴,아르헨티나 부에노스아이레스,칠레 산티아고,페루 리마,케냐 나이로비,인도 뉴델리,네팔 카트만두,필리핀 마닐라,쿠바 아바나,모로코 라바트,아이슬란드 레이캬비크'.split(',').map((x) => x.split(' '));
 const CAP_NOTE: Record<string, string> = { 호주: '시드니가 아니에요!', 캐나다: '토론토가 아니에요!', 브라질: '리우데자네이루가 아니에요!', 튀르키예: '이스탄불이 아니에요!', 스위스: '취리히가 아니에요!', 모로코: '카사블랑카가 아니에요!', 뉴질랜드: '오클랜드가 아니에요!' };
 const capQs = (): Q[] => CAPITALS.map(([n, c]) => ({ q: `${n}의 수도는?`, o: [c, ...shuffle(CAPITALS.filter((x) => x[0] !== n)).slice(0, 3).map((x) => x[1])], why: CAP_NOTE[n] }));
+
+const MORE: Q[] = ([
+  ['지구에서 가장 높은 산은?', '에베레스트산', 'K2', '킬리만자로산'], ['한국에서 가장 높은 산은?', '한라산', '지리산', '설악산'],
+  ['가장 가벼운 원소는?', '수소', '헬륨', '산소'], ['소금의 주성분은?', '염화 나트륨', '탄산 칼슘', '염화 칼륨'],
+  ['개구리의 새끼는?', '올챙이', '굼벵이', '장구벌레'], ['말의 새끼는?', '망아지', '송아지', '강아지'],
+  ['꿩의 새끼를 부르는 말은?', '꺼병이', '능소니', '고도리'], ['곰의 새끼를 부르는 말은?', '능소니', '꺼병이', '망아지'],
+  ['정육면체의 모서리는 몇 개?', '12개', '8개', '6개'], ['삼각형 세 각의 합은?', '180도', '360도', '90도'],
+  ['2의 10제곱은?', '1024', '1000', '2048'], ['가장 작은 소수는?', '2', '1', '3'],
+  ['로마 숫자 X는?', '10', '5', '50'], ['로마 숫자 L은?', '50', '100', '500'],
+  ['축구 한 팀은 경기장에 몇 명?', '11명', '9명', '10명'], ['배구 한 팀은 코트에 몇 명?', '6명', '5명', '7명'],
+  ['농구 한 팀은 코트에 몇 명?', '5명', '6명', '7명'], ['야구에서 한 팀의 수비수는 몇 명?', '9명', '10명', '8명'],
+  ['장기에서 한 사람이 가진 졸(병)은?', '5개', '4개', '6개'], ['바둑판은 가로세로 몇 줄?', '19줄', '17줄', '21줄'],
+  ['광합성에 필요한 기체는?', '이산화 탄소', '질소', '수소'], ['공기에 가장 많은 기체는?', '질소', '산소', '이산화 탄소'],
+  ['사람 몸에서 가장 큰 장기는?', '피부', '간', '폐'], ['사람의 갈비뼈는 보통 몇 쌍?', '12쌍', '10쌍', '14쌍'],
+  ['태양에서 가장 가까운 행성은?', '수성', '금성', '지구'], ['고리가 가장 눈에 띄는 행성은?', '토성', '화성', '수성'],
+  ['『홍길동전』의 지은이로 알려진 사람은?', '허균', '박지원', '김만중'], ['거북선을 이끈 조선의 장군은?', '이순신', '권율', '김시민'],
+  ['모나리자를 그린 화가는?', '레오나르도 다빈치', '미켈란젤로', '라파엘로'], ['「별이 빛나는 밤」을 그린 화가는?', '반 고흐', '모네', '피카소'],
+  ['첼로의 줄은 몇 개?', '4개', '5개', '6개'], ['가야금의 전통적인 줄 수는?', '12줄', '6줄', '10줄'],
+  ['두부의 주재료는?', '콩', '쌀', '밀'], ['김을 만드는 재료는?', '해조류', '버섯', '곡물'],
+  ['24절기 중 밤이 가장 긴 날은?', '동지', '하지', '추분'], ['팥죽을 쑤어 먹는 절기는?', '동지', '입춘', '단오'],
+  ['1킬로미터는 몇 미터?', '1000미터', '100미터', '10000미터'], ['하루는 몇 분?', '1440분', '1240분', '2400분'],
+  ['오징어의 다리는 모두 몇 개?', '10개', '8개', '12개'], ['곤충의 다리는 몇 개?', '6개', '8개', '4개'],
+] as string[][]).map(([q, ...o]) => ({ q, o }));
+/** 상식·넌센스·초성에 진실 거짓, 맞춤법, 수도까지 섞는다 */
+export function QuizFeed() {
+  const [bank] = useState(() => [...FEED, ...MORE, ...SPELL, ...LIES.map((x) => ({ ...x, q: `진실일까, 거짓일까?\n${x.q}` })), ...capQs()]);
+  return <QuizGame endless slug="infinite-scroll-quiz" title="무한 퀴즈" hint="상식·넌센스·초성·맞춤법·수도가 섞여 나와요. 최근에 푼 문제는 나중에 나와요. 세 번 틀리면 끝!" bank={bank} />;
+}
 export function CapitalQuiz() {
   const [bank] = useState(capQs);
   return <QuizGame slug="capital-quiz" title="수도 맞히기" hint="나라 이름을 보고 수도를 고르세요." bank={bank} />;

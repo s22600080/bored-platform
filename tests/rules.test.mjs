@@ -110,3 +110,11 @@ test('깨진 저장값은 처음 값으로', () => {
   assert.deepEqual(fit({ n: 1 }, null), { n: 1 });
   assert.equal(fit(5, NaN), 5);
 });
+
+test('이긴 줄의 칸을 모두 찾는다', () => {
+  const b = Array(169).fill(0);
+  for (const i of [14, 28, 42, 56, 70]) b[i] = 1;
+  assert.deepEqual(R.winCells(b, 13, 13, 42, 5).sort((x, y) => x - y), [14, 28, 42, 56, 70]);
+  b[70] = 2;
+  assert.deepEqual(R.winCells(b, 13, 13, 42, 5), []);
+});

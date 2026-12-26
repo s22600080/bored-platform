@@ -2,7 +2,7 @@
  * - 페이지(HTML): 네트워크 우선, 실패하면 저장본
  * - 그 외 정적 파일: 저장본을 먼저 보여 주고 뒤에서 갱신
  * 배포할 때마다 VERSION을 올리면 이전 저장본이 정리된다. */
-const VERSION = 'bored-v4';
+const VERSION = 'bored-v5';
 
 const SHELL = [
   '/', '/explore/', '/mission/', '/space/', '/history/', '/move/', '/privacy/',
