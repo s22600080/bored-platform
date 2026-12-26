@@ -45,6 +45,47 @@ const TIME_PRESETS: TimePreset[] = [
   },
 ];
 
+/** 110개 앞에서 고르다 지치지 않게, 지금 기분에 맞는 세 개만 보여 준다 */
+const MOODS: { label: string; slugs: string[] }[] = [
+  { label: '30초만', slugs: ['reaction-test', 'whack-a-mole', 'bubble-wrap'] },
+  { label: '머리 쓰기 싫어', slugs: ['zone-out', 'bubble-wrap', 'daily-fortune'] },
+  { label: '이기고 싶어', slugs: ['omok', 'connect-four', 'othello'] },
+  { label: '머리 쓰고 싶어', slugs: ['mini-sudoku', 'minesweeper-variant', 'infinite-scroll-quiz'] },
+];
+
+function PickThree() {
+  const [mood, setMood] = useState(0);
+  return (
+    <section aria-label="지금 기분에 맞는 세 가지" className="space-y-3">
+      <h2 className="text-xl font-bold text-white">지금 어떤 기분이에요?</h2>
+      <div className="flex flex-wrap gap-2">
+        {MOODS.map((m, i) => (
+          <button
+            key={m.label}
+            type="button"
+            aria-pressed={i === mood}
+            onClick={() => setMood(i)}
+            className={`min-h-11 rounded-full px-4 text-sm font-bold ${i === mood ? 'bg-amber-400 text-slate-950' : 'border-2 border-slate-700 bg-slate-900 text-slate-200'}`}
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
+      <div className="grid gap-2 sm:grid-cols-3">
+        {MOODS[mood].slugs.map((slug) => {
+          const item = CONTENTS.find((c) => c.slug === slug);
+          return item ? (
+            <Link key={slug} href={`/play/${slug}`} className="flex min-h-16 items-center justify-between gap-3 rounded-2xl border-2 border-slate-700 bg-slate-900 px-4 py-3 hover:border-sky-400">
+              <span className="font-bold text-white">{item.title}</span>
+              <span className="shrink-0 text-xs text-slate-300">{item.duration}</span>
+            </Link>
+          ) : null;
+        })}
+      </div>
+    </section>
+  );
+}
+
 export default function HomePage() {
   const { hydrated, recentLogs, visitedCategories } = useUserProgress();
 
@@ -108,6 +149,7 @@ export default function HomePage() {
 
   return (
     <main className="mx-auto max-w-5xl space-y-8 px-4 py-6 sm:py-10 text-slate-100">
+      <PickThree />
       <DailyCard />
 
       {/* 히어로: 마스코트 + 심심함 지수 + 탈출 버튼 */}
