@@ -9,7 +9,7 @@ const H = ({ children }: { children: React.ReactNode }) => (
 
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-6 text-slate-200 sm:py-8">
+    <main className="app-page mx-auto max-w-2xl px-4 py-6 text-ink sm:py-8">
       <article className="surface space-y-3 rounded-3xl p-6 text-sm leading-relaxed sm:p-8">
         <p className="font-mono text-xs font-bold tracking-wider text-slate-400 uppercase">
           PRIVACY POLICY
