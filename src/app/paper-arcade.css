@@ -25,7 +25,10 @@ body {
   max-width: 1200px;
   padding: 2rem clamp(1rem, 3vw, 2.5rem);
 }
+.app-page > :not(.game-stage).surface,
 .app-page > :not(.game-stage) .surface,
+.app-page > :not(.game-stage).surface article,
+.app-page > :not(.game-stage).surface section,
 .app-page > :not(.game-stage) article.surface,
 .app-page > :not(.game-stage) section.surface {
   color: var(--bored-ink) !important;
@@ -50,6 +53,9 @@ body {
 .app-page > :not(.game-stage) [class*="text-slate-500"],
 .app-page > :not(.game-stage) [class*="text-slate-600"] { color: var(--bored-muted) !important; }
 .app-page > :not(.game-stage) [class*="border-white/"] { border-color: var(--bored-line) !important; }
+.app-page > :not(.game-stage)[class*="from-cyan-950"],
+.app-page > :not(.game-stage)[class*="from-amber-950"],
+.app-page > :not(.game-stage)[class*="from-indigo-950"],
 .app-page > :not(.game-stage) [class*="from-cyan-950"],
 .app-page > :not(.game-stage) [class*="from-amber-950"],
 .app-page > :not(.game-stage) [class*="from-indigo-950"] {
