@@ -102,10 +102,10 @@ function MysteryRound({
   };
 
   return (
-    <section className="mx-auto max-w-3xl space-y-6 pop rounded-2xl bg-slate-900 p-6 text-slate-100">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+    <section className="mx-auto max-w-3xl space-y-6 pop rounded-3xl bg-slate-900 p-4 sm:p-6 text-slate-100">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-ink pb-4">
         <div>
-          <p className="text-xs font-medium tracking-wider text-amber-400 uppercase">
+          <p className="text-xs font-medium tracking-wider text-[#5935ad] uppercase">
             사건 #{caseIndex + 1} / {MYSTERY_CASES.length}
           </p>
           <h2 className="mt-1 text-xl font-bold">{currentCase.title}</h2>
@@ -115,7 +115,7 @@ function MysteryRound({
           className={`rounded-xl px-4 py-2 text-right font-mono text-sm font-semibold ${
             secondsLeft <= 15 && !isFinished
               ? 'bg-rose-950 text-rose-300 border border-rose-700'
-              : 'bg-slate-900 text-slate-200 border border-slate-700'
+              : 'bg-[#ede8ff] text-ink border border-ink'
           }`}
         >
           <div>남은 시간</div>

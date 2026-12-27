@@ -133,30 +133,30 @@ export default function ZoneOut() {
   const secs = String(elapsedSec % 60).padStart(2, '0');
 
   return (
-    <section className="mx-auto max-w-2xl space-y-5 pop rounded-2xl bg-slate-900 p-6 text-slate-100">
+    <section className="mx-auto max-w-2xl space-y-5 pop rounded-3xl bg-slate-900 p-4 sm:p-6 text-slate-100">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold">멍 때리기 화면</h2>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#514759]">
             아무 목표 없이 화면의 움직임만 바라보는 휴식 모드입니다.
           </p>
         </div>
         <div className="flex items-center gap-2 font-mono text-xs">
-          <span className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-slate-200">
+          <span className="rounded-lg border border-ink bg-[#ede8ff] px-3 py-1.5 text-ink">
             {mins}:{secs}
           </span>
           <button
             type="button"
             aria-pressed={ambient}
             onClick={() => setAmbient((a) => !a)}
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-slate-200 hover:bg-slate-800"
+            className="rounded-lg border border-ink bg-[#ede8ff] px-3 py-1.5 text-ink hover:bg-[#ede8ff]"
           >
             {ambient ? '소리 끄기' : '소리 켜기'}
           </button>
           <button
             type="button"
             onClick={() => setPaused((p) => !p)}
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-slate-200 hover:bg-slate-800"
+            className="rounded-lg border border-ink bg-[#ede8ff] px-3 py-1.5 text-ink hover:bg-[#ede8ff]"
           >
             {paused ? '재개' : '일시정지'}
           </button>

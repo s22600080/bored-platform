@@ -73,10 +73,14 @@ await check('비행기 모드에서 첫 화면', async () => {
   shot('01-home');
   return `WebView ${(await page.evaluate(() => navigator.userAgent)).match(/Chrome\/(\d+)/)[1]}`;
 });
+// DailyCard lives on the mission board; the redesigned home uses a compact quest.
+await go('/mission/');
+await page.locator('section[aria-label="오늘의 도전"] a[href*="/play/"]:not([href*="streak"])').waitFor();
 const daily = await page.evaluate(() => document.querySelector('section[aria-label="오늘의 도전"] a[href*="/play/"]:not([href*="streak"])').getAttribute('href'));
+await go('/');
 
 await check('모든 화면이 안에 들어 있고 뒤로 가기가 된다', async () => {
-  await page.click('nav[aria-label="하단 메뉴"] a[aria-label="콘텐츠 탐색"]');
+  await page.click('nav[aria-label="하단 메뉴"] a[aria-label="탐색"]');
   await until('탐색', () => page.url().includes('/explore'));
   await wait(800);
   shot('02-explore');
@@ -161,6 +165,7 @@ await check('이미 했으면 알림이 울리지 않는다', async () => {
 });
 await check('앱을 완전히 껐다 켜도 기록이 남는다', async () => {
   await reopen();
+  await go('/mission/');
   await until('기록', async () => /1\s*일 연속/.test(await text()));
   await wait(800);
   shot('08-home-after');
@@ -172,6 +177,7 @@ await check('앱을 완전히 껐다 켜도 기록이 남는다', async () => {
 });
 
 await check('보내기를 누르면 공유 화면이 뜬다', async () => {
+  await go('/mission/');
   await page.locator('button:has-text("친구에게 보내기")').click();
   await until('공유', () => /chooser|resolver|intentresolver/i.test(focus()));
   shot('09-share');
@@ -263,9 +269,16 @@ await check('글자를 크게 해도 옆으로 넘치지 않는다', async () =>
   await until('커짐', async () => (await size()) > before * 1.2);
   await wait(500);
   shot('18-big-text');
-  const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-  sh('settings put system font_scale 1.0');
-  if (over > 1) throw new Error(`${over}px`);
+  try {
+    for (const route of ['/', '/explore/', '/mission/', '/space/', '/history/', '/move/', '/privacy/', '/play/number-shape-merge/', '/play/bubble-wrap/', '/play/brick-breaker/', '/play/omok/']) {
+      await go(route);
+      await wait(500);
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (over > 1) throw new Error(`${route}: ${over}px`);
+    }
+  } finally {
+    sh('settings put system font_scale 1.0');
+  }
 });
 await check('자바스크립트 오류가 없다', () => {
   if (errors.length) throw new Error(errors.slice(0, 5).join(' | '));

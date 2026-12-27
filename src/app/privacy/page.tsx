@@ -4,18 +4,18 @@ import Link from 'next/link';
 export const metadata: Metadata = { title: '개인정보처리방침 · BORED?' };
 
 const H = ({ children }: { children: React.ReactNode }) => (
-  <h2 className="pt-4 text-base font-bold text-white">{children}</h2>
+  <h2 className="pt-4 text-base font-bold text-ink">{children}</h2>
 );
 
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-6 text-slate-200 sm:py-8">
+    <main className="paper-page mx-auto min-w-0 max-w-2xl px-5 py-6 text-ink sm:px-8 sm:py-10">
       <article className="surface space-y-3 rounded-3xl p-6 text-sm leading-relaxed sm:p-8">
-        <p className="font-mono text-xs font-bold tracking-wider text-slate-400 uppercase">
+        <p className="font-mono text-xs font-bold tracking-wider text-[#514759] uppercase">
           PRIVACY POLICY
         </p>
-        <h1 className="text-2xl font-extrabold text-white">개인정보처리방침</h1>
-        <p className="text-slate-300">
+        <h1 className="text-3xl font-black text-ink sm:text-4xl">개인정보처리방침</h1>
+        <p className="text-[#514759]">
           BORED? 웹사이트(bored-platform.vercel.app)와 안드로이드 앱에 적용됩니다. 시행일: 2026년 12월 25일
         </p>
 
@@ -40,7 +40,7 @@ export default function PrivacyPage() {
         </p>
 
         <H>안드로이드 앱의 권한</H>
-        <ul className="list-disc space-y-1 pl-5 text-slate-300">
+        <ul className="list-disc space-y-1 pl-5 text-[#514759]">
           <li>인터넷: &lsquo;앱과 웹 잇기&rsquo;를 켰을 때 잠근 기록을 보내고 받는 데만 씁니다. 켜지 않으면 아무것도 보내지 않습니다.</li>
           <li>알림: 하루 한 번 도전 알림을 켰을 때만 묻습니다. 앱이나 휴대폰 설정에서 언제든 끌 수 있습니다.</li>
           <li>진동: 게임의 손맛을 위해 씁니다. 화면 위 버튼으로 끌 수 있습니다.</li>
@@ -65,7 +65,7 @@ export default function PrivacyPage() {
         <H>문의</H>
         <p>
           <a
-            className="text-sky-400 underline underline-offset-4 hover:text-sky-300"
+            className="text-[#5935ad] underline underline-offset-4 hover:text-[#5935ad]"
             href="https://github.com/s22600080/bored-platform/issues"
             target="_blank"
             rel="noreferrer"
@@ -74,11 +74,11 @@ export default function PrivacyPage() {
           </a>
           에 남겨 주세요. 누구나 볼 수 있는 곳이니 개인정보는 적지 마세요.
         </p>
-        <p className="text-slate-400">내용이 바뀌면 이 화면에 새 시행일과 함께 알립니다.</p>
+        <p className="text-[#514759]">내용이 바뀌면 이 화면에 새 시행일과 함께 알립니다.</p>
         <div className="pt-3">
           <Link
             href="/"
-            className="inline-flex min-h-10 items-center rounded-xl border border-white/10 bg-slate-950/80 px-4 py-2 text-xs font-semibold text-slate-200 hover:border-white/25 hover:text-white"
+            className="inline-flex min-h-11 items-center rounded-2xl border-2 border-ink bg-paper px-4 py-2 text-xs font-semibold text-ink hover:border-ink hover:text-ink"
           >
             ← 홈으로 돌아가기
           </Link>

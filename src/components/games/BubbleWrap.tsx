@@ -82,18 +82,18 @@ export default function BubbleWrap() {
   };
 
   return (
-    <section className="pop mx-auto max-w-2xl space-y-5 rounded-2xl bg-slate-900 p-6 text-slate-100">
+    <section className="pop mx-auto max-w-2xl space-y-5 rounded-3xl bg-slate-900 p-4 sm:p-6 text-slate-100">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-2xl">뽁뽁이 무한 터뜨리기</h2>
-          <p className="text-xs text-slate-300">
+          <p className="text-xs text-[#514759]">
             꾹 누른 채 쓸어서 한꺼번에 터뜨려 보세요. 이어서 터뜨리면 콤보로 음이 올라갑니다.
           </p>
         </div>
         <button
           type="button"
           onClick={refill}
-          className="rounded-xl border-2 border-slate-600 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-100 hover:bg-slate-800"
+          className="rounded-xl border-2 border-ink bg-[#ede8ff] px-3 py-1.5 text-xs font-semibold text-ink hover:bg-[#ede8ff]"
         >
           새 판 채우기
         </button>

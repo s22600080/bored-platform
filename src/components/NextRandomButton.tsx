@@ -28,7 +28,7 @@ export default function NextRandomButton({ currentSlug }: { currentSlug: string 
       type="button"
       data-nofx
       onClick={handleNext}
-      className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-amber-400/35 bg-amber-400/12 px-3.5 py-2 text-xs font-bold text-amber-300 transition hover:border-amber-400/60 hover:bg-amber-400/20"
+      className="inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full border-2 border-ink bg-limepop px-3.5 py-2 text-sm font-bold text-ink shadow-[3px_3px_0_#211d25] transition hover:bg-[#e6ff9f]"
     >
       <svg
         viewBox="0 0 24 24"

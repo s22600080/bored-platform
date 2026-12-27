@@ -5,7 +5,7 @@ import type { ComponentType } from 'react';
 
 // 무작위·저장값으로 시작하는 게임이 많아 브라우저에서만 그린다. 묶음 파일별로 필요할 때 내려받는다.
 const Loading = () => (
-  <div className="mx-auto max-w-2xl rounded-2xl border border-slate-800 bg-slate-950 p-8 text-center text-sm text-slate-300">
+  <div className="mx-auto max-w-2xl rounded-2xl border-2 border-ink bg-[#ede8ff] p-8 text-center text-sm text-ink">
     준비하는 중...
   </div>
 );

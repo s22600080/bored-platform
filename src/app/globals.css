@@ -2,13 +2,17 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------ */
-/* BORED? 디자인 시스템 — Midnight Arcade & Tactile Toybox              */
-/* 깊은 옵시디언 캔버스 + 아케이드 골드 + 일렉트릭 스카이 + 민트          */
+/* BORED? 디자인 시스템 — Paper / Ink / Retro Arcade              */
+/* 종이 위의 라임 키캡, 라벤더 패널, 또렷한 잉크 테두리                    */
 /* ------------------------------------------------------------------ */
 @theme {
   --color-paper: #faf7ed;
   --color-ink: #211d25;
   --color-limepop: #dcfa78;
+  --color-lavender: #ede8ff;
+  --color-purple: #875de0;
+  --color-purple-text: #5935ad;
+  --color-muted-ink: #514759;
   /* 깊은 옵시디언-슬레이트 스케일 (눈이 편안하고 게임 색감이 살아나는 어둠) */
   --color-slate-50: #f8f9fd;
   --color-slate-100: #eef1f9;
@@ -46,7 +50,7 @@
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   --c: #ffc93c;
   --c-soft: rgba(255, 201, 60, 0.13);
   --c-border: rgba(255, 201, 60, 0.34);
@@ -93,20 +97,14 @@ html,
 body {
   word-break: keep-all;
   overflow-wrap: anywhere;
-  background: #1b1623;
+  background: var(--color-paper);
 }
 
 body {
   font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   letter-spacing: -0.012em;
-  background-color: #1b1623;
-  /* 은은한 마이크로 도트 패턴 + 상단 앰비언트 조명 */
-  background-image:
-    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(135, 93, 224, 0.18), transparent 65%),
-    radial-gradient(ellipse 55% 35% at 85% 5%, rgba(220, 250, 120, 0.06), transparent 60%),
-    radial-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 24px 24px;
-  background-attachment: fixed, fixed, scroll;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
   overscroll-behavior-y: none;
 }
 
@@ -133,7 +131,7 @@ label {
 
 /* 키보드 초점이 항상 선명하게 보이게 */
 :focus-visible {
-  outline: 2px solid #ffc93c;
+  outline: 2px solid #5935ad;
   outline-offset: 3px;
 }
 
@@ -149,68 +147,89 @@ label {
 /* ------------------------------------------------------------------ */
 /* 정밀 아케이드 베젤 & 촉각 키캡 버튼                                   */
 /* ------------------------------------------------------------------ */
-.surface {
-  background: linear-gradient(180deg, rgba(24, 27, 42, 0.92) 0%, rgba(16, 18, 29, 0.96) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
-    0 12px 32px -16px rgba(0, 0, 0, 0.65);
-}
-
-/* 카테고리 포인트를 품은 베젤 카드 (기존 .pop 클래스 호환) */
+/* Shared paper panels. Game-specific colors remain inside their playfield. */
+.surface,
 .pop {
   position: relative;
-  background: linear-gradient(180deg, rgba(24, 27, 42, 0.94) 0%, rgba(15, 17, 28, 0.98) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
-    inset 0 2px 0 0 var(--c-border),
-    0 10px 28px -16px rgba(0, 0, 0, 0.72);
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.18s ease,
-    box-shadow 0.2s ease;
+  background: var(--color-paper);
+  border: 2px solid var(--color-ink);
+  box-shadow: 4px 4px 0 var(--color-ink);
 }
-
+.paper-page > header.surface,
+.paper-page > article.surface {
+  background: var(--color-lavender);
+}
+.pop {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
 .pop-hover:hover {
-  transform: translateY(-2px);
-  border-color: var(--c-border);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
-    inset 0 2px 0 0 var(--c),
-    0 18px 36px -18px rgba(0, 0, 0, 0.8),
-    0 0 0 1px var(--c-soft);
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--color-ink);
 }
-
-/* 누르는 맛이 살아 있는 아케이드 키캡 버튼 */
 .pop-btn {
-  border: 1px solid rgba(0, 0, 0, 0.35);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.38),
-    0 4px 0 0 var(--sh, rgba(0, 0, 0, 0.55)),
-    0 8px 20px -8px rgba(0, 0, 0, 0.6);
-  transition: transform 0.08s ease-out, box-shadow 0.08s ease-out,
-    filter 0.15s ease, background-color 0.15s ease;
+  border: 2px solid var(--color-ink);
+  box-shadow: 3px 3px 0 var(--color-ink);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
 }
 .pop-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  filter: brightness(1.04);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.45),
-    0 5px 0 0 var(--sh, rgba(0, 0, 0, 0.55)),
-    0 12px 24px -8px rgba(0, 0, 0, 0.65);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--color-ink);
 }
 .pop-btn:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.2),
-    0 1px 0 0 var(--sh, rgba(0, 0, 0, 0.55));
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--color-ink);
 }
-
-/* 카테고리 색상 뱃지 */
 .cat-pill {
-  background: var(--c-soft);
-  color: var(--c);
-  border: 1px solid var(--c-border);
+  background: var(--color-lavender);
+  color: var(--color-purple-text);
+  border: 2px solid var(--color-ink);
+  border-radius: 9999px;
+}
+.paper-page {
+  color-scheme: light;
+  min-width: 0;
+}
+.paper-page :where(input, textarea, select) {
+  max-width: 100%;
+}
+/* A dark game is a screen inside the cabinet, never a second app theme. */
+.arcade-cabinet {
+  min-width: 0;
+}
+.arcade-cabinet .pop:not(.arcade-shell) {
+  color-scheme: dark;
+  background: #1b1623;
+  color: #eef1f9;
+  border: 2px solid var(--color-ink);
+  box-shadow: 4px 4px 0 var(--color-ink);
+}
+.arcade-cabinet .arcade-shell {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.arcade-cabinet .pop:not(.arcade-shell) > header {
+  color-scheme: light;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border: 2px solid var(--color-ink);
+  border-radius: 1rem;
+  padding: 1rem;
+}
+.arcade-playfield {
+  color-scheme: dark;
+  --c: #dcfa78;
+}
+.arcade-playfield :focus-visible,
+.arcade-cabinet .pop:not(.arcade-shell) :focus-visible {
+  outline-color: var(--color-limepop);
+}
+.arcade-cabinet :where(canvas, [data-stage]) {
+  max-width: 100%;
+  border: 2px solid var(--color-ink);
+}
+.arcade-cabinet :where(input, textarea, select) {
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* 페이지 전환 애니메이션 */
@@ -316,64 +335,65 @@ label {
   }
 }
 
-/* 앱과 웹 잇기 (public/link.js가 그린다) */
+/* public/link.js owns the DOM; these classes are part of its stable contract. */
 .link h3 {
   font-size: 1.0625rem;
-  font-weight: 700;
-  color: #eef1f9;
+  font-weight: 800;
+  color: var(--color-ink);
 }
 .link .row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.75rem;
 }
 .link .link-btn {
   min-height: 2.875rem;
+  min-width: 0;
   flex: 1 1 10rem;
-  border-radius: 0.875rem;
-  background: #ffc93c;
-  color: #0a0b10;
+  border-radius: 9999px;
+  background: var(--color-limepop);
+  color: var(--color-ink);
   font-weight: 700;
   padding: 0.5rem 1rem;
-  border: 1px solid rgba(0, 0, 0, 0.25);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 3px 0 #b88200;
-  transition: transform 0.08s ease;
+  border: 2px solid var(--color-ink);
+  box-shadow: 3px 3px 0 var(--color-ink);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
 }
 .link .link-btn:active {
-  transform: translateY(2px);
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--color-ink);
 }
 .link input,
 .link textarea {
   width: 100%;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 0.875rem;
-  background: #0a0b10;
-  color: #eef1f9;
+  min-width: 0;
+  border: 2px solid var(--color-ink);
+  border-radius: 1rem;
+  background: var(--color-lavender);
+  color: var(--color-ink);
   padding: 0.75rem 0.875rem;
   font: 600 0.9375rem/1.5 ui-monospace, monospace;
   text-transform: uppercase;
 }
 .link .linkmsg {
-  color: #ffdd78;
+  color: var(--color-purple-text);
 }
 .link .linkmsg:empty {
   display: none;
 }
-
-/* 스크롤바를 어두운 테마와 자연스럽게 맞춤 */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #0a0b10;
+  background: var(--color-paper);
 }
 ::-webkit-scrollbar-thumb {
-  background: #2a2f45;
+  background: var(--color-muted-ink);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #414866;
+  background: var(--color-ink);
 }
 
 /* 키보드로 옮겨 다닐 때 상단/하단 메뉴에 가려지지 않게 */

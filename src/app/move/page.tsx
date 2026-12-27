@@ -15,9 +15,9 @@ interface Found {
   days: number;
 }
 const main =
-  'pop-btn flex min-h-12 w-full items-center justify-center rounded-xl bg-amber-400 px-4 py-2 text-sm font-bold text-slate-950 [--sh:#b88200] disabled:opacity-40';
+  'pop-btn flex min-h-12 w-full items-center justify-center rounded-2xl bg-limepop px-5 py-2 text-sm font-bold text-ink  disabled:opacity-40';
 const sub =
-  'flex min-h-12 w-full items-center justify-center rounded-xl border border-white/15 bg-slate-950/90 px-4 py-2 text-sm font-semibold text-slate-100 transition hover:border-white/30 hover:bg-slate-800';
+  'flex min-h-12 w-full items-center justify-center rounded-2xl border-2 border-ink bg-paper px-4 py-2 text-sm font-semibold text-ink transition hover:border-ink hover:bg-[#ede8ff]';
 
 async function open(code: string): Promise<Found | null> {
   try {
@@ -101,21 +101,21 @@ export default function MovePage() {
   };
 
   return (
-    <main className="mx-auto max-w-xl space-y-6 px-4 py-6 text-slate-100 sm:py-8">
-      <header className="surface space-y-2 rounded-3xl p-6">
-        <p className="font-mono text-xs font-bold tracking-wider text-sky-400 uppercase">
+    <main className="paper-page mx-auto min-w-0 max-w-xl space-y-6 px-5 py-6 text-ink sm:px-8 sm:py-10">
+      <header className="surface bg-[#ede8ff] space-y-2 rounded-3xl p-6">
+        <p className="font-mono text-xs font-bold tracking-wider text-[#5935ad] uppercase">
           SYNC &amp; TRANSFER
         </p>
-        <h1 className="text-2xl font-extrabold text-white">앱과 웹 잇기</h1>
-        <p className="text-sm leading-relaxed text-slate-300">
+        <h1 className="text-3xl font-black text-ink sm:text-4xl">앱과 웹 잇기</h1>
+        <p className="text-sm leading-relaxed text-[#514759]">
           잇기를 켜 두면 기록이 계속 맞춰져요. 한 번만 옮기고 싶으면 아래의 링크를 쓰세요. 둘 다 가입이 필요 없어요.
         </p>
       </header>
 
       {found && (
-        <section className="surface space-y-4 rounded-3xl border-sky-400/50 p-5 sm:p-6">
-          <h2 className="text-lg font-bold text-white">기록을 찾았어요</h2>
-          <p className="text-sm leading-relaxed text-slate-200">
+        <section className="surface space-y-4 rounded-3xl border-ink p-5 sm:p-6">
+          <h2 className="text-lg font-bold text-ink">기록을 찾았어요</h2>
+          <p className="text-sm leading-relaxed text-ink">
             해 본 콘텐츠 {found.logs}개, 즐겨찾기 {found.favorites}개, 도장 {found.days}개. 지금 이 기기의 기록과 합쳐요. 최고 기록은 더 좋은 쪽이 남아요.
           </p>
           <button
@@ -138,7 +138,7 @@ export default function MovePage() {
 
       <div role="status" className="space-y-3 empty:hidden">
         {said && (
-          <p className="rounded-2xl border border-amber-400/35 bg-amber-400/10 p-4 text-sm text-amber-200">
+          <p className="rounded-2xl border-2 border-ink bg-limepop p-4 text-sm text-[#5935ad]">
             {said}
           </p>
         )}
@@ -160,8 +160,8 @@ export default function MovePage() {
       <LinkPanel />
 
       <section className="surface space-y-3 rounded-3xl p-5 sm:p-6">
-        <h2 className="text-lg font-bold text-white">링크로 한 번 옮기기</h2>
-        <p className="text-sm leading-relaxed text-slate-300">
+        <h2 className="text-lg font-bold text-ink">링크로 한 번 옮기기</h2>
+        <p className="text-sm leading-relaxed text-[#514759]">
           기록은 링크 안에만 담기고 서버에 저장되지 않아요. 링크를 받은 사람은 내 기록을 볼 수 있으니 나에게만 보내세요.{' '}
           {inApp
             ? '링크를 나에게 보내고, 컴퓨터나 다른 휴대폰에서 열어 주세요.'
@@ -178,14 +178,14 @@ export default function MovePage() {
       </section>
 
       <section className="surface space-y-3 rounded-3xl p-5 sm:p-6">
-        <h2 className="text-lg font-bold text-white">링크 받기</h2>
-        <label className="block space-y-2 text-sm text-slate-300">
+        <h2 className="text-lg font-bold text-ink">링크 받기</h2>
+        <label className="block space-y-2 text-sm text-[#514759]">
           받은 링크를 붙여 넣어 주세요.
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={3}
-            className="w-full rounded-xl border border-white/15 bg-slate-950/90 p-3 text-base text-slate-100 focus:border-sky-400/70 focus:outline-none"
+            className="w-full rounded-2xl border-2 border-ink bg-paper p-3 text-base text-ink focus-visible:outline-2 focus-visible:outline-[#5935ad]"
           />
         </label>
         <button
@@ -204,7 +204,7 @@ export default function MovePage() {
       <p className="text-sm">
         <Link
           href="/history"
-          className="inline-flex min-h-11 items-center text-slate-300 underline underline-offset-4 hover:text-white"
+          className="inline-flex min-h-11 items-center text-[#514759] underline underline-offset-4 hover:text-ink"
         >
           ← 나의 기록으로 돌아가기
         </Link>

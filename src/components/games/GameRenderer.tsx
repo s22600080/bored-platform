@@ -18,7 +18,7 @@ import { useUserProgress } from '@/hooks/useUserProgress';
 const BubbleWrap = dynamic(() => import('./BubbleWrap'), {
   ssr: false,
   loading: () => (
-    <div className="mx-auto max-w-2xl rounded-2xl border border-slate-800 bg-slate-950 p-8 text-center text-sm text-slate-300">
+    <div className="mx-auto max-w-2xl rounded-2xl border-2 border-ink bg-paper p-8 text-center text-sm text-[#514759]">
       뽁뽁이를 부풀리는 중...
     </div>
   ),
@@ -53,7 +53,7 @@ export default function GameRenderer(props: GameRendererProps) {
   }, [record]);
 
   return (
-    <div onPointerDownCapture={record} onKeyDownCapture={record}>
+    <div className="arcade-cabinet" onPointerDownCapture={record} onKeyDownCapture={record}>
       <Game {...props} />
     </div>
   );
@@ -63,10 +63,10 @@ function Game({ slug, title, isReady }: GameRendererProps) {
 
   if (!isReady) {
     return (
-      <div className="mx-auto max-w-2xl rounded-2xl border border-dashed border-slate-700 bg-slate-900/50 p-8 text-center text-slate-300">
-        <p className="text-sm font-semibold text-amber-300">곧 오픈</p>
-        <h2 className="mt-2 text-lg font-bold text-white">{title}</h2>
-        <p className="mt-2 text-xs leading-relaxed text-slate-300">
+      <div className="mx-auto max-w-2xl rounded-2xl border border-dashed border-ink bg-paper p-8 text-center text-[#514759]">
+        <p className="text-sm font-semibold text-[#5935ad]">곧 오픈</p>
+        <h2 className="mt-2 text-lg font-bold text-ink">{title}</h2>
+        <p className="mt-2 text-xs leading-relaxed text-[#514759]">
           카탈로그에 등록된 항목으로, 단계별 확장 일정에 맞춰 순차적으로 열립니다.
           지금은 <strong>바로 가능</strong> 표시가 붙은 콘텐츠를 즐겨 보세요.
         </p>
@@ -97,7 +97,7 @@ function Game({ slug, title, isReady }: GameRendererProps) {
       const Found = GAMES[slug];
       if (Found) return <GameGuard key={slug}><Found /></GameGuard>;
       return (
-        <div className="mx-auto max-w-2xl rounded-2xl border border-slate-800 bg-slate-900/50 p-6 text-center text-sm text-slate-300">
+        <div className="mx-auto max-w-2xl rounded-2xl border-2 border-ink bg-paper p-6 text-center text-sm text-[#514759]">
           연결된 플레이 모듈이 아직 없습니다. (slug: {slug})
         </div>
       );

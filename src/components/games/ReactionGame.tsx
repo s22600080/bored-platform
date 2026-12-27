@@ -104,19 +104,19 @@ export default function ReactionGame() {
       : null;
 
   return (
-    <section className="mx-auto max-w-2xl space-y-5 pop rounded-2xl bg-slate-900 p-6 text-slate-100">
+    <section className="mx-auto max-w-2xl space-y-5 pop rounded-3xl bg-slate-900 p-4 sm:p-6 text-slate-100">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-xl font-bold">반응속도 테스트</h2>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#514759]">
             초록색 화면으로 바뀌는 순간 빠르게 클릭하세요.
           </p>
         </div>
         <div className="flex gap-2 font-mono text-xs">
-          <span className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-emerald-300">
+          <span className="rounded-lg border border-ink bg-[#ede8ff] px-3 py-1.5 text-[#5935ad]">
             최고: {shownBest != null ? `${shownBest} ms` : '-'}
           </span>
-          <span className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-slate-300">
+          <span className="rounded-lg border border-ink bg-[#ede8ff] px-3 py-1.5 text-[#514759]">
             평균: {avgMs !== null ? `${avgMs} ms` : '-'}
           </span>
         </div>

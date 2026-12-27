@@ -24,31 +24,31 @@ const ROOM_THEMES: RoomTheme[] = [
     id: 'deep-sea',
     name: '심해 정원',
     tagline: '고요한 수심 아래 나만의 기록과 수집품을 가라앉혀 보관하는 공간',
-    gradientClass: 'from-cyan-950/80 via-[#0e1526] to-slate-950',
-    accentTextClass: 'text-cyan-300',
-    glowClass: 'bg-cyan-400/18',
-    badgeBgClass: 'border-cyan-400/35 bg-cyan-400/[0.08]',
-    pillActiveClass: 'bg-cyan-300 text-slate-950',
+    gradientClass: 'bg-[#ede8ff]',
+    accentTextClass: 'text-[#5935ad]',
+    glowClass: 'bg-limepop',
+    badgeBgClass: 'border-ink bg-limepop',
+    pillActiveClass: 'bg-limepop text-ink',
   },
   {
     id: 'midnight-study',
     name: '심야 서재',
     tagline: '추리 노트와 질문 카드, 짧은 실험 기록이 정리된 서재형 아카이브',
-    gradientClass: 'from-amber-950/65 via-[#17131d] to-slate-950',
-    accentTextClass: 'text-amber-300',
-    glowClass: 'bg-amber-400/18',
-    badgeBgClass: 'border-amber-400/35 bg-amber-400/[0.08]',
-    pillActiveClass: 'bg-amber-300 text-slate-950',
+    gradientClass: 'bg-limepop',
+    accentTextClass: 'text-[#5935ad]',
+    glowClass: 'bg-limepop',
+    badgeBgClass: 'border-ink bg-limepop',
+    pillActiveClass: 'bg-limepop text-ink',
   },
   {
     id: 'orbital-station',
     name: '우주 관측소',
     tagline: '탐험 로그와 반사신경 측정 기록을 띄워 두는 궤도 전시실',
-    gradientClass: 'from-indigo-950/80 via-[#121227] to-slate-950',
-    accentTextClass: 'text-indigo-300',
-    glowClass: 'bg-indigo-400/20',
-    badgeBgClass: 'border-indigo-400/35 bg-indigo-400/[0.08]',
-    pillActiveClass: 'bg-indigo-300 text-slate-950',
+    gradientClass: 'bg-[#dfd0ff]',
+    accentTextClass: 'text-[#5935ad]',
+    glowClass: 'bg-[#ede8ff]',
+    badgeBgClass: 'border-ink bg-[#ede8ff]',
+    pillActiveClass: 'bg-[#ede8ff] text-ink',
   },
 ];
 
@@ -61,7 +61,7 @@ function RoomBackdrop({ themeId }: { themeId: RoomThemeId }) {
       className="pointer-events-none absolute inset-0 h-full w-full opacity-40"
     >
       {themeId === 'deep-sea' && (
-        <g fill="none" stroke="#38bdf8">
+        <g fill="none" stroke="#5935ad">
           <circle cx="670" cy="80" r="90" strokeOpacity="0.14" strokeWidth="1.5" />
           <circle cx="670" cy="80" r="140" strokeOpacity="0.08" strokeWidth="1" />
           <circle cx="130" cy="240" r="18" strokeOpacity="0.22" />
@@ -72,14 +72,14 @@ function RoomBackdrop({ themeId }: { themeId: RoomThemeId }) {
         </g>
       )}
       {themeId === 'midnight-study' && (
-        <g fill="none" stroke="#ffc93c">
+        <g fill="none" stroke="#211d25">
           <path d="M520 0v320M600 0v320M680 0v320M440 80h360M440 160h360M440 240h360" strokeOpacity="0.09" />
           <circle cx="640" cy="95" r="72" strokeOpacity="0.18" strokeDasharray="4 6" />
           <circle cx="640" cy="95" r="24" strokeOpacity="0.25" />
         </g>
       )}
       {themeId === 'orbital-station' && (
-        <g fill="none" stroke="#a78bfa">
+        <g fill="none" stroke="#5935ad">
           <ellipse cx="640" cy="140" rx="190" ry="62" transform="rotate(-14 640 140)" strokeOpacity="0.22" />
           <ellipse cx="640" cy="140" rx="125" ry="38" transform="rotate(-14 640 140)" strokeOpacity="0.14" strokeDasharray="5 5" />
           <circle cx="640" cy="140" r="26" fill="#a78bfa" fillOpacity="0.14" strokeOpacity="0.3" />
@@ -193,14 +193,14 @@ export default function SpacePage() {
   const unlockedTrophyCount = trophies.filter((t) => t.unlocked).length;
 
   return (
-    <main className="mx-auto max-w-5xl space-y-8 px-4 py-6 text-slate-100 sm:py-8">
+    <main className="paper-page mx-auto min-w-0 max-w-5xl space-y-8 px-5 py-6 text-ink sm:px-8 sm:py-10">
       {/* 가상 공간 쇼룸 헤더 */}
       <section
-        className={`relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br ${activeTheme.gradientClass} p-6 shadow-[0_20px_50px_-24px_rgba(0,0,0,0.85)] sm:p-8`}
+        className={`relative overflow-hidden rounded-3xl border-2 border-ink ${activeTheme.gradientClass} p-6 shadow-[4px_4px_0_#211d25] sm:p-8`}
       >
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute -top-24 -right-12 h-64 w-64 rounded-full blur-3xl ${activeTheme.glowClass}`}
+          className={`pointer-events-none absolute -top-24 -right-12 h-64 w-64 rounded-full border-2 border-ink opacity-20 ${activeTheme.glowClass}`}
         />
         <RoomBackdrop themeId={themeId} />
 
@@ -211,16 +211,16 @@ export default function SpacePage() {
             >
               MY VIRTUAL SPACE · MUSEUM
             </p>
-            <h1 className="text-2xl font-extrabold text-white sm:text-3xl">
+            <h1 className="text-3xl font-black text-ink sm:text-5xl">
               나만의 가상 공간 — {activeTheme.name}
             </h1>
-            <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
+            <p className="text-xs leading-relaxed text-[#514759] sm:text-sm">
               {activeTheme.tagline}
             </p>
           </div>
 
           {/* 테마 선택 독 */}
-          <div className="flex flex-wrap gap-1 rounded-2xl border border-white/10 bg-slate-950/75 p-1 backdrop-blur-md">
+          <div className="flex flex-wrap gap-1 rounded-2xl border-2 border-ink bg-paper p-1 ">
             {ROOM_THEMES.map((theme) => {
               const selected = theme.id === themeId;
               return (
@@ -229,10 +229,10 @@ export default function SpacePage() {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => handleSelectTheme(theme.id)}
-                  className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                  className={`rounded-2xl px-3.5 py-2 text-xs font-bold transition ${
                     selected
                       ? theme.pillActiveClass
-                      : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
+                      : 'text-[#514759] hover:bg-paper hover:text-ink'
                   }`}
                 >
                   {theme.name}
@@ -244,27 +244,27 @@ export default function SpacePage() {
 
         {/* 공간 채움 지표 */}
         <div className="relative mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-2xl border border-white/[0.08] bg-slate-950/70 p-4 backdrop-blur-sm">
-            <div className="text-xs text-slate-400">전시된 뱃지</div>
-            <div className="mt-1 font-mono text-2xl font-bold text-white">
+          <div className="rounded-2xl border-2 border-ink bg-paper p-4 ">
+            <div className="text-xs text-[#514759]">전시된 뱃지</div>
+            <div className="mt-1 font-mono text-2xl font-bold text-ink">
               {hydrated ? `${unlockedTrophyCount} / ${trophies.length}` : '-'}
             </div>
           </div>
-          <div className="rounded-2xl border border-white/[0.08] bg-slate-950/70 p-4 backdrop-blur-sm">
-            <div className="text-xs text-slate-400">보관된 활동 조각</div>
-            <div className="mt-1 font-mono text-2xl font-bold text-white">
+          <div className="rounded-2xl border-2 border-ink bg-paper p-4 ">
+            <div className="text-xs text-[#514759]">보관된 활동 조각</div>
+            <div className="mt-1 font-mono text-2xl font-bold text-ink">
               {hydrated ? `${recentLogs.length}종` : '-'}
             </div>
           </div>
-          <div className="rounded-2xl border border-white/[0.08] bg-slate-950/70 p-4 backdrop-blur-sm">
-            <div className="text-xs text-slate-400">즐겨찾기 컬렉션</div>
-            <div className="mt-1 font-mono text-2xl font-bold text-white">
+          <div className="rounded-2xl border-2 border-ink bg-paper p-4 ">
+            <div className="text-xs text-[#514759]">즐겨찾기 컬렉션</div>
+            <div className="mt-1 font-mono text-2xl font-bold text-ink">
               {hydrated ? `${favorites.length}개` : '-'}
             </div>
           </div>
-          <div className="rounded-2xl border border-white/[0.08] bg-slate-950/70 p-4 backdrop-blur-sm">
-            <div className="text-xs text-slate-400">미션 올클리어</div>
-            <div className="mt-1 font-mono text-2xl font-bold text-white">
+          <div className="rounded-2xl border-2 border-ink bg-paper p-4 ">
+            <div className="text-xs text-[#514759]">미션 올클리어</div>
+            <div className="mt-1 font-mono text-2xl font-bold text-ink">
               {hydrated ? `${clearedDaysCount}일` : '-'}
             </div>
           </div>
@@ -275,16 +275,16 @@ export default function SpacePage() {
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <p className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+            <p className="text-[11px] font-bold tracking-wider text-[#514759] uppercase">
               TROPHY CASE
             </p>
-            <h2 className="mt-0.5 text-xl font-extrabold text-white">
+            <h2 className="mt-0.5 text-xl font-extrabold text-ink">
               획득 뱃지 진열장
             </h2>
           </div>
           <Link
             href="/mission"
-            className="text-xs font-semibold text-emerald-400 hover:underline"
+            className="text-xs font-semibold text-[#5935ad] hover:underline"
           >
             오늘의 미션 확인 →
           </Link>
@@ -294,18 +294,18 @@ export default function SpacePage() {
           {trophies.map((trophy) => (
             <article
               key={trophy.id}
-              className={`rounded-2xl border p-4 transition-all ${
+              className={`rounded-2xl border-2 border-ink p-4 transition-all ${
                 trophy.unlocked
-                  ? `${activeTheme.badgeBgClass} shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]`
-                  : 'border-white/[0.06] bg-slate-900/40 opacity-75'
+                  ? `${activeTheme.badgeBgClass} shadow-[3px_3px_0_#211d25]`
+                  : 'border-ink bg-paper opacity-75'
               }`}
             >
               <div className="flex items-start gap-3">
                 <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-2 border-ink ${
                     trophy.unlocked
-                      ? 'border-white/20 bg-white/10 text-amber-300'
-                      : 'border-white/[0.06] bg-slate-950 text-slate-600'
+                      ? 'border-ink bg-paper text-[#5935ad]'
+                      : 'border-ink bg-paper text-[#514759]'
                   }`}
                 >
                   <svg viewBox="0 0 24 24" className="h-5 w-5" fill={trophy.unlocked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -314,20 +314,20 @@ export default function SpacePage() {
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className="font-mono text-slate-400">{trophy.source}</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <span className="font-mono text-[#514759]">{trophy.source}</span>
                     <span
                       className={`font-bold ${
-                        trophy.unlocked ? activeTheme.accentTextClass : 'text-slate-500'
+                        trophy.unlocked ? activeTheme.accentTextClass : 'text-[#514759]'
                       }`}
                     >
                       {trophy.unlocked ? '획득 완료' : '잠김'}
                     </span>
                   </div>
-                  <h3 className="mt-1 text-base font-bold text-white">
+                  <h3 className="mt-1 text-base font-bold text-ink">
                     {trophy.title}
                   </h3>
-                  <p className="mt-0.5 text-xs text-slate-300">
+                  <p className="mt-0.5 text-xs text-[#514759]">
                     {trophy.conditionText}
                   </p>
                 </div>
@@ -341,36 +341,36 @@ export default function SpacePage() {
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <p className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+            <p className="text-[11px] font-bold tracking-wider text-[#514759] uppercase">
               MUSEUM EXHIBITS
             </p>
-            <h2 className="mt-0.5 text-xl font-extrabold text-white">
+            <h2 className="mt-0.5 text-xl font-extrabold text-ink">
               심심함 박물관 전시품
             </h2>
           </div>
           <Link
             href="/history"
-            className="text-xs font-semibold text-sky-400 hover:underline"
+            className="text-xs font-semibold text-[#5935ad] hover:underline"
           >
             전체 기록 보기 →
           </Link>
         </div>
 
         {!hydrated ? (
-          <div className="surface rounded-2xl p-6 text-xs text-slate-400">
+          <div className="surface rounded-2xl p-6 text-xs text-[#514759]">
             전시품을 불러오는 중입니다...
           </div>
         ) : recentLogs.length === 0 ? (
           <div className="surface rounded-3xl border-dashed p-10 text-center">
-            <p className="text-base font-bold text-white">
+            <p className="text-base font-bold text-ink">
               아직 진열된 전시품이 없어요.
             </p>
-            <p className="mt-1.5 text-xs text-slate-400">
+            <p className="mt-1.5 text-xs text-[#514759]">
               첫 활동을 완료하면 이곳에 나만의 기록 카드가 전시됩니다.
             </p>
             <Link
               href="/"
-              className="pop-btn mt-5 inline-flex items-center rounded-xl bg-amber-400 px-5 py-2.5 text-xs font-bold text-slate-950 [--sh:#b88200]"
+              className="pop-btn mt-5 inline-flex items-center rounded-2xl bg-limepop px-5 py-2.5 text-xs font-bold text-ink "
             >
               심심함 탈출하러 가기 →
             </Link>
@@ -386,25 +386,25 @@ export default function SpacePage() {
                   className="pop pop-hover flex flex-col justify-between rounded-2xl p-5"
                 >
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="cat-pill inline-flex items-center gap-1 rounded-lg px-2 py-0.5 font-bold">
+                    <div className="flex flex-wrap items-center justify-between text-[11px]">
+                      <span className="cat-pill inline-flex items-center gap-1 rounded-2xl px-2 py-0.5 font-bold">
                         <CategoryIcon category={item.category} className="h-3 w-3" />
                         <span>{shortCategory(item.category)}</span>
                       </span>
                       {isFav && (
-                        <span className="font-bold text-amber-300">★ 소장품</span>
+                        <span className="font-bold text-[#5935ad]">★ 소장품</span>
                       )}
                     </div>
 
-                    <h3 className="text-base font-bold text-white">{item.title}</h3>
+                    <h3 className="text-base font-bold text-ink">{item.title}</h3>
 
-                    <dl className="space-y-1.5 rounded-xl border border-white/[0.06] bg-slate-950/75 p-3 font-mono text-xs text-slate-300">
+                    <dl className="space-y-1.5 rounded-2xl border-2 border-ink bg-paper p-3 font-mono text-xs text-[#514759]">
                       <div className="flex justify-between">
-                        <dt className="text-slate-400">체험 횟수</dt>
-                        <dd className="font-bold text-white">{item.count}회</dd>
+                        <dt className="text-[#514759]">체험 횟수</dt>
+                        <dd className="font-bold text-ink">{item.count}회</dd>
                       </div>
                       {typeof item.bestScore === 'number' && (
-                        <div className="flex justify-between text-emerald-300">
+                        <div className="flex justify-between text-[#5935ad]">
                           <dt>최고 기록</dt>
                           <dd className="font-bold">{item.bestScore} ms</dd>
                         </div>
@@ -415,7 +415,7 @@ export default function SpacePage() {
                   <div className="mt-4 pt-1">
                     <Link
                       href={`/play/${item.slug}`}
-                      className="block rounded-xl bg-white/[0.08] py-2.5 text-center text-xs font-bold text-white transition hover:bg-[var(--c)] hover:text-slate-950"
+                      className="block rounded-2xl bg-paper py-2.5 text-center text-xs font-bold text-ink transition hover:bg-[#ede8ff] hover:text-ink"
                     >
                       다시 체험하기 →
                     </Link>
