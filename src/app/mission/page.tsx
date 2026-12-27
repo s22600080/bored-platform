@@ -98,36 +98,36 @@ export default function MissionPage() {
   const progressPct = Math.round((completedCount / DAILY_MISSIONS.length) * 100);
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 px-4 py-6 text-slate-100 sm:py-8">
+    <main className="paper-page mx-auto min-w-0 max-w-4xl space-y-6 px-5 py-6 text-ink sm:px-8 sm:py-10">
       {/* 퀘스트 보드 헤더 */}
-      <header className="surface relative overflow-hidden rounded-3xl p-6 sm:p-7">
+      <header className="surface bg-[#ede8ff] relative overflow-hidden rounded-3xl p-6 sm:p-7">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-20 -right-12 h-48 w-48 rounded-full bg-emerald-400/12 blur-3xl"
+          className="pointer-events-none absolute -top-20 -right-12 h-48 w-48 rounded-full bg-limepop border-2 border-ink opacity-20"
         />
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
-            <p className="font-mono text-xs font-bold tracking-wider text-emerald-400 uppercase">
+            <p className="font-mono text-xs font-bold tracking-wider text-[#5935ad] uppercase">
               DAILY QUESTS · {todayKey}
             </p>
-            <h1 className="text-2xl font-extrabold text-white sm:text-3xl">
+            <h1 className="text-3xl font-black text-ink sm:text-5xl">
               오늘의 미션
             </h1>
-            <p className="text-xs text-slate-400 sm:text-sm">
+            <p className="text-xs text-[#514759] sm:text-sm">
               활동을 실행하면 나의 기록과 연동되어 미션 달성 여부가 자동으로 체크돼요.
             </p>
           </div>
 
           <div className="flex items-center gap-2.5 font-mono text-xs">
-            <div className="rounded-2xl border border-white/[0.08] bg-slate-950/80 px-4 py-2.5 text-center">
-              <div className="text-[10px] text-slate-400">오늘 달성</div>
-              <div className="mt-0.5 text-base font-bold text-white">
+            <div className="rounded-2xl border-2 border-ink bg-paper px-4 py-2.5 text-center">
+              <div className="text-[10px] text-[#514759]">오늘 달성</div>
+              <div className="mt-0.5 text-base font-bold text-ink">
                 {completedCount} / {DAILY_MISSIONS.length}
               </div>
             </div>
-            <div className="rounded-2xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-2.5 text-center">
-              <div className="text-[10px] text-emerald-300/80">올클리어</div>
-              <div className="mt-0.5 text-base font-bold text-emerald-300">
+            <div className="rounded-2xl border-2 border-ink bg-limepop px-4 py-2.5 text-center">
+              <div className="text-[10px] text-[#5935ad]">올클리어</div>
+              <div className="mt-0.5 text-base font-bold text-[#5935ad]">
                 {completedDatesCount}일
               </div>
             </div>
@@ -135,14 +135,14 @@ export default function MissionPage() {
         </div>
 
         {/* 세그먼트 진행률 바 */}
-        <div className="relative mt-6 space-y-2 rounded-2xl border border-white/[0.07] bg-slate-950/70 p-4">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-bold text-slate-200">
+        <div className="relative mt-6 space-y-2 rounded-2xl border-2 border-ink bg-paper p-4">
+          <div className="flex flex-wrap items-center justify-between text-xs">
+            <span className="font-bold text-ink">
               {allCleared
                 ? '오늘의 모든 미션을 완료했어요!'
                 : '오늘 미션 진행률'}
             </span>
-            <span className="font-mono font-bold text-emerald-300">
+            <span className="font-mono font-bold text-[#5935ad]">
               {progressPct}%
             </span>
           </div>
@@ -152,8 +152,8 @@ export default function MissionPage() {
                 key={m.id}
                 className={`h-2.5 rounded-full transition-all duration-300 ${
                   m.completed
-                    ? 'bg-gradient-to-r from-emerald-400 to-sky-400 shadow-[0_0_12px_rgba(52,211,153,0.45)]'
-                    : 'bg-slate-800'
+                    ? 'bg-limepop'
+                    : 'bg-[#ede8ff]'
                 }`}
               />
             ))}
@@ -170,23 +170,23 @@ export default function MissionPage() {
             key={mission.id}
             className={`flex flex-col justify-between rounded-2xl p-5 transition-all ${
               mission.completed
-                ? 'border border-emerald-400/40 bg-emerald-400/[0.07] shadow-[inset_0_1px_0_rgba(110,231,183,0.18)]'
+                ? 'border-2 border-ink bg-limepop shadow-[3px_3px_0_#211d25]'
                 : 'surface'
             }`}
           >
             <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className={`flex h-7 w-7 items-center justify-center rounded-lg font-mono text-xs font-bold ${
+                    className={`flex h-7 w-7 items-center justify-center rounded-2xl font-mono text-xs font-bold ${
                       mission.completed
-                        ? 'bg-emerald-400 text-slate-950'
-                        : 'border border-white/10 bg-slate-950 text-slate-400'
+                        ? 'bg-limepop text-ink'
+                        : 'border-2 border-ink bg-paper text-[#514759]'
                     }`}
                   >
                     {mission.completed ? '✓' : `0${idx + 1}`}
                   </span>
-                  <span className="font-mono text-[11px] text-slate-400">
+                  <span className="font-mono text-[11px] text-[#514759]">
                     MISSION 0{idx + 1}
                   </span>
                 </div>
@@ -194,8 +194,8 @@ export default function MissionPage() {
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                     mission.completed
-                      ? 'border border-emerald-400/35 bg-emerald-400/15 text-emerald-300'
-                      : 'border border-white/[0.08] bg-slate-950/80 text-slate-300'
+                      ? 'border-2 border-ink bg-limepop text-[#5935ad]'
+                      : 'border-2 border-ink bg-paper text-[#514759]'
                   }`}
                 >
                   {mission.completed ? `획득 · ${mission.rewardBadge}` : `보상 · ${mission.rewardBadge}`}
@@ -203,24 +203,24 @@ export default function MissionPage() {
               </div>
 
               <div className="space-y-1">
-                <h2 className="text-base font-bold text-white">{mission.title}</h2>
-                <p className="text-xs leading-relaxed text-slate-300">
+                <h2 className="text-base font-bold text-ink">{mission.title}</h2>
+                <p className="text-xs leading-relaxed text-[#514759]">
                   {mission.description}
                 </p>
               </div>
             </div>
 
-            <div className="mt-5 flex items-center justify-between border-t border-white/[0.06] pt-3.5">
-              <span className="text-[11px] font-medium text-slate-400">
+            <div className="mt-5 flex flex-wrap items-center justify-between border-t border-ink pt-3.5">
+              <span className="text-[11px] font-medium text-[#514759]">
                 {mission.completed ? '완료됨' : '진행 대기 중'}
               </span>
 
               <Link
                 href={mission.targetHref}
-                className={`inline-flex min-h-9 items-center gap-1 rounded-xl px-4 py-1.5 text-xs font-bold transition ${
+                className={`inline-flex min-h-11 items-center gap-1 rounded-2xl px-4 py-1.5 text-xs font-bold transition ${
                   mission.completed
-                    ? 'border border-emerald-400/35 bg-emerald-400/12 text-emerald-200 hover:bg-emerald-400/20'
-                    : 'pop-btn bg-sky-400 text-slate-950 [--sh:#0284c7]'
+                    ? 'border-2 border-ink bg-limepop text-[#5935ad] hover:bg-limepop'
+                    : 'pop-btn bg-[#ede8ff] text-ink '
                 }`}
               >
                 <span>{mission.completed ? '다시 하기' : mission.targetLabel}</span>

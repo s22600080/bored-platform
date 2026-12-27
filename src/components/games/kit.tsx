@@ -41,30 +41,33 @@ export function Shell({
 }) {
   const shown = (stats ?? []).filter(Boolean) as string[];
   return (
-    <section className="pop mx-auto max-w-2xl space-y-5 rounded-3xl p-4 text-slate-100 sm:p-6">
-      <header className="space-y-2.5 border-b border-white/[0.06] pb-4">
-        <h2 className="text-lg font-extrabold text-white sm:text-xl">{title}</h2>
-        {hint && <p className="text-sm leading-relaxed text-slate-300">{hint}</p>}
+    <section className="pop arcade-shell mx-auto min-w-0 max-w-2xl space-y-5 rounded-3xl p-4 text-ink sm:p-6">
+      <header className="space-y-2.5 border-b-2 border-ink pb-4">
+        <p className="font-mono text-xs font-bold tracking-widest text-[#5935ad]" aria-hidden="true">BORED? / FREE PLAY</p>
+        <h2 className="text-lg font-extrabold text-ink sm:text-xl">{title}</h2>
+        {hint && <p className="text-sm leading-relaxed text-[#514759]">{hint}</p>}
         {shown.length > 0 && (
           <div className="flex flex-wrap gap-2 text-xs">
             {shown.map((s) => (
-              <span key={s} className="rounded-xl border border-white/[0.08] bg-slate-950/90 px-3 py-1.5 font-mono text-slate-100">
+              <span key={s} className="rounded-full border-2 border-ink bg-[#ede8ff] px-3 py-1.5 font-mono font-bold text-ink">
                 {s}
               </span>
             ))}
           </div>
         )}
       </header>
-      {children}
+      <div className="arcade-playfield min-w-0 space-y-5 rounded-2xl border-2 border-ink bg-[#1b1623] p-3 text-slate-100 sm:p-4">
+        {children}
+      </div>
     </section>
   );
 }
 
 const KINDS = {
-  main: 'pop-btn bg-amber-400 text-slate-950 hover:bg-amber-300 [--sh:#b88200] font-bold',
-  act: 'pop-btn bg-sky-400 text-slate-950 hover:bg-sky-300 [--sh:#0284c7] font-bold',
-  sub: 'border border-white/15 bg-slate-950/90 text-slate-100 hover:border-white/30 hover:bg-slate-800/90 font-semibold',
-  on: 'border border-[var(--c)] bg-[var(--c-soft)] text-white font-bold',
+  main: 'pop-btn bg-limepop text-ink hover:bg-[#e6ff9f] font-bold',
+  act: 'pop-btn bg-[#ede8ff] text-ink hover:bg-[#dfd0ff] font-bold',
+  sub: 'border-2 border-ink bg-paper text-ink shadow-[3px_3px_0_#211d25] hover:bg-[#ede8ff] font-semibold',
+  on: 'border-2 border-ink bg-limepop text-ink shadow-[3px_3px_0_#211d25] font-bold',
 };
 export function Btn({
   kind = 'sub',
@@ -74,7 +77,7 @@ export function Btn({
   return (
     <button
       type="button"
-      className={`min-h-11 rounded-xl px-4 py-2 text-sm transition disabled:cursor-not-allowed disabled:opacity-40 ${KINDS[kind]} ${className}`}
+      className={`min-h-11 min-w-0 max-w-full rounded-2xl px-4 py-2 text-sm transition disabled:cursor-not-allowed disabled:opacity-40 ${KINDS[kind]} ${className}`}
       {...rest}
     />
   );
@@ -83,18 +86,18 @@ export function Row({ children, className = '' }: { children: React.ReactNode; c
   return <div className={`flex flex-wrap items-center gap-2 ${className}`}>{children}</div>;
 }
 export function Box({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <div className={`rounded-2xl border border-white/[0.08] bg-slate-950/75 p-4 text-sm leading-relaxed ${className}`}>{children}</div>;
+  return <div className={`min-w-0 rounded-2xl border-2 border-ink bg-[#332943] p-4 text-sm leading-relaxed text-paper ${className}`}>{children}</div>;
 }
 /** 결과·안내 문구: 바뀌면 화면낭독기가 읽는다 */
 export function Say({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <p role="status" className={`min-h-6 text-center text-sm font-semibold text-amber-300 ${className}`}>
+    <p role="status" className={`min-h-6 text-center text-sm font-semibold text-limepop ${className}`}>
       {children}
     </p>
   );
 }
 export const field =
-  'min-h-11 w-full rounded-xl border border-white/15 bg-slate-950/90 px-3.5 py-2 text-base text-slate-100 placeholder:text-slate-500 focus:border-amber-400/70 focus:outline-none';
+  'min-h-11 min-w-0 w-full rounded-2xl border-2 border-ink bg-paper px-3.5 py-2 text-base text-ink [color-scheme:light] placeholder:text-[#514759] focus-visible:outline-2 focus-visible:outline-[#dcfa78]';
 
 export function Bar({ value, max = 100, label, color = 'var(--c)' }: { value: number; max?: number; label: string; color?: string }) {
   const pct = Math.max(0, Math.min(100, (value / max) * 100));
@@ -295,7 +298,7 @@ export function Stage({
       role="img"
       aria-label={label}
       data-stage
-      className={`mx-auto block w-full touch-none rounded-2xl border border-white/12 bg-slate-950 shadow-[inset_0_0_24px_rgba(0,0,0,0.65)] ${className}`}
+      className={`mx-auto block max-w-full w-full touch-none rounded-2xl border-2 border-ink bg-slate-950 shadow-[3px_3px_0_#211d25] ${className}`}
       style={{ aspectRatio: `${w} / ${h}`, maxWidth: w * 1.4 }}
     />
   );

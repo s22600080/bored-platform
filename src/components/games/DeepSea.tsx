@@ -124,7 +124,7 @@ export default function DeepSea() {
   const sliderRatio = pos;
 
   return (
-    <section className="mx-auto max-w-3xl space-y-6 pop rounded-2xl bg-slate-900 p-6 text-slate-100">
+    <section className="mx-auto max-w-3xl space-y-6 pop rounded-3xl bg-slate-900 p-4 sm:p-6 text-slate-100">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           {(Object.keys(MODE_META) as ExplorationMode[]).map((key) => {

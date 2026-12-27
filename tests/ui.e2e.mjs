@@ -1,0 +1,111 @@
+// Run after npm run build. CHROME_PATH can point to a locally installed Chromium.
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile, readdir, mkdir } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { resolve, extname, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright-core';
+
+const root = fileURLToPath(new URL('../out/', import.meta.url));
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.txt': 'text/plain' };
+const server = createServer(async (req, res) => {
+  try {
+    const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    let path = resolve(root, '.' + pathname);
+    if (path !== resolve(root) && !path.startsWith(root.endsWith(sep) ? root : root + sep)) throw new Error('Invalid path');
+    if (pathname.endsWith('/')) path = resolve(path, 'index.html');
+    const body = await readFile(path);
+    res.writeHead(200, { 'Content-Type': mime[extname(path)] || 'application/octet-stream' });
+    res.end(body);
+  } catch {
+    res.writeHead(404);
+    res.end('Not found');
+  }
+});
+await new Promise((done) => server.listen(0, '127.0.0.1', done));
+const base = `http://127.0.0.1:${server.address().port}`;
+const executablePath = process.env.CHROME_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
+let browser;
+const shots = process.env.UI_SHOTS;
+const errors = [];
+const pages = ['/', '/explore/', '/mission/', '/space/', '/history/', '/move/', '/privacy/'];
+const games = (await readdir(resolve(root, 'play'), { withFileTypes: true })).filter((entry) => entry.isDirectory()).map((entry) => '/play/' + entry.name + '/');
+try {
+  browser = await chromium.launch({ executablePath, headless: true, args: ['--no-sandbox'] });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+  await context.route('**/*', (route) => route.request().url().startsWith(base) ? route.continue() : route.abort());
+  const page = await context.newPage();
+  page.setDefaultTimeout(10000);
+  page.on('pageerror', (error) => errors.push(`${page.url()}: ${error.message}`));
+  async function visit(route, scale = 1) {
+    const response = await page.goto(base + route, { waitUntil: 'load', timeout: 10000 });
+    assert.equal(response.status(), 200, route);
+    await page.locator('main.paper-page').waitFor();
+    if (route.startsWith('/play/')) await page.locator('.arcade-cabinet section.pop').waitFor();
+    if (route === '/mission/') await page.locator('section[aria-label="오늘의 도전"] a[href*="/play/"]:not([href*="streak"])').waitFor();
+    await page.evaluate((size) => { document.documentElement.style.fontSize = `${size * 100}%`; }, scale);
+    await page.waitForTimeout(120);
+    const layout = await page.evaluate(() => ({
+      width: innerWidth,
+      scroll: document.documentElement.scrollWidth,
+      main: document.querySelector('main').getBoundingClientRect().width,
+      panels: [...document.querySelectorAll('main .surface')].map((el) => ({ border: getComputedStyle(el).borderTopWidth, color: getComputedStyle(el).borderTopColor })),
+      offenders: [...document.querySelectorAll('main *')].filter((el) => { const r = el.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1) && getComputedStyle(el).position !== 'absolute'; }).slice(0, 5).map((el) => `${el.tagName}.${el.className}: ${el.getBoundingClientRect().width.toFixed(1)}`),
+    }));
+    assert.ok(layout.scroll <= layout.width + 1, `${route} @${scale}x: ${JSON.stringify(layout)}`);
+    for (const panel of layout.panels) {
+      assert.equal(panel.border, '2px', route + ' panel border');
+      assert.equal(panel.color, 'rgb(33, 29, 37)', route + ' panel ink');
+    }
+  }
+  // Includes every exported game, not just a happy-path sample.
+  if (!process.argv.includes('--functional-only')) {
+  for (const [index, route] of [...pages, ...games].entries()) {
+    await visit(route);
+    if (index % 20 === 0) console.log(`Checked ${index + 1}: ${route}`);
+  }
+  console.log(`PASS: ${pages.length} pages and ${games.length} exported games load at 390px without JS errors or overflow`);
+  for (const [width, scale] of [[320, 1], [390, 1.5], [768, 1.5], [1440, 1]]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of [...pages, '/play/number-shape-merge/', '/play/bubble-wrap/', '/play/brick-breaker/', '/play/omok/']) {
+      await visit(route, scale);
+      if (shots && width === 1440 && route !== '/') {
+        await mkdir(shots, { recursive: true });
+        await page.screenshot({ path: resolve(shots, route.replaceAll('/', '_') + '.png'), fullPage: true });
+      }
+    }
+    console.log(`PASS: paper pages and four game cabinets at ${width}px / ${scale}x text`);
+  }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await visit('/play/reaction-test/');
+  const playedTitle = await page.locator('main h1').innerText();
+  const favorite = page.getByRole('button', { name: '즐겨찾기', exact: true });
+  await favorite.click();
+  assert.equal(await page.getByRole('button', { name: '즐겨찾기됨', exact: true }).getAttribute('aria-pressed'), 'true');
+  await page.getByRole('button', { name: '클릭해서 테스트 시작', exact: false }).click();
+  await visit('/history/');
+  await page.getByRole('link', { name: playedTitle, exact: true }).first().waitFor();
+  await page.getByRole('button', { name: '백업 내보내기', exact: true }).waitFor();
+  await page.getByRole('button', { name: '백업 가져오기', exact: true }).waitFor();
+  let dismissed = false;
+  page.once('dialog', async (dialog) => { dismissed = true; await dialog.dismiss(); });
+  await page.getByRole('button', { name: '기록 초기화', exact: true }).click();
+  assert.ok(dismissed, 'reset still requires confirmation');
+  await visit('/mission/');
+  const daily = await page.locator('section[aria-label="오늘의 도전"] a[href*="/play/"]:not([href*="streak"])').getAttribute('href');
+  await visit(daily.endsWith('/') ? daily : daily + '/');
+  await page.evaluate(() => dispatchEvent(new CustomEvent('bored:result', { detail: location.pathname.split('/')[2] })));
+  await page.getByRole('status').filter({ hasText: '도장을 찍었어요' }).waitFor();
+  await page.locator('button').filter({ hasText: /^친구에게 보내기$/ }).waitFor();
+  await visit('/move/');
+  await page.locator('.link button').filter({ hasText: '열쇠 만들고 켜기' }).waitFor();
+  await page.locator('textarea').waitFor();
+  assert.deepEqual(errors, []);
+  console.log('PASS: favorites, play history, backup controls, reset confirmation, daily stamping, sharing and link-panel selectors');
+} finally {
+  await browser?.close();
+  server.closeAllConnections();
+  await new Promise((done) => server.close(done));
+}

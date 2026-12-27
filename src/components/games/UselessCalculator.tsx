@@ -81,10 +81,10 @@ export default function UselessCalculator() {
     : [];
 
   return (
-    <section className="mx-auto max-w-2xl space-y-6 pop rounded-2xl bg-slate-900 p-6 text-slate-100">
+    <section className="mx-auto max-w-2xl space-y-6 pop rounded-3xl bg-slate-900 p-4 sm:p-6 text-slate-100">
       <header>
-        <h2 className="font-display text-xl text-white">쓸데없는 숫자 계산기</h2>
-        <p className="mt-2 text-sm leading-relaxed text-slate-300">
+        <h2 className="font-display text-xl text-ink">쓸데없는 숫자 계산기</h2>
+        <p className="mt-2 text-sm leading-relaxed text-[#514759]">
           생일을 넣으면 살면서 눈을 몇 번 깜빡였는지 같은 쓸데없는 숫자를 어림해 드려요.
           생일은 저장하지 않고 이 화면에서만 계산해요.
         </p>

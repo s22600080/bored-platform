@@ -11,10 +11,10 @@ export default function FavoriteButton({ slug }: { slug: string }) {
       type="button"
       aria-pressed={isFav}
       onClick={() => toggleFavorite(slug)}
-      className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+      className={`inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full border-2 border-ink px-3.5 py-2 text-sm font-semibold shadow-[3px_3px_0_#211d25] transition ${
         isFav
-          ? 'border-amber-400/45 bg-amber-400/15 text-amber-300'
-          : 'border-white/10 bg-slate-900/90 text-slate-300 hover:border-white/25 hover:text-white'
+          ? 'border-ink bg-limepop text-[#5935ad]'
+          : 'border-ink bg-paper text-[#514759] hover:border-ink hover:text-ink'
       }`}
     >
       <svg

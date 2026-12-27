@@ -17,10 +17,13 @@ npm run dev          # 개발 서버 http://localhost:3000
 npm run build        # 정적 파일을 out/ 에 생성
 npx serve out        # 빌드 결과 미리보기 (또는 out/ 을 아무 정적 호스팅에 올리기)
 npm run lint
-npm test             # 게임 규칙과 목록 시험
+npm test             # 게임 규칙, 목록, 종이 UI·오프라인 계약 시험
+npm run typecheck    # TypeScript 검사
+npx playwright-core install chromium
+npm run test:ui      # build 후: 전체 정적 게임·페이지 및 모바일 글자 확대 검사
 ```
 
-Node.js 20 이상을 권장합니다.
+Node.js 22 이상을 권장합니다. 로컬 Chromium이 있으면 `CHROME_PATH`로 지정할 수도 있습니다.
 
 ## 앱으로 설치해서 쓰기 (PWA)
 
@@ -34,7 +37,7 @@ Node.js 20 이상을 권장합니다.
 
 `android/`는 빌드한 사이트(`out/`)를 통째로 담은 앱입니다. 인터넷은 "앱과 웹 잇기"(`public/link.js`, `src/lib/link.ts`)를 켰을 때만 쓰고, 하루 한 번 알림과 홈 화면 위젯이 있습니다.
 
-- 만들기: `npm run build` 다음 `gradle -p android assembleDebug` (Android SDK 필요). `main`에 올리면 GitHub이 만들고 에뮬레이터에서 시험합니다.
+- 만들기: `npm run build` 다음 `gradle -p android assembleDebug` (Android SDK 필요). `main`으로 보내는 PR과 `main` 변경을 GitHub이 만들고 API 34·36 에뮬레이터에서 시험합니다. PR에서는 배포용 `app-build` 가지를 덮어쓰지 않습니다.
 - 웹과 앱의 연결: `src/lib/app.ts`(앱 기능 부르기), `src/lib/transfer.ts`(기록 옮기기 링크), `src/lib/daily.ts`(오늘의 도전, 연속 기록)
 - 스토어 문구와 올리는 순서: [docs/STORE.md](docs/STORE.md)
 
@@ -87,7 +90,7 @@ src/
 
 ## 배포
 
-정적 내보내기(`output: 'export'`)라 서버가 필요 없습니다. Vercel에 저장소를 Import하면 Next.js로 자동 인식됩니다(`vercel.json`에 서비스 워커/매니페스트 헤더 포함). 업데이트할 때는 `public/sw.js`의 `VERSION`을 올리세요. push마다 GitHub Actions(`.github/workflows/ci.yml`)가 lint, test, build를 확인합니다.
+정적 내보내기(`output: 'export'`)라 서버가 필요 없습니다. Vercel에 저장소를 Import하면 Next.js로 자동 인식됩니다(`vercel.json`에 서비스 워커/매니페스트 헤더 포함). 업데이트할 때는 `public/sw.js`의 `VERSION`을 올리세요. push마다 GitHub Actions(`.github/workflows/ci.yml`)가 lint, typecheck, test, build와 Chromium UI 회귀 검사를 확인합니다.
 
 ## 라이선스
 

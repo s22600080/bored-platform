@@ -8,7 +8,7 @@ export type MascotMood = 'bored' | 'ok' | 'happy';
 const LINES = [
   '오잉?',
   '간지러워!',
-  '심심하면 저 노란 버튼!',
+  '심심하면 저 랜덤 버튼!',
   '나는 안 심심해. 심심한 건 너~',
   '톡!',
   '1분만 놀다 가!',
@@ -62,18 +62,18 @@ export default function Mascot({ mood }: { mood: MascotMood }) {
       {/* 은은한 후광 */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-14 h-32 w-32 rounded-full bg-amber-400/20 blur-2xl"
+        className="pointer-events-none absolute top-14 h-32 w-32 rounded-full bg-[#ede8ff] border-2 border-ink"
       />
 
       {line && (
         <div
           role="status"
-          className="animate-card-in absolute top-0 left-1/2 z-10 w-max max-w-[12.5rem] -translate-x-1/2 rounded-2xl border border-white/20 bg-white px-3.5 py-1.5 text-center text-xs font-bold text-slate-950 shadow-[0_8px_24px_-6px_rgba(0,0,0,0.6)]"
+          className="animate-card-in absolute top-0 left-1/2 z-10 w-max max-w-[12.5rem] -translate-x-1/2 rounded-2xl border-2 border-ink bg-paper px-3.5 py-1.5 text-center text-xs font-bold text-ink shadow-[3px_3px_0_#211d25]"
         >
           {line}
           <span
             aria-hidden="true"
-            className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-white"
+            className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-paper"
           />
         </div>
       )}
@@ -92,18 +92,18 @@ export default function Mascot({ mood }: { mood: MascotMood }) {
           <svg
             ref={svgRef}
             viewBox="0 0 160 176"
-            className="mascot-bob h-40 w-40 drop-shadow-[0_14px_24px_rgba(0,0,0,0.45)] transition-transform group-hover:scale-[1.03]"
+            className="mascot-bob h-40 w-40 drop-shadow-[3px_3px_0_#211d25] transition-transform group-hover:scale-[1.03]"
             aria-hidden="true"
           >
             <defs>
               <linearGradient id="mascot-body" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#ffe17d" />
-                <stop offset="55%" stopColor="#ffc93c" />
-                <stop offset="100%" stopColor="#f2a916" />
+                <stop offset="0%" stopColor="#dcfa78" />
+                <stop offset="55%" stopColor="#dcfa78" />
+                <stop offset="100%" stopColor="#dcfa78" />
               </linearGradient>
               <linearGradient id="mascot-q" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#7dd3fc" />
-                <stop offset="100%" stopColor="#38bdf8" />
+                <stop offset="0%" stopColor="#875de0" />
+                <stop offset="100%" stopColor="#875de0" />
               </linearGradient>
             </defs>
 
@@ -116,7 +116,7 @@ export default function Mascot({ mood }: { mood: MascotMood }) {
               textAnchor="middle"
               fontSize="36"
               fill="url(#mascot-q)"
-              stroke="#0a0b10"
+              stroke="#211d25"
               strokeWidth="3.5"
               paintOrder="stroke"
               style={{ fontFamily: 'var(--font-display)' }}
@@ -131,8 +131,8 @@ export default function Mascot({ mood }: { mood: MascotMood }) {
               width="116"
               height="104"
               rx="42"
-              fill="#b87400"
-              stroke="#0a0b10"
+              fill="#211d25"
+              stroke="#211d25"
               strokeWidth="3.5"
             />
             {/* 메인 바디 */}
@@ -143,7 +143,7 @@ export default function Mascot({ mood }: { mood: MascotMood }) {
               height="104"
               rx="42"
               fill="url(#mascot-body)"
-              stroke="#0a0b10"
+              stroke="#211d25"
               strokeWidth="3.5"
             />
             {/* 상단 광택 하이라이트 */}
@@ -161,12 +161,12 @@ export default function Mascot({ mood }: { mood: MascotMood }) {
 
             {/* 눈 */}
             <g className="mascot-eye">
-              <circle cx="58" cy="89" r="14" fill="#fff" stroke="#0a0b10" strokeWidth="3" />
-              <circle cx="102" cy="89" r="14" fill="#fff" stroke="#0a0b10" strokeWidth="3" />
+              <circle cx="58" cy="89" r="14" fill="#fff" stroke="#211d25" strokeWidth="3" />
+              <circle cx="102" cy="89" r="14" fill="#fff" stroke="#211d25" strokeWidth="3" />
               <g style={pupil}>
-                <circle cx="58" cy="89" r="6" fill="#0a0b10" />
+                <circle cx="58" cy="89" r="6" fill="#211d25" />
                 <circle cx="56" cy="86.5" r="2" fill="#fff" />
-                <circle cx="102" cy="89" r="6" fill="#0a0b10" />
+                <circle cx="102" cy="89" r="6" fill="#211d25" />
                 <circle cx="100" cy="86.5" r="2" fill="#fff" />
               </g>
             </g>
@@ -176,15 +176,15 @@ export default function Mascot({ mood }: { mood: MascotMood }) {
                 {/* 졸린 눈꺼풀 */}
                 <path
                   d="M43 89a15 15 0 0 1 30 0z"
-                  fill="#ffc93c"
-                  stroke="#0a0b10"
+                  fill="#dcfa78"
+                  stroke="#211d25"
                   strokeWidth="3"
                   strokeLinejoin="round"
                 />
                 <path
                   d="M87 89a15 15 0 0 1 30 0z"
-                  fill="#ffc93c"
-                  stroke="#0a0b10"
+                  fill="#dcfa78"
+                  stroke="#211d25"
                   strokeWidth="3"
                   strokeLinejoin="round"
                 />
@@ -195,7 +195,7 @@ export default function Mascot({ mood }: { mood: MascotMood }) {
             {mood === 'bored' && (
               <path
                 d="M67 125h26"
-                stroke="#0a0b10"
+                stroke="#211d25"
                 strokeWidth="4"
                 strokeLinecap="round"
                 fill="none"
@@ -204,7 +204,7 @@ export default function Mascot({ mood }: { mood: MascotMood }) {
             {mood === 'ok' && (
               <path
                 d="M62 121q18 12 36 0"
-                stroke="#0a0b10"
+                stroke="#211d25"
                 strokeWidth="4"
                 strokeLinecap="round"
                 fill="none"
@@ -214,8 +214,8 @@ export default function Mascot({ mood }: { mood: MascotMood }) {
               <>
                 <path
                   d="M60 117q20 28 40 0z"
-                  fill="#0a0b10"
-                  stroke="#0a0b10"
+                  fill="#211d25"
+                  stroke="#211d25"
                   strokeWidth="3"
                   strokeLinejoin="round"
                 />

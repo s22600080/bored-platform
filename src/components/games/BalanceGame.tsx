@@ -117,15 +117,15 @@ export default function BalanceGame() {
   const countA = picks.filter((p) => p.choice === 'A').length;
 
   return (
-    <section className="mx-auto max-w-2xl space-y-6 pop rounded-2xl bg-slate-900 p-6 text-slate-100">
-      <header className="flex items-center justify-between">
+    <section className="mx-auto max-w-2xl space-y-6 pop rounded-3xl bg-slate-900 p-4 sm:p-6 text-slate-100">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold">극단 밸런스 게임</h2>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#514759]">
             둘 중 덜 최악이거나 더 끌리는 쪽을 고르세요.
           </p>
         </div>
-        <span className="rounded-full bg-slate-900 px-3 py-1 font-mono text-xs text-slate-300 border border-slate-800">
+        <span className="rounded-full bg-[#ede8ff] px-3 py-1 font-mono text-xs text-[#514759] border border-ink">
           {Math.min(index + 1, BALANCE_QUESTIONS.length)} /{' '}
           {BALANCE_QUESTIONS.length}
         </span>

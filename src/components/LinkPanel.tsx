@@ -19,7 +19,7 @@ export default function LinkPanel() {
   return (
     <section
       ref={box}
-      className="link surface space-y-3 rounded-2xl border-sky-400/30 p-5 text-sm leading-relaxed text-slate-300 empty:hidden"
+      className="link surface space-y-3 rounded-2xl border-ink p-5 text-sm leading-relaxed text-[#514759] empty:hidden"
     />
   );
 }

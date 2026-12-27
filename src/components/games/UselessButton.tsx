@@ -73,15 +73,15 @@ export default function UselessButton() {
   const progressPct = Math.round((step / MAX_STEP) * 100);
 
   return (
-    <section className="mx-auto max-w-2xl space-y-6 pop rounded-2xl bg-slate-900 p-6 text-slate-100">
-      <header className="flex items-center justify-between">
+    <section className="mx-auto max-w-2xl space-y-6 pop rounded-3xl bg-slate-900 p-4 sm:p-6 text-slate-100">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="text-xs font-mono text-fuchsia-400">
+          <span className="text-xs font-mono text-[#5935ad]">
             STEP {step} / {MAX_STEP}
           </span>
           <h2 className="mt-0.5 text-xl font-bold">의미 없는 버튼 100단계</h2>
         </div>
-        <span className="rounded-full bg-slate-900 px-3 py-1 font-mono text-xs text-slate-300 border border-slate-800">
+        <span className="rounded-full bg-[#ede8ff] px-3 py-1 font-mono text-xs text-[#514759] border border-ink">
           진행률 {progressPct}%
         </span>
       </header>

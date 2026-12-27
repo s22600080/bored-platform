@@ -45,10 +45,10 @@ export default function RootLayout({
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script src="/link.js" />
       </head>
-      <body className="min-h-screen overflow-x-hidden bg-slate-950 text-slate-100 antialiased selection:bg-amber-400/30 selection:text-amber-200">
+      <body className="min-h-screen overflow-x-hidden bg-paper text-ink antialiased selection:bg-limepop selection:text-ink">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-amber-400 focus:px-4 py-2 focus:text-sm focus:font-bold focus:text-slate-950 focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-limepop focus:px-4 py-2 focus:text-sm focus:font-bold focus:text-ink focus:shadow-lg"
         >
           본문 바로가기
         </a>

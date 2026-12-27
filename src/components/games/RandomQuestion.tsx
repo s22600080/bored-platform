@@ -248,15 +248,15 @@ export default function RandomQuestion() {
   };
 
   return (
-    <section className="mx-auto max-w-2xl space-y-5 pop rounded-2xl bg-slate-900 p-6 text-slate-100">
+    <section className="mx-auto max-w-2xl space-y-5 pop rounded-3xl bg-slate-900 p-4 sm:p-6 text-slate-100">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold">랜덤 질문 카드</h2>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#514759]">
             심심할 때 가볍게 꺼내 보는 질문 카드입니다.
           </p>
         </div>
-        <span className="rounded-full border border-slate-800 bg-slate-900 px-3 py-1 font-mono text-xs text-slate-300">
+        <span className="rounded-full border border-ink bg-[#ede8ff] px-3 py-1 font-mono text-xs text-[#514759]">
           뽑은 카드: {drawnCount}장
         </span>
       </header>
