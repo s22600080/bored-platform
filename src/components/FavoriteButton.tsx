@@ -11,13 +11,23 @@ export default function FavoriteButton({ slug }: { slug: string }) {
       type="button"
       aria-pressed={isFav}
       onClick={() => toggleFavorite(slug)}
-      className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+      className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
         isFav
-          ? 'border-amber-400/60 bg-amber-950/40 text-amber-200'
-          : 'border-slate-700 bg-slate-950 text-slate-300 hover:bg-slate-800'
+          ? 'border-amber-400/45 bg-amber-400/15 text-amber-300'
+          : 'border-white/10 bg-slate-900/90 text-slate-300 hover:border-white/25 hover:text-white'
       }`}
     >
-      {isFav ? '★ 즐겨찾기됨' : '☆ 즐겨찾기'}
+      <svg
+        viewBox="0 0 24 24"
+        className="h-4 w-4"
+        fill={isFav ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth="2"
+        aria-hidden="true"
+      >
+        <path d="m12 3 2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6L3.3 9.4l6-.9z" />
+      </svg>
+      <span>{isFav ? '즐겨찾기됨' : '즐겨찾기'}</span>
     </button>
   );
 }

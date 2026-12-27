@@ -39,9 +39,15 @@ export function pickWeightedContent(
 
 interface EscapeButtonProps {
   pool: ContentItem[];
+  compact?: boolean;
+  label?: string;
 }
 
-export default function EscapeButton({ pool }: EscapeButtonProps) {
+export default function EscapeButton({
+  pool,
+  compact = false,
+  label = '심심함 탈출 버튼',
+}: EscapeButtonProps) {
   const router = useRouter();
   const { recentLogs, visitedCategories } = useUserProgress();
   const [lastTitle, setLastTitle] = useState<string | null>(null);
@@ -69,22 +75,52 @@ export default function EscapeButton({ pool }: EscapeButtonProps) {
     timer.current = window.setTimeout(() => router.push(`/play/${picked.slug}`), 380);
   };
 
-  return (
-    <div className="flex w-full max-w-xs flex-col items-center gap-3">
+  if (compact) {
+    return (
       <button
         ref={buttonRef}
         type="button"
         data-nofx
         disabled={going}
         onClick={handleClick}
-        className="pop-btn font-display w-full rounded-2xl bg-amber-400 px-8 py-4 text-2xl text-slate-950 [--sh:#c98f00]"
+        className="pop-btn inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-amber-400 px-4 py-2 text-xs font-bold text-slate-950 [--sh:#b88200]"
       >
-        심심함 탈출 버튼
+        <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+        </svg>
+        <span>{lastTitle ? `→ ${lastTitle}` : label}</span>
       </button>
-      <span className="text-center text-xs text-slate-300" aria-live="polite">
+    );
+  }
+
+  return (
+    <div className="flex w-full flex-col gap-2.5 sm:max-w-sm">
+      <button
+        ref={buttonRef}
+        type="button"
+        data-nofx
+        disabled={going}
+        onClick={handleClick}
+        className="pop-btn group flex min-h-14 w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-b from-amber-300 to-amber-400 px-7 py-3.5 text-lg font-extrabold text-slate-950 [--sh:#b88200]"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          className="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:rotate-12"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M13 2 3 14h9l-1 8 10-12h-9z" />
+        </svg>
+        <span>{label}</span>
+      </button>
+      <span className="text-xs text-slate-400" aria-live="polite">
         {lastTitle
-          ? `갑니다! → ${lastTitle}`
-          : '안 해본 카테고리와 최근에 안 한 활동을 우선 추천'}
+          ? `출발합니다 → ${lastTitle}`
+          : '안 해본 카테고리와 최근에 안 한 활동을 우선 골라 바로 열어요'}
       </span>
     </div>
   );

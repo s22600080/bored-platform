@@ -41,14 +41,14 @@ export function Shell({
 }) {
   const shown = (stats ?? []).filter(Boolean) as string[];
   return (
-    <section className="pop mx-auto max-w-2xl space-y-5 rounded-2xl bg-slate-900 p-4 text-slate-100 sm:p-6">
-      <header className="space-y-2">
-        <h2 className="text-xl text-white">{title}</h2>
+    <section className="pop mx-auto max-w-2xl space-y-5 rounded-3xl p-4 text-slate-100 sm:p-6">
+      <header className="space-y-2.5 border-b border-white/[0.06] pb-4">
+        <h2 className="text-lg font-extrabold text-white sm:text-xl">{title}</h2>
         {hint && <p className="text-sm leading-relaxed text-slate-300">{hint}</p>}
         {shown.length > 0 && (
           <div className="flex flex-wrap gap-2 text-xs">
             {shown.map((s) => (
-              <span key={s} className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-100">
+              <span key={s} className="rounded-xl border border-white/[0.08] bg-slate-950/90 px-3 py-1.5 font-mono text-slate-100">
                 {s}
               </span>
             ))}
@@ -61,10 +61,10 @@ export function Shell({
 }
 
 const KINDS = {
-  main: 'pop-btn bg-amber-400 text-slate-950 hover:bg-amber-300 font-bold',
-  act: 'pop-btn bg-sky-400 text-slate-950 [--sh:#cc2a66] font-bold',
-  sub: 'border-2 border-slate-600 bg-slate-950 text-slate-100 hover:border-slate-400 font-semibold',
-  on: 'border-2 border-[var(--c)] bg-slate-800 text-white font-bold',
+  main: 'pop-btn bg-amber-400 text-slate-950 hover:bg-amber-300 [--sh:#b88200] font-bold',
+  act: 'pop-btn bg-sky-400 text-slate-950 hover:bg-sky-300 [--sh:#0284c7] font-bold',
+  sub: 'border border-white/15 bg-slate-950/90 text-slate-100 hover:border-white/30 hover:bg-slate-800/90 font-semibold',
+  on: 'border border-[var(--c)] bg-[var(--c-soft)] text-white font-bold',
 };
 export function Btn({
   kind = 'sub',
@@ -83,7 +83,7 @@ export function Row({ children, className = '' }: { children: React.ReactNode; c
   return <div className={`flex flex-wrap items-center gap-2 ${className}`}>{children}</div>;
 }
 export function Box({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <div className={`rounded-xl border border-slate-700 bg-slate-950/70 p-4 text-sm leading-relaxed ${className}`}>{children}</div>;
+  return <div className={`rounded-2xl border border-white/[0.08] bg-slate-950/75 p-4 text-sm leading-relaxed ${className}`}>{children}</div>;
 }
 /** 결과·안내 문구: 바뀌면 화면낭독기가 읽는다 */
 export function Say({ children, className = '' }: { children: React.ReactNode; className?: string }) {
@@ -94,7 +94,7 @@ export function Say({ children, className = '' }: { children: React.ReactNode; c
   );
 }
 export const field =
-  'min-h-11 w-full rounded-xl border-2 border-slate-600 bg-slate-950 px-3 py-2 text-base text-slate-100 placeholder:text-slate-500';
+  'min-h-11 w-full rounded-xl border border-white/15 bg-slate-950/90 px-3.5 py-2 text-base text-slate-100 placeholder:text-slate-500 focus:border-amber-400/70 focus:outline-none';
 
 export function Bar({ value, max = 100, label, color = 'var(--c)' }: { value: number; max?: number; label: string; color?: string }) {
   const pct = Math.max(0, Math.min(100, (value / max) * 100));
@@ -104,7 +104,7 @@ export function Bar({ value, max = 100, label, color = 'var(--c)' }: { value: nu
         <span>{label}</span>
         <span className="font-mono">{Math.round(value).toLocaleString('ko-KR')}</span>
       </div>
-      <div className="h-2.5 overflow-hidden rounded-full bg-slate-950">
+      <div className="h-2.5 overflow-hidden rounded-full border border-white/[0.06] bg-slate-950">
         <div className="h-full rounded-full transition-[width] duration-300" style={{ width: `${pct}%`, background: color }} />
       </div>
     </div>
@@ -295,7 +295,7 @@ export function Stage({
       role="img"
       aria-label={label}
       data-stage
-      className={`mx-auto block w-full touch-none rounded-xl border-2 border-slate-700 bg-slate-950 ${className}`}
+      className={`mx-auto block w-full touch-none rounded-2xl border border-white/12 bg-slate-950 shadow-[inset_0_0_24px_rgba(0,0,0,0.65)] ${className}`}
       style={{ aspectRatio: `${w} / ${h}`, maxWidth: w * 1.4 }}
     />
   );

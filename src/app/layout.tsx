@@ -28,7 +28,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#0f0c24',
+  themeColor: '#0a0b10',
 };
 
 export default function RootLayout({
@@ -45,16 +45,16 @@ export default function RootLayout({
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script src="/link.js" />
       </head>
-      <body className="min-h-screen overflow-x-hidden bg-slate-950 text-slate-100 antialiased">
+      <body className="min-h-screen overflow-x-hidden bg-slate-950 text-slate-100 antialiased selection:bg-amber-400/30 selection:text-amber-200">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-amber-400 focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-slate-950"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-amber-400 focus:px-4 py-2 focus:text-sm focus:font-bold focus:text-slate-950 focus:shadow-lg"
         >
           본문 바로가기
         </a>
         <Navbar />
         {/* 모바일에서는 하단 탭 바 높이만큼 비워 둔다 */}
-        <div id="main" className="pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
+        <div id="main" className="pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-10">
           {children}
         </div>
         <ServiceWorkerRegister />

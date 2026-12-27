@@ -16,5 +16,10 @@ export default function LinkPanel() {
     window.addEventListener('link', again);
     return () => window.removeEventListener('link', again);
   }, []);
-  return <section ref={box} className="link space-y-3 rounded-2xl border-2 border-sky-400 bg-slate-900 p-5 text-sm leading-relaxed text-slate-300 empty:hidden" />;
+  return (
+    <section
+      ref={box}
+      className="link surface space-y-3 rounded-2xl border-sky-400/30 p-5 text-sm leading-relaxed text-slate-300 empty:hidden"
+    />
+  );
 }
