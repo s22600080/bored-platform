@@ -186,22 +186,22 @@ export default function ExplorePage() {
   );
 
   return (
-    <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 text-slate-100 sm:py-8">
+    <main className="paper-page mx-auto max-w-[1200px] space-y-6 px-5 py-7 text-ink sm:px-8 sm:py-10 lg:px-10">
       {/* 상단 라이브러리 헤더 */}
-      <header className="surface rounded-3xl p-5 sm:p-7">
+      <header className="rounded-[18px] border-2 border-ink bg-[#ede8ff] p-5 shadow-[4px_4px_0_#211d25] sm:p-7">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-xs font-bold tracking-wider text-sky-400 uppercase">
+            <p className="font-mono text-xs font-bold tracking-widest text-[#5935ad] uppercase">
               ARCADE CATALOG · {CONTENTS.length} ITEMS
             </p>
-            <h1 className="text-2xl font-extrabold text-white sm:text-3xl">
-              콘텐츠 탐색
+            <h1 className="text-3xl font-black text-ink sm:text-5xl">
+              놀거리 탐색
             </h1>
-            <p className="text-xs text-slate-400 sm:text-sm">
+            <p className="text-sm text-[#494154]">
               {readyCount === CONTENTS.length
                 ? `${CONTENTS.length}개 모두 무료로 바로 즐길 수 있어요`
                 : `전체 ${CONTENTS.length}개 중 ${readyCount}개를 바로 할 수 있어요`}{' '}
-              · 현재 <strong className="text-slate-200">{filteredContents.length}개</strong> 표시 중
+              · 현재 <strong className="text-ink">{filteredContents.length}개</strong> 표시 중
             </p>
           </div>
 
@@ -217,10 +217,10 @@ export default function ExplorePage() {
               <button
                 type="button"
                 onClick={() => setIncludeComingSoon((prev) => !prev)}
-                className={`min-h-10 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                className={`min-h-11 rounded-md border px-3.5 py-2 text-sm font-semibold transition ${
                   includeComingSoon
-                    ? 'border-amber-400/50 bg-amber-400/15 text-amber-200'
-                    : 'border-emerald-400/40 bg-emerald-400/10 text-emerald-300'
+                    ? 'border-ink bg-ink text-paper'
+                    : 'border-ink bg-paper text-ink hover:bg-white'
                 }`}
               >
                 {includeComingSoon
@@ -236,7 +236,7 @@ export default function ExplorePage() {
           <div className="relative flex-1">
             <svg
               viewBox="0 0 24 24"
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#494154]"
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
@@ -249,15 +249,16 @@ export default function ExplorePage() {
               type="search"
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
-              placeholder="제목, 설명, 키워드 검색 (예: 섯다, 오목, 추리, 스도쿠)"
-              className="min-h-11 w-full rounded-2xl border border-white/10 bg-slate-950/90 py-2.5 pr-10 pl-10 text-sm text-white placeholder-slate-500 transition focus:border-sky-400/70 focus:outline-none"
+              aria-label="놀거리 검색"
+            placeholder="제목, 설명, 키워드 검색 (예: 오목, 추리, 스도쿠)"
+              className="min-h-11 w-full rounded-md border border-ink bg-paper py-2.5 pr-12 pl-10 text-sm text-ink placeholder:text-[#65566f]"
             />
             {keyword && (
               <button
                 type="button"
                 onClick={() => setKeyword('')}
                 aria-label="검색어 지우기"
-                className="absolute top-1/2 right-2.5 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white"
+                className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center rounded-md text-ink hover:bg-[#dfd0ff]"
               >
                 ×
               </button>
@@ -269,10 +270,10 @@ export default function ExplorePage() {
               type="button"
               aria-expanded={filtersOpen}
               onClick={() => setFiltersOpen((prev) => !prev)}
-              className={`inline-flex min-h-11 items-center gap-2 rounded-2xl border px-4 py-2 text-xs font-bold transition ${
+              className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 py-2 text-sm font-bold transition ${
                 filtersOpen || advancedFilterCount > 0
-                  ? 'border-sky-400/50 bg-sky-400/15 text-sky-300'
-                  : 'border-white/10 bg-slate-950/80 text-slate-300 hover:border-white/25 hover:text-white'
+                  ? 'border-ink bg-ink text-paper'
+                  : 'border-ink bg-paper text-ink hover:bg-white'
               }`}
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -280,7 +281,7 @@ export default function ExplorePage() {
               </svg>
               <span>세부 필터</span>
               {advancedFilterCount > 0 && (
-                <span className="rounded-full bg-sky-400 px-1.5 py-0.5 font-mono text-[10px] leading-none font-bold text-slate-950">
+                <span className="rounded-full bg-limepop px-1.5 py-0.5 font-mono text-xs leading-none font-bold text-ink">
                   {advancedFilterCount}
                 </span>
               )}
@@ -290,7 +291,7 @@ export default function ExplorePage() {
               <button
                 type="button"
                 onClick={resetAllFilters}
-                className="min-h-11 rounded-2xl border border-white/10 bg-slate-950/80 px-3.5 py-2 text-xs font-semibold text-slate-300 transition hover:border-white/25 hover:text-white"
+                className="min-h-11 rounded-md border border-ink bg-paper px-3.5 py-2 text-sm font-semibold text-ink transition hover:bg-white"
               >
                 초기화
               </button>
@@ -310,24 +311,24 @@ export default function ExplorePage() {
                 aria-pressed={active}
                 data-cat={isAll ? undefined : categoryColor(cat)}
                 onClick={() => setSelectedCategory(cat)}
-                className={`inline-flex min-h-9 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-semibold transition ${
                   active
                     ? isAll
-                      ? 'bg-white text-slate-950 shadow-sm'
-                      : 'bg-[var(--c)] text-slate-950 shadow-sm'
-                    : 'border border-white/[0.08] bg-slate-950/60 text-slate-300 hover:border-white/20 hover:text-white'
+                      ? 'border-ink bg-ink text-paper'
+                      : 'border-ink bg-ink text-paper'
+                    : 'border-ink bg-paper text-ink hover:bg-white'
                 }`}
               >
                 {!isAll && (
                   <CategoryIcon
                     category={cat}
-                    className={`h-3.5 w-3.5 ${active ? 'text-slate-950' : 'text-[var(--c)]'}`}
+                    className="size-4"
                   />
                 )}
                 <span>{isAll ? '전체' : shortCategory(cat)}</span>
                 <span
-                  className={`font-mono text-[10px] ${
-                    active ? 'text-slate-950/70' : 'text-slate-500'
+                  className={`font-mono text-xs ${
+                    active ? 'text-paper' : 'text-[#494154]'
                   }`}
                 >
                   {categoryCountMap[cat]}
@@ -339,10 +340,10 @@ export default function ExplorePage() {
 
         {/* 접이식 세부 필터 패널 (시간 / 결과물 / 활동 성격) */}
         {filtersOpen && (
-          <div className="mt-4 grid gap-4 rounded-2xl border border-white/[0.08] bg-slate-950/70 p-4 md:grid-cols-3">
+          <div className="mt-4 grid gap-4 rounded-md border border-ink bg-[#fffdf6] p-4 md:grid-cols-3">
             {CONTENTS.some((c) => c.cost !== '무료') && (
               <div className="space-y-2">
-                <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+                <h2 className="text-sm font-bold text-ink">
                   비용 기준
                 </h2>
                 <div className="flex flex-wrap gap-1.5">
@@ -351,14 +352,15 @@ export default function ExplorePage() {
                     return (
                       <button
                         key={cost}
+                        aria-pressed={active}
                         type="button"
                         onClick={() =>
                           setSelectedCosts((prev) => toggleInArray(prev, cost))
                         }
-                        className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                        className={`min-h-11 rounded-md border border-ink px-2.5 py-1.5 text-sm font-semibold transition ${
                           active
-                            ? 'bg-amber-400 text-slate-950'
-                            : 'border border-white/[0.08] bg-slate-900 text-slate-300 hover:border-white/20'
+                            ? 'bg-ink text-paper'
+                            : 'bg-paper text-ink hover:bg-[#ede8ff]'
                         }`}
                       >
                         {cost}
@@ -370,7 +372,7 @@ export default function ExplorePage() {
             )}
 
             <div className="space-y-2">
-              <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+              <h2 className="text-sm font-bold text-ink">
                 소요 시간
               </h2>
               <div className="flex flex-wrap gap-1.5">
@@ -379,14 +381,15 @@ export default function ExplorePage() {
                   return (
                     <button
                       key={dur}
+                      aria-pressed={active}
                       type="button"
                       onClick={() =>
                         setSelectedDurations((prev) => toggleInArray(prev, dur))
                       }
-                      className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                      className={`min-h-11 rounded-md border border-ink px-2.5 py-1.5 text-sm font-semibold transition ${
                         active
-                          ? 'bg-sky-400 text-slate-950'
-                          : 'border border-white/[0.08] bg-slate-900 text-slate-300 hover:border-white/20'
+                          ? 'bg-ink text-paper'
+                          : 'bg-paper text-ink hover:bg-[#ede8ff]'
                       }`}
                     >
                       {dur}
@@ -397,7 +400,7 @@ export default function ExplorePage() {
             </div>
 
             <div className="space-y-2">
-              <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+              <h2 className="text-sm font-bold text-ink">
                 결과물 (모두 포함)
               </h2>
               <div className="flex flex-wrap gap-1.5">
@@ -406,14 +409,15 @@ export default function ExplorePage() {
                   return (
                     <button
                       key={out}
+                      aria-pressed={active}
                       type="button"
                       onClick={() =>
                         setSelectedOutputs((prev) => toggleInArray(prev, out))
                       }
-                      className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                      className={`min-h-11 rounded-md border border-ink px-2.5 py-1.5 text-sm font-semibold transition ${
                         active
-                          ? 'bg-emerald-400 text-slate-950'
-                          : 'border border-white/[0.08] bg-slate-900 text-slate-300 hover:border-white/20'
+                          ? 'bg-ink text-paper'
+                          : 'bg-paper text-ink hover:bg-[#ede8ff]'
                       }`}
                     >
                       {out}
@@ -424,7 +428,7 @@ export default function ExplorePage() {
             </div>
 
             <div className="space-y-2">
-              <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+              <h2 className="text-sm font-bold text-ink">
                 활동 성격 (모두 포함)
               </h2>
               <div className="flex flex-wrap gap-1.5">
@@ -433,14 +437,15 @@ export default function ExplorePage() {
                   return (
                     <button
                       key={st}
+                      aria-pressed={active}
                       type="button"
                       onClick={() =>
                         setSelectedStyles((prev) => toggleInArray(prev, st))
                       }
-                      className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                      className={`min-h-11 rounded-md border border-ink px-2.5 py-1.5 text-sm font-semibold transition ${
                         active
-                          ? 'bg-amber-400 text-slate-950'
-                          : 'border border-white/[0.08] bg-slate-900 text-slate-300 hover:border-white/20'
+                          ? 'bg-ink text-paper'
+                          : 'bg-paper text-ink hover:bg-[#ede8ff]'
                       }`}
                     >
                       {st}
@@ -455,17 +460,17 @@ export default function ExplorePage() {
 
       {/* 카탈로그 그리드 */}
       {filteredContents.length === 0 ? (
-        <div className="surface rounded-3xl p-12 text-center">
-          <p className="text-base font-bold text-white">
+        <div className="rounded-xl border border-ink bg-[#fffdf6] p-8 text-center">
+          <p className="text-base font-bold text-ink">
             조건에 맞는 콘텐츠를 찾지 못했어요.
           </p>
-          <p className="mt-1.5 text-xs text-slate-400">
+          <p className="mt-1.5 text-sm text-[#494154]">
             검색어를 조금 줄이거나 세부 필터를 해제해 보세요.
           </p>
           <button
             type="button"
             onClick={resetAllFilters}
-            className="pop-btn mt-5 rounded-xl bg-sky-400 px-5 py-2.5 text-xs font-bold text-slate-950 [--sh:#0284c7]"
+            className="mt-5 min-h-11 rounded-md border border-ink bg-limepop px-5 py-2.5 text-sm font-bold text-ink"
           >
             모든 필터 초기화
           </button>

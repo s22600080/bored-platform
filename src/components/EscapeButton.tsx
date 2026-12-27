@@ -83,7 +83,7 @@ export default function EscapeButton({
         data-nofx
         disabled={going}
         onClick={handleClick}
-        className="pop-btn inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-amber-400 px-4 py-2 text-xs font-bold text-slate-950 [--sh:#b88200]"
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-ink bg-limepop px-4 py-2 text-sm font-bold text-ink shadow-[2px_2px_0_#211d25] hover:bg-[#e6ff9f]"
       >
         <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
