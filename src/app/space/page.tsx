@@ -193,7 +193,7 @@ export default function SpacePage() {
   const unlockedTrophyCount = trophies.filter((t) => t.unlocked).length;
 
   return (
-    <main className="mx-auto max-w-5xl space-y-8 px-4 py-6 text-slate-100 sm:py-8">
+    <main className="app-page mx-auto max-w-5xl space-y-8 px-4 py-6 text-ink sm:py-8">
       {/* 가상 공간 쇼룸 헤더 */}
       <section
         className={`relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br ${activeTheme.gradientClass} p-6 shadow-[0_20px_50px_-24px_rgba(0,0,0,0.85)] sm:p-8`}
