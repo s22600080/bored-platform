@@ -80,7 +80,7 @@ export default function HistoryPage() {
   const totalPlays = recentLogs.reduce((sum, item) => sum + item.count, 0);
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 px-4 py-6 text-slate-100 sm:py-8">
+    <main className="app-page mx-auto max-w-4xl space-y-6 px-4 py-6 text-ink sm:py-8">
       <header className="surface rounded-3xl p-6 sm:p-7">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
