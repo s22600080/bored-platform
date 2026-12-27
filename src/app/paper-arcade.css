@@ -25,67 +25,67 @@ body {
   max-width: 1200px;
   padding: 2rem clamp(1rem, 3vw, 2.5rem);
 }
-.app-page .surface,
-.app-page article.surface,
-.app-page section.surface {
+.app-page > :not(.game-stage) .surface,
+.app-page > :not(.game-stage) article.surface,
+.app-page > :not(.game-stage) section.surface {
   color: var(--bored-ink) !important;
   background: var(--bored-card) !important;
   border: 1.5px solid var(--bored-ink) !important;
   border-radius: 18px !important;
   box-shadow: 3px 3px 0 var(--bored-ink) !important;
 }
-.app-page [class*="bg-slate-950"],
-.app-page [class*="bg-slate-900"],
-.app-page [class*="bg-slate-800"] {
+.app-page > :not(.game-stage) [class*="bg-slate-950"],
+.app-page > :not(.game-stage) [class*="bg-slate-900"],
+.app-page > :not(.game-stage) [class*="bg-slate-800"] {
   background-color: var(--bored-lilac) !important;
   color: var(--bored-ink) !important;
 }
-.app-page [class*="text-white"],
-.app-page [class*="text-slate-100"],
-.app-page [class*="text-slate-200"],
-.app-page [class*="text-slate-300"],
-.app-page [class*="text-slate-400"] {
+.app-page > :not(.game-stage) [class*="text-white"],
+.app-page > :not(.game-stage) [class*="text-slate-100"],
+.app-page > :not(.game-stage) [class*="text-slate-200"],
+.app-page > :not(.game-stage) [class*="text-slate-300"],
+.app-page > :not(.game-stage) [class*="text-slate-400"] {
   color: var(--bored-ink) !important;
 }
-.app-page [class*="text-slate-500"],
-.app-page [class*="text-slate-600"] { color: var(--bored-muted) !important; }
-.app-page [class*="border-white/"] { border-color: var(--bored-line) !important; }
-.app-page [class*="from-cyan-950"],
-.app-page [class*="from-amber-950"],
-.app-page [class*="from-indigo-950"] {
+.app-page > :not(.game-stage) [class*="text-slate-500"],
+.app-page > :not(.game-stage) [class*="text-slate-600"] { color: var(--bored-muted) !important; }
+.app-page > :not(.game-stage) [class*="border-white/"] { border-color: var(--bored-line) !important; }
+.app-page > :not(.game-stage) [class*="from-cyan-950"],
+.app-page > :not(.game-stage) [class*="from-amber-950"],
+.app-page > :not(.game-stage) [class*="from-indigo-950"] {
   background-image: linear-gradient(125deg, #ede8ff 0%, #faf7ed 58%, #e6f3c8 100%) !important;
   border: 1.5px solid var(--bored-ink) !important;
   box-shadow: 4px 4px 0 var(--bored-ink) !important;
 }
-.app-page [class*="bg-amber-400"],
-.app-page [class*="bg-sky-400"],
-.app-page [class*="bg-emerald-400"] {
+.app-page > :not(.game-stage) [class*="bg-amber-400"],
+.app-page > :not(.game-stage) [class*="bg-sky-400"],
+.app-page > :not(.game-stage) [class*="bg-emerald-400"] {
   color: var(--bored-ink) !important;
 }
-.app-page [class*="text-amber-"],
-.app-page [class*="text-sky-"],
-.app-page [class*="text-emerald-"] { color: var(--bored-purple) !important; }
-.app-page [class*="border-amber-"],
-.app-page [class*="border-sky-"],
-.app-page [class*="border-emerald-"] { border-color: rgba(89,53,173,.35) !important; }
-.app-page input,
-.app-page textarea,
-.app-page select {
+.app-page > :not(.game-stage) [class*="text-amber-"],
+.app-page > :not(.game-stage) [class*="text-sky-"],
+.app-page > :not(.game-stage) [class*="text-emerald-"] { color: var(--bored-purple) !important; }
+.app-page > :not(.game-stage) [class*="border-amber-"],
+.app-page > :not(.game-stage) [class*="border-sky-"],
+.app-page > :not(.game-stage) [class*="border-emerald-"] { border-color: rgba(89,53,173,.35) !important; }
+.app-page > :not(.game-stage) input,
+.app-page > :not(.game-stage) textarea,
+.app-page > :not(.game-stage) select {
   color: var(--bored-ink);
   background: var(--bored-card);
   border-color: var(--bored-ink);
 }
-.app-page input::placeholder,
-.app-page textarea::placeholder { color: #81778b; }
+.app-page > :not(.game-stage) input::placeholder,
+.app-page > :not(.game-stage) textarea::placeholder { color: #81778b; }
 .app-page button:not(.game-stage button),
 .app-page a:not(.game-stage a) { transition: transform .16s ease, background-color .16s ease, box-shadow .16s ease; }
-.app-page .pop-btn {
+.app-page > :not(.game-stage) .pop-btn {
   color: var(--bored-ink) !important;
   background: var(--bored-lime) !important;
   border: 1.5px solid var(--bored-ink) !important;
   box-shadow: 0 3px 0 #9bb64e !important;
 }
-.app-page .pop-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #9bb64e !important; }
+.app-page > :not(.game-stage) .pop-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #9bb64e !important; }
 .app-page .game-stage { color-scheme: dark; }
 .app-page .game-stage,
 .app-page .game-stage * { color-scheme: dark; }
@@ -93,7 +93,7 @@ body {
 .app-page > .game-stage { background: transparent; }
 @media (max-width: 640px) {
   #main > main.app-page { padding: 1.25rem 1rem; }
-  .app-page .surface { border-radius: 15px !important; }
+  .app-page > :not(.game-stage) .surface { border-radius: 15px !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   .app-page *, .app-page *::before, .app-page *::after { transition-duration: .01ms !important; }
