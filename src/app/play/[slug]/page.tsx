@@ -38,7 +38,7 @@ export default async function PlayPage({
   return (
     <main
       data-cat={categoryColor(item.category)}
-      className="mx-auto max-w-4xl space-y-5 px-4 py-5 text-slate-100 sm:space-y-6 sm:py-8"
+      className="app-page mx-auto max-w-4xl space-y-5 px-4 py-5 text-ink sm:space-y-6 sm:py-8"
     >
       {/* 상단 내비게이션 바 */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
