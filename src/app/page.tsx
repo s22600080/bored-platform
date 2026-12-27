@@ -4,16 +4,19 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useUserProgress, localDateKey } from '@/hooks/useUserProgress';
 import Mascot, { type MascotMood } from '@/components/Mascot';
-import { CONTENTS, type ContentItem } from '@/data/contents';
+import { CATEGORIES, CONTENTS, type ContentItem } from '@/data/contents';
 import EscapeButton from '@/components/EscapeButton';
 import { DailyCard } from '@/components/Daily';
 import ContentCard from '@/components/ContentCard';
+import { CategoryIcon, shortCategory } from '@/components/CategoryIcon';
+import { categoryColor } from '@/lib/categoryColor';
 
 type HomeContentItem = ContentItem;
 
 interface TimePreset {
   id: string;
   label: string;
+  shortTime: string;
   sublabel: string;
   durations: HomeContentItem['duration'][];
 }
@@ -21,66 +24,138 @@ interface TimePreset {
 const TIME_PRESETS: TimePreset[] = [
   {
     id: 'quick',
-    label: '그냥 잠깐 — 1~3분',
+    label: '잠깐 숨 돌리기',
+    shortTime: '1~3분',
     sublabel: '즉석 반응·짧은 카드·반사신경',
     durations: ['1분 이하', '1~5분'],
   },
   {
     id: 'play',
-    label: '재미있게 놀기 — 5~15분',
+    label: '재미있게 놀기',
+    shortTime: '5~15분',
     sublabel: '탐험·휴식·몰입형 흐름',
     durations: ['5~15분', '1~5분'],
   },
   {
     id: 'make',
-    label: '무언가 만들기 — 15~30분',
+    label: '무언가 만들기',
+    shortTime: '15~30분',
     sublabel: '창작·시뮬레이션 중심',
     durations: ['15~30분', '5~15분'],
   },
   {
     id: 'discover',
-    label: '새로운 것 발견하기 — 시간 제한 없음',
-    sublabel: '제한 없이 자유롭게 둘러보기',
+    label: '제한 없이 발견',
+    shortTime: '전체',
+    sublabel: '안 가본 영역 우선 추천',
     durations: ['1분 이하', '1~5분', '5~15분', '15~30분', '30분 이상'],
   },
 ];
 
-/** 110개 앞에서 고르다 지치지 않게, 지금 기분에 맞는 세 개만 보여 준다 */
-const MOODS: { label: string; slugs: string[] }[] = [
-  { label: '30초만', slugs: ['reaction-test', 'whack-a-mole', 'bubble-wrap'] },
-  { label: '머리 쓰기 싫어', slugs: ['zone-out', 'bubble-wrap', 'daily-fortune'] },
-  { label: '이기고 싶어', slugs: ['omok', 'connect-four', 'othello'] },
-  { label: '머리 쓰고 싶어', slugs: ['mini-sudoku', 'minesweeper-variant', 'infinite-scroll-quiz'] },
+/** 120개 앞에서 고르다 지치지 않게, 지금 기분에 맞는 세 개만 바로 열어 준다 */
+const MOODS: { label: string; tagline: string; slugs: string[] }[] = [
+  {
+    label: '30초만',
+    tagline: '바로 손맛 보는 초고속 3종',
+    slugs: ['reaction-test', 'whack-a-mole', 'bubble-wrap'],
+  },
+  {
+    label: '머리 쓰기 싫어',
+    tagline: '생각 비우고 톡톡 누르기',
+    slugs: ['zone-out', 'bubble-wrap', 'daily-fortune'],
+  },
+  {
+    label: '이기고 싶어',
+    tagline: '봇과 한 판 승부',
+    slugs: ['omok', 'connect-four', 'othello'],
+  },
+  {
+    label: '머리 쓰고 싶어',
+    tagline: '퍼즐과 추리로 두뇌 워밍업',
+    slugs: ['mini-sudoku', 'minesweeper-variant', 'infinite-scroll-quiz'],
+  },
 ];
 
 function PickThree() {
   const [mood, setMood] = useState(0);
+  const current = MOODS[mood];
+
   return (
-    <section aria-label="지금 기분에 맞는 세 가지" className="space-y-3">
-      <h2 className="text-xl font-bold text-white">지금 어떤 기분이에요?</h2>
-      <div className="flex flex-wrap gap-2">
-        {MOODS.map((m, i) => (
-          <button
-            key={m.label}
-            type="button"
-            aria-pressed={i === mood}
-            onClick={() => setMood(i)}
-            className={`min-h-11 rounded-full px-4 text-sm font-bold ${i === mood ? 'bg-amber-400 text-slate-950' : 'border-2 border-slate-700 bg-slate-900 text-slate-200'}`}
-          >
-            {m.label}
-          </button>
-        ))}
+    <section aria-label="지금 기분에 맞는 세 가지" className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-xs font-bold tracking-wider text-amber-300 uppercase">
+            QUICK PICK
+          </p>
+          <h2 className="mt-0.5 text-xl font-extrabold text-white sm:text-2xl">
+            지금 어떤 기분이에요?
+          </h2>
+        </div>
+        <p className="text-xs text-slate-400">
+          {current.tagline} · 기록은 이 기기에만 저장돼요
+        </p>
       </div>
-      <p className="text-xs text-slate-300">옆에 적힌 것은 한 번 하는 데 걸리는 시간이에요. 기록은 이 기기에만 남아요.</p>
-      <div className="grid gap-2 sm:grid-cols-3">
-        {MOODS[mood].slugs.map((slug) => {
+
+      {/* 세그먼트 기분 선택기 */}
+      <div className="flex flex-wrap gap-2">
+        {MOODS.map((m, i) => {
+          const active = i === mood;
+          return (
+            <button
+              key={m.label}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setMood(i)}
+              className={`min-h-10 rounded-xl px-4 py-2 text-xs font-bold transition-all sm:text-sm ${
+                active
+                  ? 'bg-amber-400 text-slate-950 shadow-[0_4px_16px_-4px_rgba(255,201,60,0.45)]'
+                  : 'border border-white/[0.08] bg-slate-900/80 text-slate-300 hover:border-white/20 hover:text-white'
+              }`}
+            >
+              {m.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        {current.slugs.map((slug) => {
           const item = CONTENTS.find((c) => c.slug === slug);
-          return item ? (
-            <Link key={slug} href={`/play/${slug}`} className="flex min-h-16 items-center justify-between gap-3 rounded-2xl border-2 border-slate-700 bg-slate-900 px-4 py-3 hover:border-sky-400">
-              <span className="font-bold text-white">{item.title}</span>
-              <span className="shrink-0 text-xs text-slate-300">{item.duration}</span>
+          if (!item) return null;
+          return (
+            <Link
+              key={slug}
+              href={`/play/${slug}`}
+              data-cat={categoryColor(item.category)}
+              className="pop pop-hover group flex flex-col justify-between gap-3 rounded-2xl p-4"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="cat-pill inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-bold">
+                  <CategoryIcon category={item.category} className="h-3 w-3" />
+                  <span>{shortCategory(item.category)}</span>
+                </span>
+                <span className="font-mono text-[11px] text-slate-400">
+                  {item.duration}
+                </span>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-base font-bold text-white transition-colors group-hover:text-[var(--c)]">
+                    {item.title}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="text-sm text-slate-500 transition-all group-hover:translate-x-0.5 group-hover:text-[var(--c)]"
+                  >
+                    →
+                  </span>
+                </div>
+                <p className="line-clamp-1 text-xs text-slate-400">
+                  {item.description}
+                </p>
+              </div>
             </Link>
-          ) : null;
+          );
         })}
       </div>
     </section>
@@ -148,28 +223,61 @@ export default function HomePage() {
       .slice(0, 4);
   }, [availablePool, recentLogs, visitedCategories]);
 
+  const categoryCounts = useMemo(
+    () =>
+      CATEGORIES.map((cat) => ({
+        name: cat,
+        count: CONTENTS.filter((c) => c.category === cat).length,
+        visited: hydrated && visitedCategories.includes(cat),
+      })),
+    [hydrated, visitedCategories]
+  );
+
   return (
-    <main className="mx-auto max-w-5xl space-y-8 px-4 py-6 sm:py-10 text-slate-100">
-      <PickThree />
-      <DailyCard />
+    <main className="mx-auto max-w-6xl space-y-10 px-4 py-6 text-slate-100 sm:py-10">
+      {/* 1. 히어로 스테이지: 왼쪽 헤드라인 + 심심함 HUD + 탈출 버튼 / 오른쪽 마스코트 쇼케이스 */}
+      <section className="surface relative overflow-hidden rounded-[2rem] p-6 sm:p-9 lg:p-10">
+        {/* 앰비언트 배경 광원 */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -left-16 h-64 w-64 rounded-full bg-amber-400/12 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -bottom-24 h-64 w-64 rounded-full bg-sky-400/12 blur-3xl"
+        />
 
-      {/* 히어로: 마스코트 + 심심함 지수 + 탈출 버튼 */}
-      <section className="relative overflow-hidden rounded-3xl border-2 border-amber-400 bg-slate-900 p-6 shadow-[6px_6px_0_0_#ffd23f] sm:p-8">
-        <div className="flex flex-col items-center gap-6 lg:flex-row lg:justify-between">
-          <div className="max-w-xl space-y-4 text-center lg:text-left">
-            <p className="text-xs font-bold tracking-widest text-amber-300 uppercase">
-              BORED?
-            </p>
-            <h1 className="text-4xl leading-tight text-white sm:text-5xl">
-              심심함을 재미로 바꾸는 공간
-            </h1>
-            <p className="text-sm leading-relaxed text-slate-300">
-              못 고르겠으면 아래 단추를 누르세요. 하나를 골라 바로 열어 줘요.
-            </p>
+        <div className="relative grid items-center gap-8 lg:grid-cols-[1.35fr_0.9fr]">
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-400/12 px-3 py-1 text-[11px] font-bold tracking-wider text-amber-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                {CONTENTS.length}종 무료 · 가입 없음
+              </span>
+              {hydrated && todayCount > 0 && (
+                <span className="rounded-full border border-emerald-400/30 bg-emerald-400/12 px-3 py-1 font-mono text-[11px] font-bold text-emerald-300">
+                  오늘 {todayCount}회 탈출 중
+                </span>
+              )}
+            </div>
 
-            <div className="space-y-1.5">
-              <div className="flex items-baseline justify-between gap-3 text-xs">
-                <span className="font-bold text-slate-100">지금 내 심심함 지수</span>
+            <div className="space-y-3">
+              <h1 className="font-display text-4xl leading-[1.15] text-white sm:text-5xl lg:text-[3.35rem]">
+                심심함을 재미로
+                <br />
+                <span className="bg-gradient-to-r from-amber-300 via-amber-400 to-sky-300 bg-clip-text text-transparent">
+                  바꾸는 공간
+                </span>
+              </h1>
+              <p className="max-w-lg text-sm leading-relaxed text-slate-300 sm:text-base">
+                1분짜리 엉뚱한 장난감부터 추리, 시뮬레이션, 봇 대결까지. 못 고르겠다면 아래 버튼만 눌러 바로 출발하세요.
+              </p>
+            </div>
+
+            {/* 심심함 지수 HUD */}
+            <div className="max-w-md space-y-2 rounded-2xl border border-white/[0.07] bg-slate-950/75 p-4">
+              <div className="flex items-center justify-between gap-3 text-xs">
+                <span className="font-bold text-slate-200">지금 내 심심함 지수</span>
                 <span className="font-mono font-bold text-amber-300">
                   {gauge}% · {moodText}
                 </span>
@@ -180,42 +288,118 @@ export default function HomePage() {
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={gauge}
-                className="h-3.5 w-full overflow-hidden rounded-full border-2 border-slate-950 bg-slate-950"
+                className="h-3 w-full overflow-hidden rounded-full border border-white/[0.07] bg-slate-900 p-0.5"
               >
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-sky-400 to-amber-400 transition-[width] duration-500"
+                  className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-sky-400 to-amber-400 transition-[width] duration-500"
                   style={{ width: `${gauge}%` }}
                 />
               </div>
               <p className="text-[11px] text-slate-400">
-                오늘 활동을 할수록 내려가요. 저를 콕 찔러 보세요.
+                오늘 활동을 즐길수록 지수가 내려가고 물음표 씨 표정이 밝아져요.
               </p>
+            </div>
+
+            <div className="flex flex-wrap items-start gap-4 pt-1">
+              <EscapeButton pool={availablePool} />
+              <Link
+                href="/explore"
+                className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl border border-white/12 bg-white/[0.04] px-5 py-3 text-sm font-bold text-slate-200 transition hover:border-white/25 hover:bg-white/[0.08] hover:text-white"
+              >
+                <span>전체 120종 둘러보기</span>
+                <span aria-hidden="true">→</span>
+              </Link>
             </div>
           </div>
 
-          <div className="flex w-full flex-col items-center gap-3 lg:w-auto">
+          {/* 오른쪽 마스코트 쇼케이스 */}
+          <div className="flex flex-col items-center justify-center rounded-3xl border border-white/[0.07] bg-slate-950/55 px-6 py-6 text-center">
             <Mascot mood={mood} />
-            <EscapeButton pool={availablePool} />
+            <p className="mt-2 text-xs font-semibold text-slate-300">
+              물음표 씨를 콕 찔러 보세요
+            </p>
+            <p className="mt-0.5 text-[11px] text-slate-500">
+              커서를 따라 눈이 움직여요
+            </p>
           </div>
         </div>
       </section>
 
-      {/* 고르다 지치지 않게 나머지는 접어 둔다 */}
-      <details className="group space-y-8 rounded-3xl border-2 border-slate-700 p-4">
-        <summary className="flex min-h-11 cursor-pointer items-center justify-between font-bold text-white">시간으로 고르기, 다른 추천 보기</summary>
-      {/* 시간별 빠른 선택 */}
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-white">지금 어떤 걸 하고 싶나요?</h2>
-          <Link
-            href="/explore"
-            className="text-xs font-semibold text-sky-400 hover:underline"
-          >
-            전체 필터 탐색 →
-          </Link>
+      {/* 2. 지금 기분에 맞는 세 가지 */}
+      <PickThree />
+
+      {/* 3. 벤토 2단: 오늘의 도전 + 7개 카테고리 지도 */}
+      <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
+        <DailyCard />
+
+        <section
+          aria-label="카테고리별 바로가기"
+          className="surface flex flex-col justify-between gap-4 rounded-3xl p-5 sm:p-6"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+                7 CATEGORIES
+              </p>
+              <h2 className="mt-0.5 text-lg font-extrabold text-white">
+                카테고리별 놀이터
+              </h2>
+            </div>
+            <Link
+              href="/explore"
+              className="text-xs font-semibold text-sky-400 hover:underline"
+            >
+              전체 탐색 →
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            {categoryCounts.map((cat) => (
+              <Link
+                key={cat.name}
+                href={`/explore?cat=${encodeURIComponent(cat.name)}`}
+                data-cat={categoryColor(cat.name)}
+                className="group flex items-center justify-between gap-2 rounded-xl border border-white/[0.07] bg-slate-950/70 px-3 py-2.5 transition hover:border-[var(--c-border)] hover:bg-slate-900"
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--c-soft)] text-[var(--c)]">
+                    <CategoryIcon category={cat.name} className="h-3.5 w-3.5" />
+                  </span>
+                  <span className="truncate text-xs font-semibold text-slate-200 group-hover:text-white">
+                    {shortCategory(cat.name)}
+                  </span>
+                </span>
+                <span className="shrink-0 font-mono text-[11px] text-slate-400">
+                  {cat.count}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      {/* 4. 시간대별 맞춤 추천 */}
+      <section className="space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold tracking-wider text-sky-400 uppercase">
+              TIME CURATION
+            </p>
+            <h2 className="mt-0.5 text-xl font-extrabold text-white sm:text-2xl">
+              지금 여유 시간에 딱 맞는 추천
+            </h2>
+          </div>
+          <div className="flex items-center gap-4 text-xs">
+            <Link href="/history" className="font-semibold text-slate-400 hover:text-white">
+              나의 기록
+            </Link>
+            <Link href="/explore" className="font-semibold text-sky-400 hover:underline">
+              전체 필터 탐색 →
+            </Link>
+          </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
           {TIME_PRESETS.map((preset) => {
             const isSelected = preset.id === selectedPresetId;
             return (
@@ -224,37 +408,28 @@ export default function HomePage() {
                 type="button"
                 onClick={() => setSelectedPresetId(preset.id)}
                 aria-pressed={isSelected}
-                className={`rounded-2xl border-2 p-4 text-left transition ${
+                className={`rounded-2xl border p-4 text-left transition-all ${
                   isSelected
-                    ? 'border-sky-400 bg-slate-900 shadow-[4px_4px_0_0_#ff6b9d]'
-                    : 'border-slate-800 bg-slate-900/40 hover:border-slate-700 hover:bg-slate-900/70'
+                    ? 'border-sky-400/60 bg-sky-400/12 shadow-[0_0_0_1px_rgba(56,189,248,0.2)]'
+                    : 'border-white/[0.07] bg-slate-900/60 hover:border-white/20 hover:bg-slate-900'
                 }`}
               >
-                <div className="text-sm font-bold text-white">{preset.label}</div>
-                <p className="mt-1 text-xs text-slate-400">{preset.sublabel}</p>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-bold text-white">{preset.label}</span>
+                  <span
+                    className={`rounded-md px-2 py-0.5 font-mono text-[11px] font-bold ${
+                      isSelected
+                        ? 'bg-sky-400 text-slate-950'
+                        : 'bg-slate-950 text-slate-400'
+                    }`}
+                  >
+                    {preset.shortTime}
+                  </span>
+                </div>
+                <p className="mt-1.5 text-xs text-slate-400">{preset.sublabel}</p>
               </button>
             );
           })}
-        </div>
-      </section>
-
-      {/* 오늘의 추천 */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-lg font-bold text-white">오늘의 추천</h2>
-            <p className="text-xs text-slate-400">
-              선택한 시간대({activePreset.label.split(' — ')[0]})와 방문 이력을 바탕으로 고른 활동입니다.
-            </p>
-          </div>
-          <div className="flex gap-3 text-xs">
-            <Link href="/history" className="text-slate-300 hover:text-white">
-              나의 기록
-            </Link>
-            <Link href="/explore" className="text-slate-300 hover:text-white">
-              전체 목록
-            </Link>
-          </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -273,7 +448,6 @@ export default function HomePage() {
           })}
         </div>
       </section>
-      </details>
     </main>
   );
 }

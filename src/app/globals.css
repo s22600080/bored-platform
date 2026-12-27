@@ -1,82 +1,122 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------ */
-/* BORED? 디자인 토큰                                                   */
-/* 잉크 바이올렛 바탕 + 레몬(브랜드) + 버블검 핑크(행동) + 민트(성공)      */
+/* BORED? 디자인 시스템 — Midnight Arcade & Tactile Toybox              */
+/* 깊은 옵시디언 캔버스 + 아케이드 골드 + 일렉트릭 스카이 + 민트          */
 /* ------------------------------------------------------------------ */
 @theme {
-  /* 무채색 슬레이트 대신 보라빛이 도는 어둠 */
-  --color-slate-50: #f8f6ff;
-  --color-slate-100: #efebff;
-  --color-slate-200: #ddd6f5;
-  --color-slate-300: #c4bbe8;
-  --color-slate-400: #a79dd6;
-  --color-slate-500: #837ab3;
-  --color-slate-600: #5f578c;
-  --color-slate-700: #403a66;
-  --color-slate-800: #2b2650;
-  --color-slate-900: #1b1736;
-  --color-slate-950: #0f0c24;
+  /* 깊은 옵시디언-슬레이트 스케일 (눈이 편안하고 게임 색감이 살아나는 어둠) */
+  --color-slate-50: #f8f9fd;
+  --color-slate-100: #eef1f9;
+  --color-slate-200: #d9deed;
+  --color-slate-300: #bcc2d8;
+  --color-slate-400: #939bb8;
+  --color-slate-500: #687091;
+  --color-slate-600: #414866;
+  --color-slate-700: #2a2f45;
+  --color-slate-800: #1b1e2e;
+  --color-slate-900: #12141f;
+  --color-slate-950: #0a0b10;
 
-  /* 레몬: 브랜드 대표색 */
-  --color-amber-200: #fff0a8;
-  --color-amber-300: #ffe36e;
-  --color-amber-400: #ffd23f;
-  --color-amber-500: #f4b400;
-  --color-amber-600: #c98f00;
+  /* 아케이드 골드: 브랜드 대표색 */
+  --color-amber-200: #ffefba;
+  --color-amber-300: #ffdd78;
+  --color-amber-400: #ffc93c;
+  --color-amber-500: #eab01e;
+  --color-amber-600: #b88200;
 
-  /* 버블검 핑크: 눌러야 하는 것, 현재 위치 */
-  --color-sky-200: #ffd0e0;
-  --color-sky-300: #ffa3c2;
-  --color-sky-400: #ff6b9d;
-  --color-sky-500: #f0407f;
-  --color-sky-600: #cc2a66;
+  /* 일렉트릭 스카이: 주요 행동, 포커스, 현재 위치 */
+  --color-sky-200: #bae6fd;
+  --color-sky-300: #7dd3fc;
+  --color-sky-400: #38bdf8;
+  --color-sky-500: #0ea5e9;
+  --color-sky-600: #0284c7;
 
-  /* 민트: 성공, 준비 완료 */
-  --color-emerald-300: #8cf0c4;
-  --color-emerald-400: #3ddc97;
-  --color-emerald-500: #22b87a;
+  /* 프레시 민트: 성공, 완료, 연속 기록 */
+  --color-emerald-300: #6ee7b7;
+  --color-emerald-400: #34d399;
+  --color-emerald-500: #10b981;
 
-  --font-display: "Black Han Sans", "Apple SD Gothic Neo", "Noto Sans KR",
-    "Malgun Gothic", system-ui, sans-serif;
+  --font-display: "Black Han Sans", "Pretendard Variable", "Pretendard",
+    "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
 }
 
 :root {
   color-scheme: dark;
-  --c: #ffd23f; /* 현재 카테고리 색 (data-cat이 바꾼다) */
+  --c: #ffc93c;
+  --c-soft: rgba(255, 201, 60, 0.13);
+  --c-border: rgba(255, 201, 60, 0.34);
 }
 
-/* 카테고리마다 자기 색: 어디에 있는지 색으로 알 수 있게 */
-[data-cat="lemon"] { --c: #ffd23f; }
-[data-cat="violet"] { --c: #b794ff; }
-[data-cat="cyan"] { --c: #4fd8ff; }
-[data-cat="pink"] { --c: #ff6b9d; }
-[data-cat="mint"] { --c: #3ddc97; }
-[data-cat="orange"] { --c: #ff9b4a; }
-[data-cat="red"] { --c: #ff7a6b; }
+/* 카테고리별 시그니처 컬러: 과하지 않으면서 영역이 한눈에 구분되게 */
+[data-cat="lemon"] {
+  --c: #ffc93c;
+  --c-soft: rgba(255, 201, 60, 0.13);
+  --c-border: rgba(255, 201, 60, 0.35);
+}
+[data-cat="violet"] {
+  --c: #a78bfa;
+  --c-soft: rgba(167, 139, 250, 0.14);
+  --c-border: rgba(167, 139, 250, 0.36);
+}
+[data-cat="cyan"] {
+  --c: #38bdf8;
+  --c-soft: rgba(56, 189, 248, 0.13);
+  --c-border: rgba(56, 189, 248, 0.35);
+}
+[data-cat="pink"] {
+  --c: #fb7185;
+  --c-soft: rgba(251, 113, 133, 0.14);
+  --c-border: rgba(251, 113, 133, 0.36);
+}
+[data-cat="mint"] {
+  --c: #34d399;
+  --c-soft: rgba(52, 211, 153, 0.13);
+  --c-border: rgba(52, 211, 153, 0.35);
+}
+[data-cat="orange"] {
+  --c: #fbbf24;
+  --c-soft: rgba(251, 191, 36, 0.13);
+  --c-border: rgba(251, 191, 36, 0.35);
+}
+[data-cat="red"] {
+  --c: #fb923c;
+  --c-soft: rgba(251, 146, 60, 0.14);
+  --c-border: rgba(251, 146, 60, 0.36);
+}
 
 html,
 body {
   word-break: keep-all;
   overflow-wrap: anywhere;
-  background: #0f0c24;
+  background: #0a0b10;
 }
 
 body {
-  font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR",
-    "Malgun Gothic", "Segoe UI", sans-serif;
-  /* 스티커 종이 같은 은은한 점 무늬 */
-  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-  background-size: 22px 22px;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", system-ui, sans-serif;
+  letter-spacing: -0.012em;
+  background-color: #0a0b10;
+  /* 은은한 마이크로 도트 패턴 + 상단 앰비언트 조명 */
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.085), transparent 65%),
+    radial-gradient(ellipse 55% 35% at 85% 5%, rgba(255, 201, 60, 0.06), transparent 60%),
+    radial-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+  background-attachment: fixed, fixed, scroll;
   overscroll-behavior-y: none;
 }
 
 h1,
 h2,
+h3 {
+  letter-spacing: -0.025em;
+}
+
 .font-display {
   font-family: var(--font-display);
   letter-spacing: -0.01em;
-  font-weight: 400; /* 디스플레이 폰트는 이미 굵다 */
+  font-weight: 400;
 }
 
 /* 앱처럼: 더블탭 확대·탭 깜빡임 제거 */
@@ -88,41 +128,84 @@ label {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* 키보드 초점이 항상 보이게 */
+/* 키보드 초점이 항상 선명하게 보이게 */
 :focus-visible {
-  outline: 3px solid #ffd23f;
+  outline: 2px solid #ffc93c;
   outline-offset: 3px;
 }
 
 /* ------------------------------------------------------------------ */
-/* 스티커 팝: 굵은 테두리 + 딱딱한 그림자                                  */
+/* 정밀 아케이드 베젤 & 촉각 키캡 버튼                                   */
 /* ------------------------------------------------------------------ */
+.surface {
+  background: linear-gradient(180deg, rgba(24, 27, 42, 0.92) 0%, rgba(16, 18, 29, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+    0 12px 32px -16px rgba(0, 0, 0, 0.65);
+}
+
+/* 카테고리 포인트를 품은 베젤 카드 (기존 .pop 클래스 호환) */
 .pop {
-  border: 2px solid var(--c);
-  box-shadow: 4px 4px 0 0 var(--c);
+  position: relative;
+  background: linear-gradient(180deg, rgba(24, 27, 42, 0.94) 0%, rgba(15, 17, 28, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
+    inset 0 2px 0 0 var(--c-border),
+    0 10px 28px -16px rgba(0, 0, 0, 0.72);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.18s ease,
+    box-shadow 0.2s ease;
 }
 
-/* 누르는 맛이 나는 아케이드 버튼 */
+.pop-hover:hover {
+  transform: translateY(-2px);
+  border-color: var(--c-border);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
+    inset 0 2px 0 0 var(--c),
+    0 18px 36px -18px rgba(0, 0, 0, 0.8),
+    0 0 0 1px var(--c-soft);
+}
+
+/* 누르는 맛이 살아 있는 아케이드 키캡 버튼 */
 .pop-btn {
-  border: 2px solid #0f0c24;
-  box-shadow: 0 5px 0 0 var(--sh, rgba(0, 0, 0, 0.55));
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.38),
+    0 4px 0 0 var(--sh, rgba(0, 0, 0, 0.55)),
+    0 8px 20px -8px rgba(0, 0, 0, 0.6);
   transition: transform 0.08s ease-out, box-shadow 0.08s ease-out,
-    background-color 0.15s;
+    filter 0.15s ease, background-color 0.15s ease;
 }
-.pop-btn:hover {
+.pop-btn:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 6px 0 0 var(--sh, rgba(0, 0, 0, 0.55));
+  filter: brightness(1.04);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.45),
+    0 5px 0 0 var(--sh, rgba(0, 0, 0, 0.55)),
+    0 12px 24px -8px rgba(0, 0, 0, 0.65);
 }
-.pop-btn:active {
-  transform: translateY(5px);
-  box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.55);
+.pop-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.2),
+    0 1px 0 0 var(--sh, rgba(0, 0, 0, 0.55));
 }
 
-/* 페이지가 바뀔 때 아래에서 톡 올라옴 */
+/* 카테고리 색상 뱃지 */
+.cat-pill {
+  background: var(--c-soft);
+  color: var(--c);
+  border: 1px solid var(--c-border);
+}
+
+/* 페이지 전환 애니메이션 */
 @keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -130,14 +213,14 @@ label {
   }
 }
 #main > main {
-  animation: page-in 0.32s ease-out both;
+  animation: page-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* 질문 카드가 바뀔 때 살짝 뒤집히며 나타남 */
+/* 질문 카드 전환 */
 @keyframes card-in {
   from {
     opacity: 0;
-    transform: perspective(600px) rotateX(-18deg) translateY(6px);
+    transform: perspective(600px) rotateX(-12deg) translateY(6px);
   }
   to {
     opacity: 1;
@@ -145,16 +228,16 @@ label {
   }
 }
 .animate-card-in {
-  animation: card-in 0.35s ease-out;
+  animation: card-in 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 뽁뽁이가 터지는 순간 */
+/* 뽁뽁이 팝 */
 @keyframes bubble-pop {
   0% {
     transform: scale(1);
   }
   35% {
-    transform: scale(1.28);
+    transform: scale(1.26);
   }
   100% {
     transform: scale(0.9);
@@ -164,14 +247,14 @@ label {
   animation: bubble-pop 0.22s ease-out both;
 }
 
-/* 마스코트 */
+/* 마스코트 모션 */
 @keyframes mascot-bob {
   0%,
   100% {
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-7px);
+    transform: translateY(-6px);
   }
 }
 @keyframes mascot-blink {
@@ -189,17 +272,17 @@ label {
     transform: scale(1, 1);
   }
   30% {
-    transform: scale(1.18, 0.78);
+    transform: scale(1.16, 0.8);
   }
   60% {
-    transform: scale(0.9, 1.12);
+    transform: scale(0.92, 1.1);
   }
   100% {
     transform: scale(1, 1);
   }
 }
 .mascot-bob {
-  animation: mascot-bob 2.6s ease-in-out infinite;
+  animation: mascot-bob 2.8s ease-in-out infinite;
 }
 .mascot-eye {
   transform-box: fill-box;
@@ -207,7 +290,7 @@ label {
   animation: mascot-blink 4.2s infinite;
 }
 .mascot-squish {
-  animation: mascot-squish 0.45s ease-out;
+  animation: mascot-squish 0.42s ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -222,12 +305,67 @@ label {
 }
 
 /* 앱과 웹 잇기 (public/link.js가 그린다) */
-.link h3 { font-size: 1.125rem; font-weight: 700; color: #fff; }
-.link .row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.link .link-btn { min-height: 3rem; flex: 1 1 10rem; border-radius: 0.75rem; background: #fbbf24; color: #020617; font-weight: 700; padding: 0.5rem 1rem; }
-.link input, .link textarea { width: 100%; border: 2px solid #475569; border-radius: 0.75rem; background: #020617; color: #f1f5f9; padding: 0.75rem; font: 600 1rem/1.5 ui-monospace, monospace; text-transform: uppercase; }
-.link .linkmsg { color: #fcd34d; }
-.link .linkmsg:empty { display: none; }
+.link h3 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: #eef1f9;
+}
+.link .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.link .link-btn {
+  min-height: 2.875rem;
+  flex: 1 1 10rem;
+  border-radius: 0.875rem;
+  background: #ffc93c;
+  color: #0a0b10;
+  font-weight: 700;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 3px 0 #b88200;
+  transition: transform 0.08s ease;
+}
+.link .link-btn:active {
+  transform: translateY(2px);
+}
+.link input,
+.link textarea {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0.875rem;
+  background: #0a0b10;
+  color: #eef1f9;
+  padding: 0.75rem 0.875rem;
+  font: 600 0.9375rem/1.5 ui-monospace, monospace;
+  text-transform: uppercase;
+}
+.link .linkmsg {
+  color: #ffdd78;
+}
+.link .linkmsg:empty {
+  display: none;
+}
 
-/* 키보드로 옮겨 다닐 때 아래 메뉴에 가려지지 않게 */
-html { scroll-padding-top: 5rem; scroll-padding-bottom: 6rem; }
+/* 스크롤바를 어두운 테마와 자연스럽게 맞춤 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0a0b10;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a2f45;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #414866;
+}
+
+/* 키보드로 옮겨 다닐 때 상단/하단 메뉴에 가려지지 않게 */
+html {
+  scroll-padding-top: 5.5rem;
+  scroll-padding-bottom: 6rem;
+}
