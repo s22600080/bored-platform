@@ -9,7 +9,7 @@ import { AppSync } from '@/components/Daily';
 import FeedbackProvider from '@/components/FeedbackProvider';
 
 export const metadata: Metadata = {
-  title: 'BORED? — 심심함을 재미로 바꾸는 공간',
+  title: 'BORED? — 심심할 틈 없는 아케이드',
   description:
     '짧은 1분 장난감부터 추리, 탐험, 미니게임까지 지금 상황에 맞는 활동을 바로 시작하는 인터랙티브 웹 플랫폼',
   applicationName: 'BORED?',
@@ -28,7 +28,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#0a0b10',
+  themeColor: '#faf7ed',
 };
 
 export default function RootLayout({

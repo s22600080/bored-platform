@@ -82,10 +82,10 @@ function ToggleButton({
       aria-label={`${label} ${pressed ? '켜짐' : '꺼짐'}`}
       title={`${label} ${pressed ? '켜짐' : '꺼짐'}`}
       onClick={onClick}
-      className={`flex h-10 w-10 items-center justify-center rounded-xl border transition-all ${
+      className={`flex size-11 items-center justify-center rounded-md border border-ink transition-colors ${
         pressed
-          ? 'border-amber-400/40 bg-amber-400/12 text-amber-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-amber-400/20'
-          : 'border-white/[0.08] bg-slate-900/70 text-slate-400 hover:border-white/20 hover:text-slate-100'
+          ? 'bg-limepop text-ink hover:bg-[#e6ff9f]'
+          : 'bg-paper text-ink hover:bg-[#ede8ff]'
       }`}
     >
       <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" aria-hidden="true">
@@ -115,28 +115,28 @@ export default function Navbar() {
   return (
     <>
       {/* 상단: 플로팅 글래스 헤더 */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-slate-950/75 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+      <header className="paper-ui sticky top-0 z-40 border-b border-ink bg-paper pt-[env(safe-area-inset-top)] text-ink">
+        <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3 px-5 py-2.5 sm:px-8 lg:px-10">
           <Link
             href="/"
-            className="group flex items-center gap-2.5 focus-visible:rounded-xl"
+            className="group flex min-h-11 items-center gap-2.5 focus-visible:rounded-md"
           >
-            <span className="font-display flex h-9 w-9 -rotate-6 items-center justify-center rounded-xl border border-amber-200/40 bg-gradient-to-br from-amber-300 to-amber-500 text-lg text-slate-950 shadow-[0_3px_0_#b88200,0_6px_16px_-4px_rgba(255,201,60,0.45)] transition-transform group-hover:rotate-0 group-hover:scale-105">
-              ?
+            <span aria-hidden="true" className="grid size-9 -rotate-6 place-items-center rounded-md border border-ink bg-limepop font-mono text-xl font-black shadow-[2px_2px_0_#211d25] transition-transform group-hover:rotate-0">
+              ✳
             </span>
             <span className="flex flex-col">
-              <span className="font-display text-xl leading-none tracking-wide text-white">
+              <span className="text-[1.6rem] leading-none font-black tracking-[-.09em]">
                 BORED?
               </span>
-              <span className="hidden text-[10px] font-medium tracking-wider text-slate-400 sm:block">
-                PLAYROOM · 120
+              <span className="hidden font-mono text-xs font-bold tracking-wide text-[#5935ad] sm:block">
+                PLAY ARCADE
               </span>
             </span>
           </Link>
 
           <nav
             aria-label="주요 메뉴"
-            className="hidden items-center gap-1 rounded-2xl border border-white/[0.07] bg-slate-900/80 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] md:flex"
+            className="hidden items-center gap-1 md:flex"
           >
             {NAV_ITEMS.map((item) => {
               const active = isActive(item.href);
@@ -145,10 +145,10 @@ export default function Navbar() {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${
+                  className={`flex min-h-11 items-center gap-1.5 rounded-md border px-2.5 text-sm font-bold transition-colors lg:px-3.5 ${
                     active
-                      ? 'bg-white text-slate-950 shadow-[0_2px_10px_-2px_rgba(255,255,255,0.35)]'
-                      : 'text-slate-300 hover:bg-white/[0.05] hover:text-white'
+                      ? 'border-ink bg-limepop text-ink'
+                      : 'border-transparent text-ink hover:bg-[#ede8ff]'
                   }`}
                 >
                   <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
@@ -157,10 +157,10 @@ export default function Navbar() {
                   <span>{item.label}</span>
                   {item.href === '/history' && count > 0 && (
                     <span
-                      className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] leading-none font-bold ${
+                      className={`rounded-full px-1.5 py-0.5 font-mono text-xs leading-none font-bold ${
                         active
-                          ? 'bg-slate-950/15 text-slate-950'
-                          : 'bg-amber-400/15 text-amber-300'
+                          ? 'bg-ink text-paper'
+                          : 'bg-[#ede8ff] text-[#5935ad]'
                       }`}
                     >
                       {count}
@@ -235,7 +235,7 @@ export default function Navbar() {
       {!pathname.startsWith('/play') && (
         <nav
           aria-label="하단 메뉴"
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] bg-slate-950/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+          className="paper-ui fixed inset-x-0 bottom-0 z-40 border-t border-ink bg-paper pb-[env(safe-area-inset-bottom)] text-ink md:hidden"
         >
           <ul className="mx-auto grid max-w-md grid-cols-5 px-2 py-1">
             {NAV_ITEMS.map((item) => {
@@ -246,10 +246,10 @@ export default function Navbar() {
                     href={item.href}
                     aria-current={active ? 'page' : undefined}
                     aria-label={item.label}
-                    className={`relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-semibold transition ${
+                    className={`relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-md text-sm font-semibold transition ${
                       active
-                        ? 'bg-white/[0.07] text-amber-300'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-limepop text-ink'
+                        : 'text-ink hover:bg-[#ede8ff]'
                     }`}
                   >
                     <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
@@ -257,7 +257,7 @@ export default function Navbar() {
                     </svg>
                     <span>{item.short}</span>
                     {item.href === '/history' && count > 0 && (
-                      <span className="absolute top-1.5 right-[18%] rounded-full bg-amber-400 px-1.5 font-mono text-[10px] leading-4 font-bold text-slate-950">
+                      <span className="absolute top-0 right-0 rounded-full bg-ink px-1.5 font-mono text-xs leading-4 font-bold text-white">
                         {count}
                       </span>
                     )}

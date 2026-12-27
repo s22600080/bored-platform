@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap");
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------ */
@@ -5,6 +6,9 @@
 /* 깊은 옵시디언 캔버스 + 아케이드 골드 + 일렉트릭 스카이 + 민트          */
 /* ------------------------------------------------------------------ */
 @theme {
+  --color-paper: #faf7ed;
+  --color-ink: #211d25;
+  --color-limepop: #dcfa78;
   /* 깊은 옵시디언-슬레이트 스케일 (눈이 편안하고 게임 색감이 살아나는 어둠) */
   --color-slate-50: #f8f9fd;
   --color-slate-100: #eef1f9;
@@ -14,9 +18,9 @@
   --color-slate-500: #687091;
   --color-slate-600: #414866;
   --color-slate-700: #2a2f45;
-  --color-slate-800: #1b1e2e;
-  --color-slate-900: #12141f;
-  --color-slate-950: #0a0b10;
+  --color-slate-800: #332943;
+  --color-slate-900: #251e32;
+  --color-slate-950: #1b1623;
 
   /* 아케이드 골드: 브랜드 대표색 */
   --color-amber-200: #ffefba;
@@ -89,18 +93,17 @@ html,
 body {
   word-break: keep-all;
   overflow-wrap: anywhere;
-  background: #0a0b10;
+  background: #1b1623;
 }
 
 body {
-  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont,
-    "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", system-ui, sans-serif;
+  font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   letter-spacing: -0.012em;
-  background-color: #0a0b10;
+  background-color: #1b1623;
   /* 은은한 마이크로 도트 패턴 + 상단 앰비언트 조명 */
   background-image:
-    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.085), transparent 65%),
-    radial-gradient(ellipse 55% 35% at 85% 5%, rgba(255, 201, 60, 0.06), transparent 60%),
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(135, 93, 224, 0.18), transparent 65%),
+    radial-gradient(ellipse 55% 35% at 85% 5%, rgba(220, 250, 120, 0.06), transparent 60%),
     radial-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 24px 24px;
   background-attachment: fixed, fixed, scroll;
@@ -132,6 +135,15 @@ label {
 :focus-visible {
   outline: 2px solid #ffc93c;
   outline-offset: 3px;
+}
+
+.paper-ui :focus-visible,
+.paper-page :focus-visible {
+  outline-color: #5935ad;
+}
+
+#main:has(> .paper-page) {
+  background: var(--color-paper);
 }
 
 /* ------------------------------------------------------------------ */
