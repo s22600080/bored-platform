@@ -22,7 +22,6 @@ body {
 #main { background: transparent; }
 #main > main.app-page {
   color: var(--bored-ink) !important;
-  max-width: 1200px;
   padding: 2rem clamp(1rem, 3vw, 2.5rem);
 }
 .app-page > :not(.game-stage).surface,
