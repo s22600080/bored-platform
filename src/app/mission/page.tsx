@@ -98,7 +98,7 @@ export default function MissionPage() {
   const progressPct = Math.round((completedCount / DAILY_MISSIONS.length) * 100);
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 px-4 py-6 text-slate-100 sm:py-8">
+    <main className="app-page mx-auto max-w-4xl space-y-6 px-4 py-6 text-ink sm:py-8">
       {/* 퀘스트 보드 헤더 */}
       <header className="surface relative overflow-hidden rounded-3xl p-6 sm:p-7">
         <div
