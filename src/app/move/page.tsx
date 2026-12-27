@@ -101,7 +101,7 @@ export default function MovePage() {
   };
 
   return (
-    <main className="mx-auto max-w-xl space-y-6 px-4 py-6 text-slate-100 sm:py-8">
+    <main className="app-page mx-auto max-w-xl space-y-6 px-4 py-6 text-ink sm:py-8">
       <header className="surface space-y-2 rounded-3xl p-6">
         <p className="font-mono text-xs font-bold tracking-wider text-sky-400 uppercase">
           SYNC &amp; TRANSFER
