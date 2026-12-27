@@ -4,10 +4,10 @@
 
 **라이브 데모**: https://bored-platform.vercel.app
 
-<!-- TODO: 홈 화면, 게임 화면 스크린샷을 docs/screenshots/에 넣고 아래 주석을 풀어 주세요.
-![홈](docs/screenshots/home.png)
-![게임 화면](docs/screenshots/game.png)
--->
+<p>
+  <img src="docs/store/1.png" alt="오늘의 도전이 보이는 홈 화면" width="240">
+  <img src="docs/store/3.png" alt="벽돌 깨기 게임 화면" width="240">
+</p>
 
 ## 실행
 
