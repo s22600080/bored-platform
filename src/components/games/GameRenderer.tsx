@@ -53,7 +53,7 @@ export default function GameRenderer(props: GameRendererProps) {
   }, [record]);
 
   return (
-    <div onPointerDownCapture={record} onKeyDownCapture={record}>
+    <div className="game-stage" onPointerDownCapture={record} onKeyDownCapture={record}>
       <Game {...props} />
     </div>
   );
