@@ -1,0 +1,105 @@
+/* BORED? Unified Paper Arcade — shared application chrome */
+:root {
+  color-scheme: light;
+  --bored-paper: #faf7ed;
+  --bored-card: #fffdf6;
+  --bored-ink: #211d25;
+  --bored-muted: #62596b;
+  --bored-lilac: #ede8ff;
+  --bored-purple: #5935ad;
+  --bored-lime: #dcfa78;
+  --bored-line: rgba(33, 29, 37, .18);
+}
+html, body { background: var(--bored-paper) !important; }
+body {
+  color: var(--bored-ink);
+  background-image:
+    radial-gradient(rgba(89, 53, 173, .055) 1px, transparent 1px),
+    radial-gradient(ellipse 70% 32% at 50% 0%, rgba(167, 139, 250, .12), transparent 70%) !important;
+  background-size: 22px 22px, 100% 100%;
+  background-attachment: scroll, scroll;
+}
+#main { background: transparent; }
+#main > main:is(.app-page,.paper-page) {
+  color: var(--bored-ink) !important;
+  padding: 2rem clamp(1rem, 3vw, 2.5rem);
+}
+:is(.app-page,.paper-page) > :not(.game-stage).surface,
+:is(.app-page,.paper-page) > :not(.game-stage) .surface,
+:is(.app-page,.paper-page) > :not(.game-stage).surface article,
+:is(.app-page,.paper-page) > :not(.game-stage).surface section,
+:is(.app-page,.paper-page) > :not(.game-stage) article.surface,
+:is(.app-page,.paper-page) > :not(.game-stage) section.surface {
+  color: var(--bored-ink) !important;
+  background: var(--bored-card) !important;
+  border: 1.5px solid var(--bored-ink) !important;
+  border-radius: 18px !important;
+  box-shadow: 3px 3px 0 var(--bored-ink) !important;
+}
+:is(.app-page,.paper-page) > :not(.game-stage) [class*="bg-slate-950"],
+:is(.app-page,.paper-page) > :not(.game-stage) [class*="bg-slate-900"],
+:is(.app-page,.paper-page) > :not(.game-stage) [class*="bg-slate-800"] {
+  background-color: var(--bored-lilac) !important;
+  color: var(--bored-ink) !important;
+}
+:is(.app-page,.paper-page) > :not(.game-stage) [class*="text-white"],
+:is(.app-page,.paper-page) > :not(.game-stage) [class*="text-slate-100"],
+:is(.app-page,.paper-page) > :not(.game-stage) [class*="text-slate-200"],
+:is(.app-page,.paper-page) > :not(.game-stage) [class*="text-slate-300"],
+:is(.app-page,.paper-page) > :not(.game-stage) [class*="text-slate-400"] {
+  color: var(--bored-ink) !important;
+}
+:is(.app-page,.paper-page) > :not(.game-stage) [class*="text-slate-500"],
+:is(.app-page,.paper-page) > :not(.game-stage) [class*="text-slate-600"] { color: var(--bored-muted) !important; }
+:is(.app-page,.paper-page) > :not(.game-stage) [class*="border-white/"] { border-color: var(--bored-line) !important; }
+:is(.app-page,.paper-page) > :not(.game-stage)[class*="from-cyan-950"],
+:is(.app-page,.paper-page) > :not(.game-stage)[class*="from-amber-950"],
+:is(.app-page,.paper-page) > :not(.game-stage)[class*="from-indigo-950"],
+:is(.app-page,.paper-page) > :not(.game-stage) [class*="from-cyan-950"],
+:is(.app-page,.paper-page) > :not(.game-stage) [class*="from-amber-950"],
+:is(.app-page,.paper-page) > :not(.game-stage) [class*="from-indigo-950"] {
+  background-image: linear-gradient(125deg, #ede8ff 0%, #faf7ed 58%, #e6f3c8 100%) !important;
+  border: 1.5px solid var(--bored-ink) !important;
+  box-shadow: 4px 4px 0 var(--bored-ink) !important;
+}
+:is(.app-page,.paper-page) > :not(.game-stage) [class*="bg-amber-400"],
+:is(.app-page,.paper-page) > :not(.game-stage) [class*="bg-sky-400"],
+:is(.app-page,.paper-page) > :not(.game-stage) [class*="bg-emerald-400"] {
+  color: var(--bored-ink) !important;
+}
+:is(.app-page,.paper-page) > :not(.game-stage) [class*="text-amber-"],
+:is(.app-page,.paper-page) > :not(.game-stage) [class*="text-sky-"],
+:is(.app-page,.paper-page) > :not(.game-stage) [class*="text-emerald-"] { color: var(--bored-purple) !important; }
+:is(.app-page,.paper-page) > :not(.game-stage) [class*="border-amber-"],
+:is(.app-page,.paper-page) > :not(.game-stage) [class*="border-sky-"],
+:is(.app-page,.paper-page) > :not(.game-stage) [class*="border-emerald-"] { border-color: rgba(89,53,173,.35) !important; }
+:is(.app-page,.paper-page) > :not(.game-stage) input,
+:is(.app-page,.paper-page) > :not(.game-stage) textarea,
+:is(.app-page,.paper-page) > :not(.game-stage) select {
+  color: var(--bored-ink);
+  background: var(--bored-card);
+  border-color: var(--bored-ink);
+}
+:is(.app-page,.paper-page) > :not(.game-stage) input::placeholder,
+:is(.app-page,.paper-page) > :not(.game-stage) textarea::placeholder { color: #81778b; }
+:is(.app-page,.paper-page) button:not(.game-stage button),
+:is(.app-page,.paper-page) a:not(.game-stage a) { transition: transform .16s ease, background-color .16s ease, box-shadow .16s ease; }
+:is(.app-page,.paper-page) > :not(.game-stage) .pop-btn {
+  color: var(--bored-ink) !important;
+  background: var(--bored-lime) !important;
+  border: 1.5px solid var(--bored-ink) !important;
+  box-shadow: 0 3px 0 #9bb64e !important;
+}
+:is(.app-page,.paper-page) > :not(.game-stage) .pop-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #9bb64e !important; }
+:is(.app-page,.paper-page) .game-stage { color-scheme: dark; }
+:is(.app-page,.paper-page) .game-stage,
+:is(.app-page,.paper-page) .game-stage * { color-scheme: dark; }
+/* Keep game canvases and their internal controls in their own visual language. */
+:is(.app-page,.paper-page) > .game-stage { background: transparent; }
+@media (max-width: 640px) {
+  #main > main:is(.app-page,.paper-page) { padding: 1.25rem 1rem; }
+  :is(.app-page,.paper-page) > :not(.game-stage) .surface { border-radius: 15px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.app-page,.paper-page) *, :is(.app-page,.paper-page) *::before, :is(.app-page,.paper-page) *::after { transition-duration: .01ms !important; }
+}
