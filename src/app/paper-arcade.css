@@ -32,7 +32,7 @@ body {
 :is(.app-page,.paper-page) > :not(.game-stage) section.surface {
   color: var(--bored-ink) !important;
   background: var(--bored-card) !important;
-  border: 1.5px solid var(--bored-ink) !important;
+  border: 2px solid var(--bored-ink) !important;
   border-radius: 18px !important;
   box-shadow: 3px 3px 0 var(--bored-ink) !important;
 }
@@ -59,7 +59,7 @@ body {
 :is(.app-page,.paper-page) > :not(.game-stage) [class*="from-amber-950"],
 :is(.app-page,.paper-page) > :not(.game-stage) [class*="from-indigo-950"] {
   background-image: linear-gradient(125deg, #ede8ff 0%, #faf7ed 58%, #e6f3c8 100%) !important;
-  border: 1.5px solid var(--bored-ink) !important;
+  border: 2px solid var(--bored-ink) !important;
   box-shadow: 4px 4px 0 var(--bored-ink) !important;
 }
 :is(.app-page,.paper-page) > :not(.game-stage) [class*="bg-amber-400"],
@@ -87,7 +87,7 @@ body {
 :is(.app-page,.paper-page) > :not(.game-stage) .pop-btn {
   color: var(--bored-ink) !important;
   background: var(--bored-lime) !important;
-  border: 1.5px solid var(--bored-ink) !important;
+  border: 2px solid var(--bored-ink) !important;
   box-shadow: 0 3px 0 #9bb64e !important;
 }
 :is(.app-page,.paper-page) > :not(.game-stage) .pop-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #9bb64e !important; }
