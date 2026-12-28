@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import '@fontsource/black-han-sans/korean-400.css';
 import '@fontsource/black-han-sans/latin-400.css';
 import './globals.css';
+import './paper-arcade.css';
 import Navbar from '@/components/Navbar';
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister';
 import { KEEP } from '@/lib/keep';
