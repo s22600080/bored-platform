@@ -133,7 +133,39 @@ try {
       assert.ok(layout.heading, `P${i} missing heading at ${route}`);
       assert.ok(layout.scroll <= layout.width + 1, `P${i} overflow at ${route}: ${JSON.stringify(layout)}`);
     }
-    assert.deepEqual(personaErrors, [], `P${i} browser errors`);
+
+    // Behavior profiles now take different real app actions instead of only
+    // rotating the route and browser environment.
+    if (i % 5 === 0) {
+      await personaPage.goto(base + '/mission/');
+      const dailyHref = await personaPage.locator('section[aria-label="오늘의 도전"] a[href*="/play/"]:not([href*="streak"])').getAttribute('href');
+      const dailyRoute = dailyHref.startsWith('/') ? dailyHref : '/' + dailyHref;
+      await personaPage.goto(base + dailyRoute);
+      await personaPage.evaluate(() => dispatchEvent(new CustomEvent('bored:result', { detail: location.pathname.split('/')[2] })));
+      await personaPage.getByRole('status').filter({ hasText: '도장을 찍었어요' }).waitFor();
+    } else if (i % 5 === 1) {
+      await personaPage.goto(base + '/play/reaction-test/');
+      const favorite = personaPage.getByRole('button', { name: '즐겨찾기', exact: true });
+      await favorite.click();
+      assert.equal(await personaPage.getByRole('button', { name: '즐겨찾기됨', exact: true }).getAttribute('aria-pressed'), 'true');
+    } else if (i % 5 === 2) {
+      await personaPage.goto(base + '/history/');
+      await personaPage.getByRole('button', { name: '백업 내보내기', exact: true }).waitFor();
+      let resetDismissed = false;
+      personaPage.once('dialog', async (dialog) => { resetDismissed = true; await dialog.dismiss(); });
+      await personaPage.getByRole('button', { name: '기록 초기화', exact: true }).click();
+      assert.ok(resetDismissed, `P${i}: reset must be cancellable`);
+    } else if (i % 5 === 3) {
+      await personaPage.goto(base + '/privacy/');
+      await personaPage.locator('main h1').waitFor();
+    } else {
+      await personaPage.goto(base + '/move/');
+      const note = personaPage.locator('textarea').first();
+      await note.waitFor();
+      await note.fill('짧게 남기는 테스트 메모');
+      assert.equal(await note.inputValue(), '짧게 남기는 테스트 메모');
+    }
+    assert.deepEqual(personaErrors, [], `P${i} browser errors after behavior path`);
     await personaContext.close();
   }
   console.log('PASS: 50 isolated persona contexts × home/explore; 6 widths, light/dark, reduced-motion variants');
