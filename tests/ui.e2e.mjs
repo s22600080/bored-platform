@@ -149,6 +149,11 @@ try {
       await favorite.click();
       assert.equal(await personaPage.getByRole('button', { name: '즐겨찾기됨', exact: true }).getAttribute('aria-pressed'), 'true');
     } else if (i % 5 === 2) {
+      // Seed a real local history entry first; an empty-history user should
+      // correctly see the destructive reset control disabled.
+      await personaPage.goto(base + '/play/reaction-test/');
+      await personaPage.evaluate(() => dispatchEvent(new CustomEvent('bored:result', { detail: location.pathname.split('/')[2] })));
+      await personaPage.getByRole('status').filter({ hasText: '도장을 찍었어요' }).waitFor();
       await personaPage.goto(base + '/history/');
       await personaPage.getByRole('button', { name: '백업 내보내기', exact: true }).waitFor();
       let resetDismissed = false;
