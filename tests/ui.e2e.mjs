@@ -141,8 +141,13 @@ try {
       const dailyHref = await personaPage.locator('section[aria-label="오늘의 도전"] a[href*="/play/"]:not([href*="streak"])').getAttribute('href');
       const dailyRoute = dailyHref.startsWith('/') ? dailyHref : '/' + dailyHref;
       await personaPage.goto(base + dailyRoute);
+      // Wait until DailyStrip has rendered and its effect has had a chance to
+      // subscribe before dispatching the synthetic completion event.
+      const dailyStatus = personaPage.getByRole('status').filter({ hasText: '오늘의 도전이에요' });
+      await dailyStatus.waitFor({ state: 'visible' });
+      await personaPage.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       await personaPage.evaluate(() => dispatchEvent(new CustomEvent('bored:result', { detail: location.pathname.split('/')[2] })));
-      await personaPage.getByRole('status').filter({ hasText: '도장을 찍었어요' }).waitFor();
+      await personaPage.getByRole('status').filter({ hasText: '도장을 찍었어요!' }).waitFor();
     } else if (i % 5 === 1) {
       await personaPage.goto(base + '/play/reaction-test/');
       const favorite = personaPage.getByRole('button', { name: '즐겨찾기', exact: true });
