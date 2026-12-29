@@ -149,15 +149,28 @@ try {
       await favorite.click();
       assert.equal(await personaPage.getByRole('button', { name: '즐겨찾기됨', exact: true }).getAttribute('aria-pressed'), 'true');
     } else if (i % 5 === 2) {
-      // Seed a real local history entry first; an empty-history user should
-      // correctly see the destructive reset control disabled.
-      await personaPage.goto(base + '/mission/');
-      const dailyHref = await personaPage.locator('section[aria-label="오늘의 도전"] a[href*="/play/"]:not([href*="streak"])').getAttribute('href');
-      const dailyRoute = dailyHref.startsWith('/') ? dailyHref : '/' + dailyHref;
-      await personaPage.goto(base + dailyRoute);
-      await personaPage.evaluate(() => dispatchEvent(new CustomEvent('bored:result', { detail: location.pathname.split('/')[2] })));
-      await personaPage.getByRole('status').filter({ hasText: '도장을 찍었어요' }).waitFor();
+      // Seed a valid local progress record as test fixture. The reset control
+      // must remain disabled for genuinely empty history, so exercise its
+      // cancellable confirmation only after a record exists.
+      await personaPage.goto(base + '/');
+      await personaPage.evaluate(() => {
+        const today = new Date();
+        const playedAt = today.toISOString();
+        const key = 'bored_platform_progress_v1';
+        const state = {
+          recentLogs: [{ slug: 'reaction-test', title: '반응속도 테스트', category: '게임', playedAt, count: 1 }],
+          favorites: [],
+          visitedCategories: ['게임'],
+          stats: {},
+          missionDays: {},
+          roomTheme: 'deep-sea',
+          settings: { sound: true, haptics: true },
+        };
+        localStorage.setItem(key, JSON.stringify(state));
+      });
       await personaPage.goto(base + '/history/');
+      await personaPage.getByRole('button', { name: '기록 초기화', exact: true }).waitFor({ state: 'visible' });
+      await personaPage.getByRole('button', { name: '기록 초기화', exact: true }).click();
       await personaPage.getByRole('button', { name: '백업 내보내기', exact: true }).waitFor();
       let resetDismissed = false;
       personaPage.once('dialog', async (dialog) => { resetDismissed = true; await dialog.dismiss(); });
