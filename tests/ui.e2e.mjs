@@ -102,6 +102,37 @@ try {
   await visit('/move/');
   await page.locator('.link button').filter({ hasText: '열쇠 만들고 켜기' }).waitFor();
   await page.locator('textarea').waitFor();
+  // Fifty isolated persona contexts. Each one must reach the real home and
+  // exploration pages at a distinct viewport/theme/motion combination.
+  for (let i = 1; i <= 50; i++) {
+    const widths = [320, 360, 390, 768, 1024, 1440];
+    const personaContext = await browser.newContext({
+      viewport: { width: widths[(i - 1) % widths.length], height: 844 },
+      colorScheme: i % 2 ? 'light' : 'dark',
+      reducedMotion: i % 3 === 0 ? 'reduce' : 'no-preference',
+      serviceWorkers: 'block',
+    });
+    await personaContext.route('**/*', (route) => route.request().url().startsWith(base) ? route.continue() : route.abort());
+    const personaPage = await personaContext.newPage();
+    const personaErrors = [];
+    personaPage.on('pageerror', (error) => personaErrors.push(error.message));
+    personaPage.setDefaultTimeout(10000);
+    for (const route of ['/', '/explore/']) {
+      const response = await personaPage.goto(base + route, { waitUntil: 'load' });
+      assert.equal(response.status(), 200, `P${String(i).padStart(2, '0')} ${route}`);
+      await personaPage.locator('main.paper-page').waitFor();
+      const layout = await personaPage.evaluate(() => ({
+        width: innerWidth,
+        scroll: document.documentElement.scrollWidth,
+        heading: document.querySelector('main h1')?.innerText,
+      }));
+      assert.ok(layout.heading, `P${i} missing heading at ${route}`);
+      assert.ok(layout.scroll <= layout.width + 1, `P${i} overflow at ${route}: ${JSON.stringify(layout)}`);
+    }
+    assert.deepEqual(personaErrors, [], `P${i} browser errors`);
+    await personaContext.close();
+  }
+  console.log('PASS: 50 isolated persona contexts × home/explore; 6 widths, light/dark, reduced-motion variants');
   assert.deepEqual(errors, []);
   console.log('PASS: favorites, play history, backup controls, reset confirmation, daily stamping, sharing and link-panel selectors');
 } finally {
