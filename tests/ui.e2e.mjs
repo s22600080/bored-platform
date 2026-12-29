@@ -117,10 +117,14 @@ try {
     const personaErrors = [];
     personaPage.on('pageerror', (error) => personaErrors.push(error.message));
     personaPage.setDefaultTimeout(10000);
-    for (const route of ['/', '/explore/']) {
+    const personaRoutes = [...pages, ...games];
+    const chosenRoute = personaRoutes[(i - 1) % personaRoutes.length];
+    for (const route of ['/', chosenRoute]) {
       const response = await personaPage.goto(base + route, { waitUntil: 'load' });
       assert.equal(response.status(), 200, `P${String(i).padStart(2, '0')} ${route}`);
       await personaPage.locator('main.paper-page').waitFor();
+      if (route.startsWith('/play/')) await personaPage.locator('.arcade-cabinet section.pop').waitFor();
+      if (route === '/mission/') await personaPage.locator('section[aria-label="오늘의 도전"] a[href*="/play/"]:not([href*="streak"])').waitFor();
       const layout = await personaPage.evaluate(() => ({
         width: innerWidth,
         scroll: document.documentElement.scrollWidth,
