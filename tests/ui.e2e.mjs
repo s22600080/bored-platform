@@ -151,7 +151,10 @@ try {
     } else if (i % 5 === 2) {
       // Seed a real local history entry first; an empty-history user should
       // correctly see the destructive reset control disabled.
-      await personaPage.goto(base + '/play/reaction-test/');
+      await personaPage.goto(base + '/mission/');
+      const dailyHref = await personaPage.locator('section[aria-label="오늘의 도전"] a[href*="/play/"]:not([href*="streak"])').getAttribute('href');
+      const dailyRoute = dailyHref.startsWith('/') ? dailyHref : '/' + dailyHref;
+      await personaPage.goto(base + dailyRoute);
       await personaPage.evaluate(() => dispatchEvent(new CustomEvent('bored:result', { detail: location.pathname.split('/')[2] })));
       await personaPage.getByRole('status').filter({ hasText: '도장을 찍었어요' }).waitFor();
       await personaPage.goto(base + '/history/');
