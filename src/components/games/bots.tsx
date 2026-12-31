@@ -81,6 +81,8 @@ function BoardGame({ id }: { id: keyof typeof BOARDS }) {
   const [msg, setMsg] = useState(() => (turn === 0 ? '끝난 판이에요. 새 판을 눌러 보세요.' : b.some((v, i) => v !== blank(c)[i]) ? '두던 판을 이어서 해요.' : '먼저 두세요.'));
   const [record, add] = useRecord(level === 1 ? c.slug : `${c.slug}:${level ? 'hard' : 'easy'}`, c.title, c.slug, name);
   const later = useLater();
+  // 오목 칸은 폰에서 손가락보다 작다. 터치 화면에서는 한 번 눌러 자리를 고르고, 같은 칸을 다시 눌러 둔다.
+  const [aim, setAim] = useState(-1);
   const goal = { go: 5, drop: 4, tic: 3, flip: 0 }[c.look];
   const end = (r: 'w' | 'l' | 'd', text: string) => {
     setGame((p) => ({ ...p, turn: 0 }));
@@ -155,6 +157,8 @@ function BoardGame({ id }: { id: keyof typeof BOARDS }) {
     } else {
       if (c.look === 'drop') at = dropAt(b, cell % 7);
       if (at < 0 || b[at]) return setMsg('이미 돌이 있어요. 다른 칸에 두세요.');
+      if (c.look === 'go' && aim !== at && window.matchMedia('(pointer: coarse)').matches) { setAim(at); return setMsg('여기가 맞으면 한 번 더 눌러요.'); }
+      setAim(-1);
       n = [...b];
       n[at] = 1;
     }
@@ -165,11 +169,13 @@ function BoardGame({ id }: { id: keyof typeof BOARDS }) {
   };
   const reset = () => {
     if (turn === 2) return;
+    setAim(-1);
     setGame((p) => ({ ...p, b: blank(c), last: -1, turn: 1, past: [], undone: false }));
     setMsg('먼저 두세요.');
   };
   const undo = () => {
     if (turn !== 1 || !past.length) return;
+    setAim(-1);
     setGame((p) => ({ ...p, b: past[past.length - 1], last: -1, past: past.slice(0, -1), undone: true }));
     setMsg('한 수 물렀어요.');
   };
@@ -189,7 +195,7 @@ function BoardGame({ id }: { id: keyof typeof BOARDS }) {
                 <span className={`text-5xl font-bold ${won.includes(i) ? 'underline' : ''} ${v === 1 ? 'text-amber-300' : 'text-sky-400'}`}>{['', 'O', 'X'][v]}</span>
               ) : (
                 <span
-                  className={`block rounded-full ${c.look === 'go' ? 'h-[88%] w-[88%]' : 'h-full w-full'} ${won.includes(i) ? 'outline-4 outline-emerald-400' : last === i ? 'outline-2 outline-sky-400' : ''} ${
+                  className={`block rounded-full ${c.look === 'go' ? 'h-[88%] w-[88%]' : 'h-full w-full'} ${won.includes(i) ? 'outline-4 outline-emerald-400' : aim === i ? 'outline-4 outline-rose-600 bg-slate-950/40' : last === i ? 'outline-2 outline-sky-400' : ''} ${
                     v === 0 ? (c.look === 'drop' ? 'bg-slate-950' : '') : v === 1 ? (c.look === 'drop' ? 'bg-amber-400' : 'bg-slate-950') : c.look === 'drop' ? 'bg-rose-500' : 'bg-slate-50'
                   }`}
                 >
