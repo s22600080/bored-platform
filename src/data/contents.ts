@@ -328,8 +328,8 @@ const PRD_CONTENTS: ContentItem[] = [
   {
     id: '19',
     slug: 'laziness-index',
-    title: '인터넷 중독·게으름 지수',
-    description: '생활 습관 문항으로 진단하고 결과 카드를 생성하는 테스트',
+    title: '생활 습관 밸런스 테스트',
+    description: '일상 습관에 관한 가벼운 질문에 답하고 재미있는 결과 카드를 보는 활동',
     category: '심리·추리·퀴즈',
     cost: '무료',
     duration: '1~5분',
