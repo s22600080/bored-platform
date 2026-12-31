@@ -292,7 +292,7 @@ function Archive({ title, hint, test }: { title: string; hint: string; test: boo
     <Shell title={title} hint={hint} stats={[`${list.length}개`]}>
       {names.length > 1 && <select className={field} value={f} onChange={(e) => setF(e.target.value)} aria-label="활동 고르기"><option value="">전체</option>{names.map((n) => <option key={n}>{n}</option>)}</select>}
       {list.length ? <ul className={test ? 'grid gap-3 sm:grid-cols-2' : 'space-y-1.5'}>{list.slice(0, 100).map((r, i) => <li key={i} className={test ? 'rounded-2xl border-2 border-indigo-400 bg-slate-950 p-4 text-center' : 'flex justify-between gap-3 rounded-lg bg-slate-950/70 px-3 py-2 text-sm'}><span><Link href={`/play/${r.slug}`} className="underline">{r.title}</Link>{test ? <b className="mt-1 block text-lg text-amber-300">{r.text}</b> : <span className="ml-2">{r.text}</span>}</span><span className="shrink-0 text-xs text-slate-300">{when(r.at)}</span></li>)}</ul> : <Say>아직 비어 있어요.</Say>}
-      {test && <Row>{([['quirky-personality-test', '엉뚱 성향'], ['find-my-color', '내 색깔'], ['laziness-index', '게으름 지수'], ['chemistry-match-test', '궁합']]).map(([s, n]) => <Link key={s} href={`/play/${s}`} className="inline-flex min-h-11 items-center rounded-xl border-2 border-slate-600 px-4 text-sm">{n} 하러 가기</Link>)}</Row>}
+      {test && <Row>{([['quirky-personality-test', '엉뚱 성향'], ['find-my-color', '내 색깔'], ['laziness-index', '생활 습관'], ['chemistry-match-test', '궁합']]).map(([s, n]) => <Link key={s} href={`/play/${s}`} className="inline-flex min-h-11 items-center rounded-xl border-2 border-slate-600 px-4 text-sm">{n} 하러 가기</Link>)}</Row>}
     </Shell>
   );
 }
