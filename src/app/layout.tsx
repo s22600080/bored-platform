@@ -14,6 +14,13 @@ export const metadata: Metadata = {
   description:
     '짧은 1분 장난감부터 추리, 탐험, 미니게임까지 지금 상황에 맞는 활동을 바로 시작하는 인터랙티브 웹 플랫폼',
   applicationName: 'BORED?',
+  openGraph: {
+    type: 'website',
+    url: 'https://bored-platform.vercel.app/',
+    title: 'BORED?',
+    description: '심심할 때 바로 즐기는 미니게임',
+    images: [{ url: 'https://bored-platform.vercel.app/og.jpg', width: 1200, height: 630 }],
+  },
   manifest: '/manifest.webmanifest',
   icons: {
     icon: [
